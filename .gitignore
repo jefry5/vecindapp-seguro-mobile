@@ -1,0 +1,42 @@
+# dependencias
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Proyectos nativos generados (flujo administrado / CNG: no se versionan)
+/ios
+/android
+.kotlin/
+
+# Firma y credenciales: nunca se versionan
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# Variables de entorno locales (solo se versiona .env.example)
+.env
+.env*.local
+
+# Metro
+.metro-health-check*
+
+# depuración
+npm-debug.*
+*.orig.*
+
+# TypeScript
+*.tsbuildinfo
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db

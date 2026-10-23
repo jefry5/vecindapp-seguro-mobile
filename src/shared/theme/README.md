@@ -51,6 +51,8 @@ interlineados se mantienen exactos a Figma.
 
 ## Pendiente
 
-- De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base
-  (`signalLabel15`, `signalBody15`, `signalLabel14`, `signalLabel13`, `signalLabel12`). El resto
+- De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base. El resto
   y los `Web / *` quedan fuera hasta que diseño los consolide en la escala base.
+- Algunos componentes de Figma usan colores sin variable. Si están a ΔE ≤ 7 de un token existente
+  se usa ese token; si no, se añadió como paso nuevo de su familia (brand 200/300/800, neutral 600
+  y 100/200/500/800 en success, warning y danger). Diseño debería crear esas variables en Figma.

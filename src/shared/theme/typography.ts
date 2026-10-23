@@ -95,10 +95,23 @@ export const typography = {
     lineHeight: 17,
     letterSpacing: 0,
   },
+  signalLabel13Relaxed: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 13,
+    lineHeight: 13 * 1.45,
+    letterSpacing: 0,
+  },
   signalLabel12: {
     fontFamily: fontFamily.base,
     fontWeight: fontWeight.semiBold,
     fontSize: 12,
+    letterSpacing: 0,
+  },
+  signalBody11: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 11,
     letterSpacing: 0,
   },
 } as const satisfies Record<string, TypographyToken>;

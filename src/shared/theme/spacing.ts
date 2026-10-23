@@ -1,11 +1,3 @@
-/**
- * Escala de espaciado (px lógicos).
- *
- * Fuente de verdad: variables `Space/*` de la colección «VecindApp / Dimension» de Figma.
- * La clave es el nombre de la variable (`Space/16` → `spacing[16]`). La escala base documentada
- * en «00 — Foundations» es 4–64; 2, 6, 7, 10, 14, 18 y 28 son variables de la misma colección
- * que usan los componentes.
- */
 export const spacing = {
   2: 2,
   4: 4,

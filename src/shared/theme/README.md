@@ -11,7 +11,7 @@ texto y el estilo de efecto `Elevation/01`).
 | Archivo         | Contenido                                                     | Origen en Figma                      |
 | --------------- | ------------------------------------------------------------- | ------------------------------------ |
 | `colors.ts`     | `palette` (primitivos) y `signalColors` (semántica Signal UI) | `VecindApp / Color`, nodo 59:914     |
-| `typography.ts` | `typography`, `fontFamily`, `fontWeight` (Inter)              | Estilos Display, Heading, Body, ...  |
+| `typography.ts` | `typography`, `fontFamily`, `fontWeight`                      | Estilos Display, Heading, Body, ...  |
 | `spacing.ts`    | `spacing`                                                     | `VecindApp / Dimension` → `Space/*`  |
 | `radius.ts`     | `radius`                                                      | `VecindApp / Dimension` → `Radius/*` |
 | `shadows.ts`    | `shadows`                                                     | Estilo de efecto `Elevation/01`      |
@@ -43,8 +43,13 @@ const styles = StyleSheet.create({
 - El color nunca es el único canal de información: acompaña cada estado con texto.
 - Respeta `sizes.minTouchTarget` (48) en elementos interactivos y no bloquees el escalado de texto.
 
+## Fuente
+
+Figma usa **Inter**, que no está incluida en la app. `fontFamily.base` usa la fuente del sistema,
+la alternativa disponible más cercana: SF Pro en iOS y Roboto en Android. Tamaños, pesos e
+interlineados se mantienen exactos a Figma.
+
 ## Pendiente
 
-- Cargar la fuente Inter (`expo-font`); hasta entonces se usa la fuente del sistema.
 - Los estilos de texto `Signal/*` y `Web / *` de Figma no forman parte de la escala base de
   «00 — Foundations» y no se han incorporado; se decidirá en diseño si se consolidan en ella.

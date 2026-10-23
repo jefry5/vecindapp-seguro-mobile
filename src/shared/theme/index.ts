@@ -1,8 +1,3 @@
-/**
- * Foundations de diseño de VecindApp Seguro (punto de entrada único).
- *
- * Importa siempre desde aquí: `import { theme } from '@/shared/theme';`
- */
 import { palette, signalColors } from './colors';
 import { radius } from './radius';
 import { shadows } from './shadows';

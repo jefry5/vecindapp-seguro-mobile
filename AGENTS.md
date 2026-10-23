@@ -52,6 +52,8 @@ npm run check             # lint + typecheck + format:check
 
 - TypeScript estricto (`strict`, `noUncheckedIndexedAccess`). Sin `any` ni `@ts-ignore` sin
   justificación escrita.
+- Código autodescriptivo: nombres claros antes que comentarios. Comenta solo lo que el código no
+  explica por sí mismo (un porqué no evidente), en una línea breve y directa.
 - Componentes funcionales y hooks. Respeta las reglas de hooks (lint las verifica). React Compiler
   está activo: no añadas `useMemo`/`useCallback` por defecto.
 - Imports internos con alias `@/` (`@/features/...`, `@/assets/...`); relativos solo dentro del

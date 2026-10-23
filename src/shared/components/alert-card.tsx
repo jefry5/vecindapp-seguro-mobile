@@ -2,11 +2,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fontWeight, palette, radius, spacing, typography } from '@/shared/theme';
 
-import type { AlertPriority } from '../simulation/monitoring-data';
 import { ShieldAlertIcon } from './icons';
 
+export type AlertCardPriority = 'high' | 'medium';
+
 type AlertCardProps = {
-  priority: AlertPriority;
+  priority: AlertCardPriority;
   severityLabel: string;
   title: string;
   // Primera línea destacada de la descripción, como «Tu negocio».
@@ -34,7 +35,7 @@ const priorityColors = {
     iconHolder: palette.warning[50],
     action: palette.neutral[900],
   },
-} as const satisfies Record<AlertPriority, object>;
+} as const satisfies Record<AlertCardPriority, object>;
 
 export function AlertCard({
   priority,

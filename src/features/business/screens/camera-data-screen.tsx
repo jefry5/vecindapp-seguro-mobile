@@ -2,10 +2,9 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, FilterChip, SectionHeader, TextField } from '@/shared/components';
+import { Button, FilterChip, ScreenLayout, SectionHeader, TextField } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
 import { useSimulatedBusinessName } from '../simulation/business-session';
 
 const equipmentTypes = ['IP', 'DVR', 'NVR'] as const;
@@ -17,7 +16,7 @@ export function CameraDataScreen() {
   const [equipmentType, setEquipmentType] = useState<EquipmentType>('IP');
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={<Button label="Siguiente" onPress={() => router.push('/camaras/dispositivo')} />}
     >
       <SectionHeader
@@ -46,7 +45,7 @@ export function CameraDataScreen() {
         <TextField label="Zona" placeholder="Entrada" density="compact" />
         <TextField label="Negocio" placeholder={businessName ?? undefined} density="compact" />
       </View>
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 

@@ -1,9 +1,8 @@
 import { useRouter } from 'expo-router';
 
-import { Button, ResultState, SectionHeader } from '@/shared/components';
+import { Button, ResultState, ScreenLayout, SectionHeader } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
 import { ClockIcon } from '../components/icons';
 import { useSimulatedBusinessName } from '../simulation/business-session';
 import { SIMULATED_REGISTERED_CAMERA_ID } from '../simulation/monitoring-data';
@@ -16,7 +15,7 @@ export function CameraRegisteredScreen() {
   const businessName = useSimulatedBusinessName();
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={
         <Button
           label="Ver detalle"
@@ -48,6 +47,6 @@ export function CameraRegisteredScreen() {
           />
         }
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

@@ -1,10 +1,15 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, LocationPicker, SectionHeader, TextField } from '@/shared/components';
+import {
+  Button,
+  LocationPicker,
+  ScreenLayout,
+  SectionHeader,
+  TextField,
+} from '@/shared/components';
 import { palette, radius, spacing } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
 import { useSimulatedBusinessName } from '../simulation/business-session';
 
 export function BusinessDataScreen() {
@@ -12,7 +17,7 @@ export function BusinessDataScreen() {
   const businessName = useSimulatedBusinessName();
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       inset="comfortable"
       actions={
         // Sin contrato de API, guardar solo vuelve al menú: no se muestra «Datos actualizados».
@@ -41,7 +46,7 @@ export function BusinessDataScreen() {
         <TextField label="Categoría" placeholder="Seleccionar categoría" density="compact" />
       </View>
       <LocationPicker />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 

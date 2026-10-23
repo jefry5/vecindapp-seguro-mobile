@@ -1,13 +1,17 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, SectionHeader, StoreIcon } from '@/shared/components';
+import {
+  BellIcon,
+  Button,
+  ContextPanel,
+  RecordCard,
+  ScreenLayout,
+  SectionHeader,
+  StoreIcon,
+} from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { BellIcon } from '../components/icons';
-import { RecordCard } from '../components/record-card';
 import { useSimulatedBusinessName } from '../simulation/business-session';
 
 const ICON_SIZE = 24;
@@ -22,7 +26,7 @@ export function BusinessMenuScreen() {
   );
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={
         <Button
           label="Cerrar sesión"
@@ -73,7 +77,7 @@ export function BusinessMenuScreen() {
         icon={storeIcon}
         onPress={() => router.push('/negocio/ayuda')}
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 

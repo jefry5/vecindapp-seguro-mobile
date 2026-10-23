@@ -1,9 +1,13 @@
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 type IconProps = {
   color: string;
   size: number;
   strokeWidth: number;
+};
+
+type TwoToneIconProps = IconProps & {
+  accentColor: string;
 };
 
 const CHECK_VIEWBOX = 16;
@@ -87,6 +91,99 @@ export function StoreIcon({ color, size, strokeWidth }: IconProps) {
         fill="none"
         stroke={color}
         strokeWidth={(strokeWidth * STORE_VIEWBOX) / size}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+const VIEWBOX = 24;
+const TAB_VIEWBOX = 22;
+const RESULT_VIEWBOX = 40;
+const WIFI_VIEWBOX = 36;
+
+const scaled = (strokeWidth: number, size: number, viewBox: number) =>
+  (strokeWidth * viewBox) / size;
+
+export function CameraIcon({ color, accentColor, size, strokeWidth }: TwoToneIconProps) {
+  const stroke = scaled(strokeWidth, size, VIEWBOX);
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} fill="none">
+      <Rect x={2.5} y={6} width={19} height={13} rx={2.4} stroke={color} strokeWidth={stroke} />
+      <Circle cx={12} cy={12.5} r={3.2} stroke={accentColor} strokeWidth={stroke} />
+      <Path d="M8 6V4h8v2" stroke={accentColor} strokeWidth={stroke} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function ShieldAlertIcon({ color, size, strokeWidth }: IconProps) {
+  const stroke = scaled(strokeWidth, size, VIEWBOX);
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} fill="none">
+      <Path
+        d="M12 2.8 20 6v6.1c0 4.2-3.2 7.3-8 9.1-4.8-1.8-8-4.9-8-9.1V6l8-3.2Z"
+        stroke={color}
+        strokeWidth={stroke}
+        strokeLinejoin="round"
+      />
+      <Path d="M12 7.2v5.5" stroke={color} strokeWidth={stroke * 1.1} strokeLinecap="round" />
+      <Circle cx={12} cy={16.1} r={1.1} fill={color} />
+    </Svg>
+  );
+}
+
+export function BellIcon({ color, size, strokeWidth }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} fill="none">
+      <G transform="translate(3 2)">
+        <Path
+          d="M7 18a2 2 0 0 0 4 0 M15 6A6 6 0 0 0 3 6c0 7-3 7-3 9h18c0-2-3-2-3-9Z"
+          stroke={color}
+          strokeWidth={scaled(strokeWidth, size, VIEWBOX)}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </G>
+    </Svg>
+  );
+}
+
+export function LockIcon({ color, accentColor, size, strokeWidth }: TwoToneIconProps) {
+  const stroke = scaled(strokeWidth, size, RESULT_VIEWBOX);
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${RESULT_VIEWBOX} ${RESULT_VIEWBOX}`} fill="none">
+      <Rect x={13} y={18} width={14} height={10} rx={3} stroke={color} strokeWidth={stroke} />
+      <Path
+        d="M16 18v-2a4 4 0 0 1 8 0v2"
+        stroke={accentColor}
+        strokeWidth={stroke}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function HomeTabIcon({ color, size, strokeWidth }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${TAB_VIEWBOX} ${TAB_VIEWBOX}`} fill="none">
+      <Path
+        d="M2 8.42 10.25 2l8.25 6.42v9.16H13v-5.5H7.5v5.5H2Z"
+        stroke={color}
+        strokeWidth={scaled(strokeWidth, size, TAB_VIEWBOX)}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function WifiOffIcon({ color, size, strokeWidth }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${WIFI_VIEWBOX} ${WIFI_VIEWBOX}`} fill="none">
+      <Path
+        d="M3 3L33 33M12.75 24.75C14.152 23.3758 16.0369 22.6061 18 22.6061C19.9631 22.6061 21.848 23.3758 23.25 24.75M18 30H18.015M7.5 18C8.41048 17.1801 9.41799 16.4748 10.5 15.9M15 13.8C17.4221 13.3364 19.9211 13.4771 22.2759 14.2097C24.6306 14.9423 26.7684 16.2441 28.5 18M3 12.75C4.15402 11.7237 5.41065 10.8189 6.75 10.05M12 6.75C15.7218 5.88463 19.6027 5.98137 23.2768 7.03111C26.9509 8.08085 30.2971 10.049 33 12.75"
+        stroke={color}
+        strokeWidth={scaled(strokeWidth, size, WIFI_VIEWBOX)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />

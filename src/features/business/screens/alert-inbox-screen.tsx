@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { AlertCard, ScreenLayout } from '@/shared/components';
+
 import { severityLabels } from '../alert-labels';
-import { AlertCard } from '../components/alert-card';
-import { BusinessScreen } from '../components/business-screen';
 import { ListHeader } from '../components/list-header';
 import { SourceTabs, type AlertSource } from '../components/source-tabs';
 import {
@@ -17,7 +17,7 @@ export function AlertInboxScreen() {
   const source: AlertSource = origen === 'cerca' ? 'cerca' : 'negocio';
 
   return (
-    <BusinessScreen gap={16}>
+    <ScreenLayout gap={16}>
       <ListHeader
         title="Alertas"
         actionLabel="Historial"
@@ -62,6 +62,6 @@ export function AlertInboxScreen() {
               }
             />
           ))}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

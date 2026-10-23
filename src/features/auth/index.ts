@@ -2,6 +2,7 @@ export { BusinessAccountScreen } from './screens/business-account-screen';
 export { BusinessDetailsScreen } from './screens/business-details-screen';
 export { BusinessReadyScreen } from './screens/business-ready-screen';
 export { ChooseProfileScreen } from './screens/choose-profile-screen';
+export { DemoProfileScreen } from './screens/demo-profile-screen';
 export { OperatorAccountScreen } from './screens/operator-account-screen';
 export { OperatorInvitationScreen } from './screens/operator-invitation-screen';
 export { RecoverAccessScreen } from './screens/recover-access-screen';

@@ -2,15 +2,17 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { SectionHeader } from '@/shared/components';
+import {
+  AlertCard,
+  BellIcon,
+  FilterRow,
+  RecordCard,
+  ScreenLayout,
+  SectionHeader,
+} from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
 import { capitalize, reviewLabels, severityLabels } from '../alert-labels';
-import { AlertCard } from '../components/alert-card';
-import { BusinessScreen } from '../components/business-screen';
-import { FilterRow } from '../components/filter-row';
-import { BellIcon } from '../components/icons';
-import { RecordCard } from '../components/record-card';
 import {
   findSimulatedCamera,
   simulatedAlerts,
@@ -49,7 +51,7 @@ export function CameraEventsScreen() {
     );
 
   return (
-    <BusinessScreen>
+    <ScreenLayout>
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Eventos de la cámara"
@@ -85,7 +87,7 @@ export function CameraEventsScreen() {
           />
         );
       })}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 

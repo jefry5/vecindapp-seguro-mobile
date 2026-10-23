@@ -1,14 +1,17 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import {
+  BellIcon,
+  FilterRow,
+  RecordCard,
+  ScreenLayout,
+  ShieldAlertIcon,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
 import { reviewLabels } from '../alert-labels';
-import { BusinessScreen } from '../components/business-screen';
-import { FilterRow } from '../components/filter-row';
-import { BellIcon, ShieldAlertIcon } from '../components/icons';
 import { ListHeader } from '../components/list-header';
-import { RecordCard } from '../components/record-card';
 import { SourceTabs, type AlertSource } from '../components/source-tabs';
 import {
   activeAlertCounts,
@@ -39,7 +42,7 @@ export function AlertHistoryScreen() {
   );
 
   return (
-    <BusinessScreen gap={16}>
+    <ScreenLayout gap={16}>
       <ListHeader
         title="Historial"
         actionLabel="Ver activas"
@@ -95,6 +98,6 @@ export function AlertHistoryScreen() {
           />
         ))
       )}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

@@ -1,13 +1,10 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { SectionHeader } from '@/shared/components';
+import { AlertCard, ContextPanel, ScreenLayout, SectionHeader } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
 import { severityLabels } from '../alert-labels';
-import { AlertCard } from '../components/alert-card';
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
 import { useSimulatedBusinessName } from '../simulation/business-session';
 import { pendingSimulatedAlerts, simulatedCameras } from '../simulation/monitoring-data';
 
@@ -19,7 +16,7 @@ export function MonitoredHomeScreen() {
   const alertCount = pendingSimulatedAlerts.length;
 
   return (
-    <BusinessScreen>
+    <ScreenLayout>
       <SectionHeader
         context="VECINDAPP SEGURO"
         title="Tu negocio, de un vistazo"
@@ -54,7 +51,7 @@ export function MonitoredHomeScreen() {
           }
         />
       )}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 

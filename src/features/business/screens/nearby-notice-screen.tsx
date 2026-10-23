@@ -1,10 +1,9 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { BackHeader, Button } from '@/shared/components';
+import { BackHeader, Button, ScreenLayout } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
 import { findSimulatedNearbyNotice } from '../simulation/monitoring-data';
 
 export function NearbyNoticeScreen() {
@@ -19,7 +18,7 @@ export function NearbyNoticeScreen() {
   const pending = notice.verification === 'pending';
 
   return (
-    <BusinessScreen gap={16}>
+    <ScreenLayout gap={16}>
       <BackHeader title="Aviso cercano" onBack={() => router.back()} />
       <View style={styles.heading}>
         <Text style={styles.context}>SEGURIDAD EN TU ZONA</Text>
@@ -68,7 +67,7 @@ export function NearbyNoticeScreen() {
           <Button label="Volver a alertas" onPress={() => router.back()} />
         </>
       )}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 

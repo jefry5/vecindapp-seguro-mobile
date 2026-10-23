@@ -1,11 +1,15 @@
 import { useRouter } from 'expo-router';
 
-import { Button, SectionHeader, ShieldIcon } from '@/shared/components';
+import {
+  Button,
+  ContextPanel,
+  RecordCard,
+  ScreenLayout,
+  SectionHeader,
+  ShieldIcon,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { RecordCard } from '../components/record-card';
 import { simulatedLocalDevices } from '../simulation/local-devices';
 
 const SHIELD_HEIGHT = 22;
@@ -15,7 +19,7 @@ export function CameraDeviceScreen() {
   const router = useRouter();
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={
         <Button label="Registrar cámara" onPress={() => router.push('/camaras/registrada')} />
       }
@@ -52,6 +56,6 @@ export function CameraDeviceScreen() {
         title="¿No aparece tu dispositivo?"
         description="Comprueba que esté encendido y vinculado al negocio."
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

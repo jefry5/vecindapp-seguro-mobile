@@ -73,5 +73,10 @@ export const signalColors = {
   action: palette.brand[600],
 } as const;
 
+// Figma «Network / Blocking overlay»: Brand/900 al 55 % sobre la pantalla bloqueada.
+export const overlayColors = {
+  blocking: 'rgba(11, 21, 38, 0.55)',
+} as const;
+
 export type Palette = typeof palette;
 export type SignalColor = keyof typeof signalColors;

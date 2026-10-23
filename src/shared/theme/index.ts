@@ -1,11 +1,11 @@
-import { palette, signalColors } from './colors';
+import { overlayColors, palette, signalColors } from './colors';
 import { radius } from './radius';
 import { shadows } from './shadows';
 import { sizes } from './sizes';
 import { spacing } from './spacing';
 import { fontFamily, fontWeight, typography } from './typography';
 
-export { palette, signalColors } from './colors';
+export { overlayColors, palette, signalColors } from './colors';
 export type { Palette, SignalColor } from './colors';
 export { radius } from './radius';
 export type { RadiusToken } from './radius';
@@ -21,6 +21,7 @@ export type { TypographyVariant } from './typography';
 export const theme = {
   palette,
   signalColors,
+  overlayColors,
   typography,
   fontFamily,
   fontWeight,

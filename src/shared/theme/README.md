@@ -10,7 +10,7 @@ texto y el estilo de efecto `Elevation/01`).
 
 | Archivo         | Contenido                                                     | Origen en Figma                      |
 | --------------- | ------------------------------------------------------------- | ------------------------------------ |
-| `colors.ts`     | `palette` (primitivos) y `signalColors` (semántica Signal UI) | `VecindApp / Color`, nodo 59:914     |
+| `colors.ts`     | `palette`, `signalColors` y `overlayColors` (velo de bloqueo) | `VecindApp / Color`, nodo 59:914     |
 | `typography.ts` | `typography`, `fontFamily`, `fontWeight`                      | Estilos Display, Heading, Body, ...  |
 | `spacing.ts`    | `spacing`                                                     | `VecindApp / Dimension` → `Space/*`  |
 | `radius.ts`     | `radius`                                                      | `VecindApp / Dimension` → `Radius/*` |

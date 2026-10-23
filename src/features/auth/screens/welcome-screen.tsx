@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, SignalStatus } from '@/shared/components';
+import { Button, SignalStatus, TextLink } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
 import { AuthLayout, FlexibleSpace } from '../components/auth-layout';
-import { TextLink } from '../components/text-link';
 import { BrandMarkIcon, EmblemIcon } from '../components/icons';
 
 const BRAND_MARK_SIZE = 44;

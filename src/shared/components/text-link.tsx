@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { palette, sizes, typography } from '@/shared/theme';
 
-export type TextLinkWeight = 'semiBold' | 'medium' | 'compact';
+export type TextLinkWeight = 'semiBold' | 'medium' | 'compact' | 'compactComfortable';
 
 type TextLinkProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
@@ -15,6 +15,7 @@ const labelStyles = {
   semiBold: typography.signalLabel14Relaxed,
   medium: typography.signalLabel14RelaxedMedium,
   compact: typography.signalLabel13,
+  compactComfortable: typography.signalLabel13Comfortable,
 } as const satisfies Record<TextLinkWeight, object>;
 
 export function TextLink({ label, weight = 'semiBold', ...pressableProps }: TextLinkProps) {

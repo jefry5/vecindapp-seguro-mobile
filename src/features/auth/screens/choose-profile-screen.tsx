@@ -2,19 +2,18 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { BackHeader, Button, ShieldIcon } from '@/shared/components';
+import { BackHeader, Button, ShieldIcon, StoreIcon } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
 import { AuthHeading } from '../components/auth-heading';
 import { AuthLayout, FlexibleSpace } from '../components/auth-layout';
-import { StoreIcon } from '../components/icons';
 import { RoleCard } from '../components/role-card';
 
 type Profile = 'business' | 'operator';
 
 const STORE_ICON_SIZE = 24;
 const SHIELD_ICON_HEIGHT = 22;
-const SHIELD_STROKE = 2;
+const ICON_STROKE = 2;
 
 const registrationRoutes = {
   business: '/registro/negocio',
@@ -38,7 +37,7 @@ export function ChooseProfileScreen() {
         />
       }
     >
-      <BackHeader title="VecindApp Seguro" onBack={router.back} />
+      <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading
         eyebrow="CUENTA · PASO 1 DE 3"
         title="¿Cómo usarás VecindApp?"
@@ -47,7 +46,13 @@ export function ChooseProfileScreen() {
       <RoleCard
         title="Responsable del negocio"
         description="Recibe alertas de tu establecimiento."
-        icon={<StoreIcon color={iconColor('business')} size={STORE_ICON_SIZE} />}
+        icon={
+          <StoreIcon
+            color={iconColor('business')}
+            size={STORE_ICON_SIZE}
+            strokeWidth={ICON_STROKE}
+          />
+        }
         selected={profile === 'business'}
         onSelect={() => setProfile('business')}
       />
@@ -58,7 +63,7 @@ export function ChooseProfileScreen() {
           <ShieldIcon
             color={iconColor('operator')}
             size={SHIELD_ICON_HEIGHT}
-            strokeWidth={SHIELD_STROKE}
+            strokeWidth={ICON_STROKE}
           />
         }
         selected={profile === 'operator'}

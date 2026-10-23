@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { BackHeader, Button, Checkbox, TextField } from '@/shared/components';
+import { BackHeader, Button, Checkbox, TextField, TextLink } from '@/shared/components';
 
 import { AuthHeading } from '../components/auth-heading';
 import { AuthLayout, FlexibleSpace } from '../components/auth-layout';
-import { TextLink } from '../components/text-link';
 
 export function SignInScreen() {
   const router = useRouter();
@@ -25,7 +24,7 @@ export function SignInScreen() {
         </>
       }
     >
-      <BackHeader title="VecindApp Seguro" onBack={router.back} />
+      <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading title="Bienvenido de nuevo" description="Accede a tu espacio seguro." />
       <FlexibleSpace />
       <TextField

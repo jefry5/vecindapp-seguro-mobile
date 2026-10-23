@@ -15,7 +15,7 @@ export function OperatorAccountScreen() {
         <Button label="Crear cuenta" />
       }
     >
-      <BackHeader title="VecindApp Seguro" onBack={router.back} />
+      <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading
         eyebrow="OPERADOR · PASO 3"
         title="Datos de tu cuenta"

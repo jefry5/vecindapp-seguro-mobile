@@ -1,23 +1,29 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
-type ResultMessageProps = {
+export type ResultTone = 'success' | 'neutral' | 'pending';
+
+type ResultStateProps = {
   title: string;
   description: string;
+  tone: ResultTone;
+  icon: ReactNode;
 };
 
 const ICON_CIRCLE_SIZE = 72;
-const ICON_SIZE = 24;
-const ICON_STROKE = 2.2;
 
-export function ResultMessage({ title, description }: ResultMessageProps) {
+const toneBackgrounds = {
+  success: palette.success[50],
+  neutral: palette.neutral[100],
+  pending: palette.brand[50],
+} as const satisfies Record<ResultTone, string>;
+
+export function ResultState({ title, description, tone, icon }: ResultStateProps) {
   return (
     <View style={styles.result}>
-      <View style={styles.iconCircle}>
-        <CheckIcon color={palette.success[600]} size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-      </View>
+      <View style={[styles.iconCircle, { backgroundColor: toneBackgrounds[tone] }]}>{icon}</View>
       <View style={styles.copy}>
         <Text accessibilityRole="header" style={styles.title}>
           {title}
@@ -36,7 +42,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: palette.success[50],
   },
   copy: { gap: spacing[12] },
   title: { ...typography.heading24, color: palette.midnight[900] },

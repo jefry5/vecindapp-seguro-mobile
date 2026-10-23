@@ -26,7 +26,7 @@ export function SectionHeader({
   return (
     <View style={styles.header}>
       {(onBack || context) && (
-        <View style={styles.topRow}>
+        <View style={[styles.topRow, onBack && styles.topRowWithBack]}>
           {onBack && (
             <Pressable
               accessibilityRole="button"
@@ -56,7 +56,8 @@ export function SectionHeader({
 
 const styles = StyleSheet.create({
   header: { gap: spacing[8] },
-  topRow: { minHeight: BACK_SIZE, flexDirection: 'row', alignItems: 'center', gap: spacing[12] },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[12] },
+  topRowWithBack: { minHeight: BACK_SIZE },
   back: {
     width: BACK_SIZE,
     height: BACK_SIZE,

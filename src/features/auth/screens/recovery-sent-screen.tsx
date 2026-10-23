@@ -17,7 +17,7 @@ export function RecoverySentScreen() {
         />
       }
     >
-      <BackHeader title="VecindApp Seguro" onBack={router.back} />
+      <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading
         title="Recupera tu acceso"
         description="Enviaremos instrucciones al correo de tu cuenta."

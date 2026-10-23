@@ -16,7 +16,7 @@ export function BusinessAccountScreen() {
         <Button label="Crear cuenta" onPress={() => router.push('/registro/negocio/datos')} />
       }
     >
-      <BackHeader title="VecindApp Seguro" onBack={router.back} />
+      <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading
         eyebrow="NEGOCIO · PASO 2"
         title="Crea tu cuenta"

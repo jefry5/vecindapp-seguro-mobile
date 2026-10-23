@@ -1,14 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, SectionHeader, TextField } from '@/shared/components';
-import { palette, radius, spacing, typography } from '@/shared/theme';
+import { setSimulatedBusinessName } from '@/features/business';
+import { Button, LocationPicker, SectionHeader, TextField } from '@/shared/components';
+import { palette, radius, spacing } from '@/shared/theme';
 
 import { AuthLayout } from '../components/auth-layout';
-import { TextLink } from '../components/text-link';
-
-const MAP_HEIGHT = 180;
 
 export function BusinessDetailsScreen() {
   const router = useRouter();
@@ -21,10 +19,19 @@ export function BusinessDetailsScreen() {
           <Button
             label="Registrar negocio"
             disabled={!businessName.trim()}
-            onPress={() => router.replace('/registro/negocio/listo')}
+            onPress={() => {
+              setSimulatedBusinessName(businessName.trim());
+              router.replace('/registro/negocio/listo');
+            }}
           />
-          {/* Lleva al inicio del negocio, que pertenece a otra sección. */}
-          <Button label="Configurar mi negocio después" variant="secondary" />
+          <Button
+            label="Configurar mi negocio después"
+            variant="secondary"
+            onPress={() => {
+              setSimulatedBusinessName(null);
+              router.replace('/inicio');
+            }}
+          />
         </>
       }
     >
@@ -32,7 +39,7 @@ export function BusinessDetailsScreen() {
         context="NEGOCIO · CONFIGURACIÓN"
         title="Registra tu negocio"
         description="Completa los datos y confirma el punto en el mapa."
-        onBack={router.back}
+        onBack={() => router.back()}
       />
       <View style={styles.form}>
         <TextField
@@ -50,17 +57,7 @@ export function BusinessDetailsScreen() {
         />
         <TextField label="Categoría" placeholder="Seleccionar categoría" density="compact" />
       </View>
-      <View style={styles.location}>
-        <View style={styles.locationHeading}>
-          <Text style={styles.locationLabel}>Ubicación del negocio</Text>
-          {/* Ubicación y mapa pendientes de integrar como capacidad del dispositivo. */}
-          <View style={styles.locationAction}>
-            <TextLink label="Usar mi ubicación" />
-          </View>
-        </View>
-        <View accessibilityLabel="Mapa del negocio" style={styles.map} />
-        <Text style={styles.locationHelp}>Toca el mapa para confirmar el punto.</Text>
-      </View>
+      <LocationPicker />
     </AuthLayout>
   );
 }
@@ -72,15 +69,4 @@ const styles = StyleSheet.create({
     borderRadius: radius[24],
     backgroundColor: palette.neutral[0],
   },
-  location: { gap: spacing[6] },
-  locationHeading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing[12],
-  },
-  locationAction: { paddingHorizontal: spacing[20] },
-  locationLabel: { ...typography.signalLabel13, color: palette.midnight[900], flexShrink: 1 },
-  map: { height: MAP_HEIGHT, borderRadius: radius[14], backgroundColor: palette.neutral[100] },
-  locationHelp: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
 });

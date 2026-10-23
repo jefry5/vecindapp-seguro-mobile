@@ -199,6 +199,71 @@ export const typography = {
     fontSize: 11,
     letterSpacing: 0,
   },
+  signalHeading28: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.bold,
+    fontSize: 28,
+    lineHeight: 28 * 1.18,
+    letterSpacing: 0,
+  },
+  signalLabel14Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 14,
+    lineHeight: 14 * 1.4,
+    letterSpacing: 0,
+  },
+  signalBody14Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 14,
+    lineHeight: 14 * 1.4,
+    letterSpacing: 0,
+  },
+  signalBody13Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 13,
+    lineHeight: 13 * 1.4,
+    letterSpacing: 0,
+  },
+  signalBody12Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 12,
+    lineHeight: 12 * 1.4,
+    letterSpacing: 0,
+  },
+  signalLabel11Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 11,
+    lineHeight: 11 * 1.4,
+    letterSpacing: 0,
+  },
+  signalBody11Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 11,
+    lineHeight: 11 * 1.4,
+    letterSpacing: 0,
+  },
+  // Pasos de la trazabilidad de una alerta: valor de Figma sin estilo de texto.
+  timelineStep13: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.medium,
+    fontSize: 13,
+    lineHeight: 13 * 1.4,
+    letterSpacing: 0,
+  },
+  // Cifras del resumen de Inicio: valor de Figma sin estilo de texto.
+  metric21: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.bold,
+    fontSize: 21,
+    lineHeight: 21 * 1.4,
+    letterSpacing: 0,
+  },
   // Título de grupo «Sistema local» del menú Negocio: valor de Figma sin estilo de texto.
   groupTitle18: {
     fontFamily: fontFamily.base,

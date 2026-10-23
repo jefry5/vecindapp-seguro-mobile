@@ -53,8 +53,9 @@ interlineados se mantienen exactos a Figma.
 
 - De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base y las
   pantallas implementadas. El resto y los `Web / *` quedan fuera hasta que se necesiten.
-- `brandWordmark18` (marca de la bienvenida) y `groupTitle18` (títulos de grupo del menú Negocio)
-  son valores de Figma sin estilo de texto; diseño debería crear los estilos.
+- `brandWordmark18` (marca de la bienvenida), `groupTitle18` (títulos de grupo del menú Negocio),
+  `timelineStep13` (pasos de la trazabilidad de una alerta) y `metric21` (cifras del resumen de
+  Inicio) son valores de Figma sin estilo de texto; diseño debería crear los estilos.
 - Algunos componentes de Figma usan colores sin variable. Si están a ΔE ≤ 7 de un token existente
   se usa ese token; si no, se añadió como paso nuevo de su familia (brand 200/300/800, neutral 600
   y 100/200/500/800 en success, warning y danger). Diseño debería crear esas variables en Figma.

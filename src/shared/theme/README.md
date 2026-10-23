@@ -1,0 +1,50 @@
+# Foundations de diseño
+
+Tokens reutilizables de VecindApp Seguro (ME-64). Son la **única fuente de verdad** visual del
+código: pantallas y componentes no deben declarar colores, tamaños de fuente, espaciados, radios
+ni sombras con valores fijos.
+
+Origen: [Figma · Proyecto-ME](https://www.figma.com/design/OMYP2CdUHAkNRiLGiaMTlV/Proyecto-ME),
+página «00 — Foundations» (variables `VecindApp / Color` y `VecindApp / Dimension`, estilos de
+texto y el estilo de efecto `Elevation/01`).
+
+| Archivo         | Contenido                                                     | Origen en Figma                      |
+| --------------- | ------------------------------------------------------------- | ------------------------------------ |
+| `colors.ts`     | `palette` (primitivos) y `signalColors` (semántica Signal UI) | `VecindApp / Color`, nodo 59:914     |
+| `typography.ts` | `typography`, `fontFamily`, `fontWeight` (Inter)              | Estilos Display, Heading, Body, ...  |
+| `spacing.ts`    | `spacing`                                                     | `VecindApp / Dimension` → `Space/*`  |
+| `radius.ts`     | `radius`                                                      | `VecindApp / Dimension` → `Radius/*` |
+| `shadows.ts`    | `shadows`                                                     | Estilo de efecto `Elevation/01`      |
+| `sizes.ts`      | `sizes` (área táctil mínima)                                  | Principios de implementación         |
+
+## Uso
+
+```tsx
+import { StyleSheet } from 'react-native';
+import { palette, radius, shadows, spacing, typography } from '@/shared/theme';
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: palette.neutral[0],
+    borderRadius: radius[16],
+    padding: spacing[16],
+    ...shadows.elevation01,
+  },
+  title: { ...typography.heading20, color: palette.neutral[900] },
+});
+```
+
+## Reglas
+
+- Las claves replican los nombres de Figma (`Space/16` → `spacing[16]`, `Heading/24` →
+  `typography.heading24`) para que la trazabilidad sea directa.
+- No añadas ni cambies valores sin que existan antes en Figma. Si el diseño cambia, actualiza
+  primero Figma y después este directorio.
+- El color nunca es el único canal de información: acompaña cada estado con texto.
+- Respeta `sizes.minTouchTarget` (48) en elementos interactivos y no bloquees el escalado de texto.
+
+## Pendiente
+
+- Cargar la fuente Inter (`expo-font`); hasta entonces se usa la fuente del sistema.
+- Los estilos de texto `Signal/*` y `Web / *` de Figma no forman parte de la escala base de
+  «00 — Foundations» y no se han incorporado; se decidirá en diseño si se consolidan en ella.

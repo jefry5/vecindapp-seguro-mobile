@@ -3,10 +3,11 @@
 App móvil única de VecindApp Seguro para los roles **negocio** y **autoridad**. El backend y el
 modelo viven en un repositorio Python independiente.
 
-> **Estado (ME-17):** este repositorio contiene solo el entorno de desarrollo configurado y una
-> ruta técnica que muestra «VecindApp Seguro — entorno móvil preparado». **No hay funcionalidades
-> de producto implementadas** (ni login, roles, alertas, mapas, notificaciones ni conexión al
-> backend).
+> **Estado (ME-64):** foundations de diseño, componentes base y la navegación del acceso
+> (bienvenida, inicio de sesión, recuperación y registro de negocio y operador) y de la app del
+> negocio (pestañas, cámaras, alertas, historial, evidencia, avisos cercanos y menú del negocio).
+> Las pantallas **no tienen lógica ni conexión al backend** (ni roles, mapas, video ni
+> notificaciones); la sesión y los datos del negocio son simulaciones marcadas como tales.
 
 ## Stack
 
@@ -95,7 +96,7 @@ Se definen en `.env` (no versionado) a partir de `.env.example`; sus tipos está
 ## Estructura
 
 ```
-src/app/            Rutas y layouts de Expo Router (_layout.tsx raíz + ruta técnica index.tsx)
+src/app/            Rutas y layouts de Expo Router (raíz, grupo (auth) y pestañas (business))
 src/features/       Módulos de producto; se crean por actividad (ver su README)
 src/env.d.ts        Tipos de variables EXPO_PUBLIC_*
 assets/             Recursos estáticos (iconos y splash provisionales)

@@ -114,6 +114,78 @@ export const typography = {
     fontSize: 11,
     letterSpacing: 0,
   },
+  // Estilos «Signal/*» de las pantallas de acceso.
+  signalHeading29: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.bold,
+    fontSize: 29,
+    lineHeight: 29 * 1.18,
+    letterSpacing: 0,
+  },
+  signalLabel16: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 16,
+    lineHeight: 22,
+    letterSpacing: 0,
+  },
+  signalBody16Relaxed: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 16,
+    lineHeight: 16 * 1.45,
+    letterSpacing: 0,
+  },
+  signalBody15Relaxed: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 15,
+    lineHeight: 15 * 1.45,
+    letterSpacing: 0,
+  },
+  signalLabel14Relaxed: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 14,
+    lineHeight: 14 * 1.45,
+    letterSpacing: 0,
+  },
+  signalLabel14RelaxedMedium: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.medium,
+    fontSize: 14,
+    lineHeight: 14 * 1.45,
+    letterSpacing: 0,
+  },
+  signalBody13: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 13,
+    lineHeight: 19,
+    letterSpacing: 0,
+  },
+  signalLabel12Relaxed: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 12,
+    lineHeight: 12 * 1.45,
+    letterSpacing: 0,
+  },
+  signalBody12Relaxed: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 12,
+    lineHeight: 12 * 1.45,
+    letterSpacing: 0,
+  },
+  // Marca «VecindApp Seguro» de la bienvenida: valor de Figma sin estilo de texto.
+  brandWordmark18: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.bold,
+    fontSize: 18,
+    lineHeight: 18 * 1.45,
+    letterSpacing: 0,
+  },
 } as const satisfies Record<string, TypographyToken>;
 
 export type TypographyVariant = keyof typeof typography;

@@ -51,8 +51,10 @@ interlineados se mantienen exactos a Figma.
 
 ## Pendiente
 
-- De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base. El resto
-  y los `Web / *` quedan fuera hasta que diseño los consolide en la escala base.
+- De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base y las
+  pantallas implementadas. El resto y los `Web / *` quedan fuera hasta que se necesiten.
+- `brandWordmark18` (marca de la bienvenida) es un valor de Figma sin estilo de texto; diseño
+  debería crear el estilo.
 - Algunos componentes de Figma usan colores sin variable. Si están a ΔE ≤ 7 de un token existente
   se usa ese token; si no, se añadió como paso nuevo de su familia (brand 200/300/800, neutral 600
   y 100/200/500/800 en success, warning y danger). Diseño debería crear esas variables en Figma.

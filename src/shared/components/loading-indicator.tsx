@@ -17,11 +17,15 @@ export function LoadingIndicator({ accessibilityLabel = 'Cargando' }: LoadingInd
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval> | undefined;
+    let unmounted = false;
     AccessibilityInfo.isReduceMotionEnabled().then((reduceMotion) => {
-      if (reduceMotion) return;
+      if (reduceMotion || unmounted) return;
       interval = setInterval(() => setActiveDot((dot) => (dot + 1) % DOT_COUNT), STEP_MS);
     });
-    return () => clearInterval(interval);
+    return () => {
+      unmounted = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return (

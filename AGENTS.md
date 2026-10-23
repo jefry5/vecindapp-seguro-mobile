@@ -7,8 +7,8 @@ breve; el detalle vive en los documentos enlazados.
 
 App móvil única de VecindApp Seguro para los roles **negocio** y **autoridad**, con navegación y
 funciones según el rol. El backend y el modelo están en un repositorio Python independiente.
-Estado actual (ME-17): solo entorno configurado y una ruta técnica; **ninguna funcionalidad
-implementada**.
+Estado actual (ME-64): foundations, componentes base y navegación de la sección de acceso
+(`src/app/(auth)/`, pantallas en `src/features/auth/`) **sin lógica ni conexión al backend**.
 
 ## Stack
 
@@ -72,7 +72,7 @@ npm run check             # lint + typecheck + format:check
 - Los archivos de ruta solo importan y renderizan pantallas de `src/features/`; la lógica de negocio
   no vive en `src/app/`.
 - No inventes rutas del producto ni la navegación por roles: se definen en su actividad y diseño.
-- `src/app/index.tsx` es una ruta técnica temporal de ME-17; se reemplazará.
+- `src/app/(auth)/` declara el acceso (bienvenida, inicio de sesión, recuperación y registro).
 
 ## Dependencias y configuración
 

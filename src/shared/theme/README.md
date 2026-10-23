@@ -51,5 +51,8 @@ interlineados se mantienen exactos a Figma.
 
 ## Pendiente
 
-- Los estilos de texto `Signal/*` y `Web / *` de Figma no forman parte de la escala base de
-  «00 — Foundations» y no se han incorporado; se decidirá en diseño si se consolidan en ella.
+- De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base. El resto
+  y los `Web / *` quedan fuera hasta que diseño los consolide en la escala base.
+- Algunos componentes de Figma usan colores sin variable. Si están a ΔE ≤ 7 de un token existente
+  se usa ese token; si no, se añadió como paso nuevo de su familia (brand 200/300/800, neutral 600
+  y 100/200/500/800 en success, warning y danger). Diseño debería crear esas variables en Figma.

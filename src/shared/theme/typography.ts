@@ -13,8 +13,9 @@ export const fontWeight = {
 } as const satisfies Record<string, NonNullable<TextStyle['fontWeight']>>;
 
 type TypographyToken = Required<
-  Pick<TextStyle, 'fontFamily' | 'fontWeight' | 'fontSize' | 'lineHeight' | 'letterSpacing'>
->;
+  Pick<TextStyle, 'fontFamily' | 'fontWeight' | 'fontSize' | 'letterSpacing'>
+> &
+  Pick<TextStyle, 'lineHeight'>;
 
 export const typography = {
   display32: {
@@ -64,6 +65,53 @@ export const typography = {
     fontWeight: fontWeight.medium,
     fontSize: 12,
     lineHeight: 16,
+    letterSpacing: 0,
+  },
+  // Estilos «Signal/*» de Figma usados por los componentes; sin lineHeight equivale a «Auto».
+  signalLabel15: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 15,
+    lineHeight: 19,
+    letterSpacing: 0,
+  },
+  signalBody15: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    letterSpacing: 0,
+  },
+  signalLabel14: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 14,
+    letterSpacing: 0,
+  },
+  signalLabel13: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 13,
+    lineHeight: 17,
+    letterSpacing: 0,
+  },
+  signalLabel13Relaxed: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 13,
+    lineHeight: 13 * 1.45,
+    letterSpacing: 0,
+  },
+  signalLabel12: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 12,
+    letterSpacing: 0,
+  },
+  signalBody11: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.regular,
+    fontSize: 11,
     letterSpacing: 0,
   },
 } as const satisfies Record<string, TypographyToken>;

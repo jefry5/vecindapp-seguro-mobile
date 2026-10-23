@@ -178,6 +178,35 @@ export const typography = {
     lineHeight: 12 * 1.45,
     letterSpacing: 0,
   },
+  // Estilos «Signal/*» de la app del negocio.
+  signalLabel13Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 13,
+    lineHeight: 13 * 1.4,
+    letterSpacing: 0,
+  },
+  signalLabel12Comfortable: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 12,
+    lineHeight: 12 * 1.4,
+    letterSpacing: 0,
+  },
+  signalLabel11: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 11,
+    letterSpacing: 0,
+  },
+  // Título de grupo «Sistema local» del menú Negocio: valor de Figma sin estilo de texto.
+  groupTitle18: {
+    fontFamily: fontFamily.base,
+    fontWeight: fontWeight.semiBold,
+    fontSize: 18,
+    lineHeight: 18 * 1.4,
+    letterSpacing: 0,
+  },
   // Marca «VecindApp Seguro» de la bienvenida: valor de Figma sin estilo de texto.
   brandWordmark18: {
     fontFamily: fontFamily.base,

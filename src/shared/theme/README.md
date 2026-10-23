@@ -51,5 +51,6 @@ interlineados se mantienen exactos a Figma.
 
 ## Pendiente
 
-- Los estilos de texto `Signal/*` y `Web / *` de Figma no forman parte de la escala base de
-  «00 — Foundations» y no se han incorporado; se decidirá en diseño si se consolidan en ella.
+- De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base
+  (`signalLabel15`, `signalBody15`, `signalLabel14`, `signalLabel13`, `signalLabel12`). El resto
+  y los `Web / *` quedan fuera hasta que diseño los consolide en la escala base.

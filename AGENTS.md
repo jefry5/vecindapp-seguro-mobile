@@ -25,7 +25,7 @@ No confíes en la memoria.
 ```
 src/app/        Rutas y layouts de Expo Router (solo declaración de rutas)
 src/features/   Módulos de producto (se crean al necesitarse; ver src/features/README.md)
-src/shared/     Código usado por 2+ módulos; src/shared/theme/ contiene los foundations de diseño
+src/shared/     Código usado por 2+ módulos: theme/ (foundations) y components/ (componentes base)
 src/env.d.ts    Tipos de variables EXPO_PUBLIC_*
 assets/         Recursos estáticos (iconos/splash provisionales)
 docs/           Documentación del proyecto
@@ -62,7 +62,8 @@ npm run check             # lint + typecheck + format:check
   espaciado, radios, sombras, tamaños), extraídos de Figma. No uses valores visuales fijos ni
   inventes tokens: si falta uno, se define primero en Figma. Detalle: `src/shared/theme/README.md`.
 - **Componentes compartidos**: extrae a `src/shared/` solo cuando dos o más módulos lo usan de
-  verdad. No crees componentes, hooks o servicios genéricos «por si acaso».
+  verdad. No crees componentes, hooks o servicios genéricos «por si acaso». Los componentes base
+  de Figma ya existen en `@/shared/components`: reutilízalos antes de crear otros.
 
 ## Expo Router
 

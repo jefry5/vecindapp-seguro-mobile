@@ -1,13 +1,16 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
-import { Button, SectionHeader } from '@/shared/components';
+import {
+  Button,
+  CameraIcon,
+  ContextPanel,
+  InfoList,
+  RecordCard,
+  ScreenLayout,
+  SectionHeader,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { CameraIcon } from '../components/icons';
-import { InfoList } from '../components/info-list';
-import { RecordCard } from '../components/record-card';
 import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
 import { findSimulatedCamera } from '../simulation/monitoring-data';
 
@@ -27,7 +30,7 @@ export function CameraDetailScreen() {
   }
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={
         isPending ? (
           // Consultar el estado de vinculación requiere el contrato de API.
@@ -98,6 +101,6 @@ export function CameraDetailScreen() {
           />
         </>
       )}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

@@ -1,12 +1,15 @@
 import { useRouter } from 'expo-router';
 
-import { Button, SectionHeader } from '@/shared/components';
+import {
+  Button,
+  CameraIcon,
+  ContextPanel,
+  RecordCard,
+  ScreenLayout,
+  SectionHeader,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { CameraIcon } from '../components/icons';
-import { RecordCard } from '../components/record-card';
 import { simulatedCameras } from '../simulation/monitoring-data';
 
 const ICON_SIZE = 24;
@@ -16,7 +19,7 @@ export function CameraListScreen() {
   const router = useRouter();
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={
         <Button label="Registrar cámara" onPress={() => router.push('/camaras/como-funciona')} />
       }
@@ -52,6 +55,6 @@ export function CameraListScreen() {
         title="Procesamiento en el negocio"
         description="La app consulta estados, eventos y clips breves. No recibe transmisión continua."
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

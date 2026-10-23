@@ -1,10 +1,15 @@
 import { useRouter } from 'expo-router';
 
-import { Button, ResultState, SectionHeader, StoreIcon } from '@/shared/components';
+import {
+  BellIcon,
+  Button,
+  ResultState,
+  ScreenLayout,
+  SectionHeader,
+  StoreIcon,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { BellIcon } from '../components/icons';
 import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
 import { AlertInboxScreen } from './alert-inbox-screen';
 
@@ -23,7 +28,7 @@ export function AlertsScreen() {
 
   if (!businessName) {
     return (
-      <BusinessScreen
+      <ScreenLayout
         actionsInset="comfortable"
         actions={
           <Button
@@ -45,12 +50,12 @@ export function AlertsScreen() {
             <StoreIcon color={palette.midnight[900]} size={ICON_SIZE} strokeWidth={STORE_STROKE} />
           }
         />
-      </BusinessScreen>
+      </ScreenLayout>
     );
   }
 
   return (
-    <BusinessScreen>
+    <ScreenLayout>
       <SectionHeader
         context="NEGOCIO · ALERTAS"
         title="Alertas"
@@ -62,6 +67,6 @@ export function AlertsScreen() {
         description="Aquí verás eventos de tu negocio y avisos cercanos dentro de 500 m, incluso si aún no tienes cámaras."
         icon={<BellIcon color={palette.neutral[700]} size={ICON_SIZE} strokeWidth={BELL_STROKE} />}
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

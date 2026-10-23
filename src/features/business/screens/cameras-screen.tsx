@@ -1,10 +1,15 @@
 import { useRouter } from 'expo-router';
 
-import { Button, ResultState, SectionHeader, TextLink } from '@/shared/components';
+import {
+  Button,
+  CameraIcon,
+  ResultState,
+  ScreenLayout,
+  SectionHeader,
+  TextLink,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { CameraIcon } from '../components/icons';
 import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
 import { CameraListScreen } from './camera-list-screen';
 
@@ -21,7 +26,7 @@ export function CamerasScreen() {
   }
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={
         <Button label="Registrar cámara" onPress={() => router.push('/camaras/como-funciona')} />
       }
@@ -49,6 +54,6 @@ export function CamerasScreen() {
         weight="compactComfortable"
         onPress={() => router.push('/camaras/como-funciona')}
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

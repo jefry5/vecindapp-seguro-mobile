@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { FilterChip } from '@/shared/components';
 import { spacing } from '@/shared/theme';
+
+import { FilterChip } from './filter-chip';
 
 type FilterRowProps<T extends string> = {
   options: readonly { value: T; label: string }[];

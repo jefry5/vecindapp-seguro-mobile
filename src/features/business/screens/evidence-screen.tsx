@@ -1,10 +1,13 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
-import { Button, SectionHeader } from '@/shared/components';
+import {
+  Button,
+  ContextPanel,
+  EvidencePreview,
+  ScreenLayout,
+  SectionHeader,
+} from '@/shared/components';
 
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { EvidencePreview } from '../components/evidence-preview';
 import { findSimulatedAlert } from '../simulation/monitoring-data';
 
 export function EvidenceScreen() {
@@ -19,7 +22,7 @@ export function EvidenceScreen() {
   const archived = alert.review !== 'pending';
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={
         archived ? (
           <Button
@@ -44,6 +47,6 @@ export function EvidenceScreen() {
         title="Señales detectadas"
         description={alert.signals}
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

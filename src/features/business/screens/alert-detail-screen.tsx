@@ -1,15 +1,19 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, SectionHeader } from '@/shared/components';
+import {
+  Button,
+  ContextPanel,
+  EvidencePreview,
+  InfoList,
+  type InfoRow,
+  ScreenLayout,
+  SectionHeader,
+  StatusPill,
+} from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
 import { capitalize, priorityNames, reviewLabels } from '../alert-labels';
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { EvidencePreview } from '../components/evidence-preview';
-import { InfoList, type InfoRow } from '../components/info-list';
-import { StatusPill } from '../components/status-pill';
 import { useSimulatedBusinessName } from '../simulation/business-session';
 import { findSimulatedAlert, type SimulatedAlert } from '../simulation/monitoring-data';
 
@@ -39,7 +43,7 @@ function PendingAlert({ alert, onOpenEvidence }: AlertViewProps) {
   const businessName = useSimulatedBusinessName();
 
   return (
-    <BusinessScreen actions={<Button label="Ver evidencia" onPress={onOpenEvidence} />}>
+    <ScreenLayout actions={<Button label="Ver evidencia" onPress={onOpenEvidence} />}>
       <SectionHeader
         context="NEGOCIO · ALERTAS"
         title="Detalle de alerta"
@@ -77,7 +81,7 @@ function PendingAlert({ alert, onOpenEvidence }: AlertViewProps) {
         title="Aún no es un incidente confirmado"
         description="Consulta los detalles y el clip de tu negocio. Solo la autoridad puede confirmar o descartar."
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 
@@ -104,7 +108,7 @@ function ReviewedAlert({ alert, onOpenEvidence }: AlertViewProps) {
   }
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={<Button label="Ver evidencia" variant="secondary" onPress={onOpenEvidence} />}
     >
       <SectionHeader
@@ -127,7 +131,7 @@ function ReviewedAlert({ alert, onOpenEvidence }: AlertViewProps) {
           description={alert.observation}
         />
       )}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }
 

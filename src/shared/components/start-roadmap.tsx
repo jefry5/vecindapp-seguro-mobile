@@ -4,17 +4,15 @@ import { palette, radius, spacing, typography } from '@/shared/theme';
 
 export type RoadmapStepState = 'done' | 'current' | 'upcoming';
 
+export type RoadmapStep = { title: string; description: string };
+
 type StartRoadmapProps = {
-  currentStep: 1 | 2;
+  title: string;
+  steps: readonly RoadmapStep[];
+  currentStep: number;
 };
 
 const INDICATOR_SIZE = 28;
-
-const steps = [
-  { title: 'Registra tu negocio', description: 'Datos y ubicación en un solo paso.' },
-  { title: 'Añade una cámara', description: 'Elige la cámara de tu negocio.' },
-  { title: 'Vincula el equipo local', description: 'Activa el análisis en tu negocio.' },
-] as const;
 
 const indicatorColors = {
   done: { background: palette.success[50], label: palette.success[600] },
@@ -28,11 +26,11 @@ const stateLabels = {
   upcoming: 'pendiente',
 } as const satisfies Record<RoadmapStepState, string>;
 
-export function StartRoadmap({ currentStep }: StartRoadmapProps) {
+export function StartRoadmap({ title, steps, currentStep }: StartRoadmapProps) {
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.heading}>
-        Tu ruta de inicio
+        {title}
       </Text>
       {steps.map((step, index) => {
         const number = index + 1;

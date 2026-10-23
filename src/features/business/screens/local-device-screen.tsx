@@ -1,11 +1,15 @@
 import { useRouter } from 'expo-router';
 
-import { Button, SectionHeader, ShieldIcon } from '@/shared/components';
+import {
+  Button,
+  ContextPanel,
+  RecordCard,
+  ScreenLayout,
+  SectionHeader,
+  ShieldIcon,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { RecordCard } from '../components/record-card';
 import { simulatedLocalDevices } from '../simulation/local-devices';
 
 const SHIELD_HEIGHT = 22;
@@ -19,7 +23,7 @@ export function LocalDeviceScreen() {
   );
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       inset="comfortable"
       actions={
         <Button
@@ -52,6 +56,6 @@ export function LocalDeviceScreen() {
         badge="Red local"
         icon={shieldIcon}
       />
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

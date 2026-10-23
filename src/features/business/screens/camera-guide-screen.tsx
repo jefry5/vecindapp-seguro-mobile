@@ -1,11 +1,15 @@
 import { useRouter } from 'expo-router';
 
-import { Button, SectionHeader, ShieldIcon } from '@/shared/components';
+import {
+  Button,
+  ContextPanel,
+  RecordCard,
+  ScreenLayout,
+  SectionHeader,
+  ShieldIcon,
+} from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { BusinessScreen } from '../components/business-screen';
-import { ContextPanel } from '../components/context-panel';
-import { RecordCard } from '../components/record-card';
 import { useSimulatedBusinessName } from '../simulation/business-session';
 
 const SHIELD_HEIGHT = 22;
@@ -22,7 +26,7 @@ export function CameraGuideScreen() {
   const businessName = useSimulatedBusinessName();
 
   return (
-    <BusinessScreen
+    <ScreenLayout
       actions={<Button label="Continuar" onPress={() => router.push('/camaras/datos')} />}
     >
       <SectionHeader
@@ -52,6 +56,6 @@ export function CameraGuideScreen() {
           }
         />
       ))}
-    </BusinessScreen>
+    </ScreenLayout>
   );
 }

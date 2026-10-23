@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { ShieldIcon } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
+
+import { ShieldIcon } from './icons';
 
 type BrandHeaderProps = {
   subtitle: string;

@@ -1,13 +1,14 @@
 import { TabList, TabSlot, Tabs, TabTrigger } from 'expo-router/ui';
 
-import { BusinessTabBar, BusinessTabButton } from '@/features/business';
+import { BusinessTabButton } from '@/features/business';
+import { AppTabBar } from '@/shared/components';
 
 export default function BusinessLayout() {
   return (
     <Tabs>
       <TabSlot />
       <TabList asChild>
-        <BusinessTabBar>
+        <AppTabBar>
           <TabTrigger name="inicio" href="/inicio" asChild>
             <BusinessTabButton tab="inicio" />
           </TabTrigger>
@@ -20,7 +21,7 @@ export default function BusinessLayout() {
           <TabTrigger name="negocio" href="/negocio" asChild>
             <BusinessTabButton tab="negocio" />
           </TabTrigger>
-        </BusinessTabBar>
+        </AppTabBar>
       </TabList>
     </Tabs>
   );

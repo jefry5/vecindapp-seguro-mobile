@@ -1,14 +1,12 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { BrandHeader, GuidedStartCard, ScreenLayout, StartRoadmap } from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
 
-import { BrandHeader } from '../components/brand-header';
-import { BusinessScreen } from '../components/business-screen';
-import { GuidedStartCard } from '../components/guided-start-card';
-import { StartRoadmap } from '../components/start-roadmap';
 import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
 import { MonitoredHomeScreen } from './monitored-home-screen';
+import { BUSINESS_START_TITLE, businessStartSteps } from '../start-steps';
 
 export function HomeScreen() {
   const router = useRouter();
@@ -20,7 +18,7 @@ export function HomeScreen() {
   }
 
   return (
-    <BusinessScreen>
+    <ScreenLayout>
       <BrandHeader
         subtitle={
           businessName ? `${businessName} · tu negocio` : 'Negocio · configuración pendiente'
@@ -53,8 +51,12 @@ export function HomeScreen() {
           onAction={() => router.push('/registro/negocio/datos')}
         />
       )}
-      <StartRoadmap currentStep={businessName ? 2 : 1} />
-    </BusinessScreen>
+      <StartRoadmap
+        title={BUSINESS_START_TITLE}
+        steps={businessStartSteps}
+        currentStep={businessName ? 2 : 1}
+      />
+    </ScreenLayout>
   );
 }
 

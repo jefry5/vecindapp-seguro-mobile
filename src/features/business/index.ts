@@ -1,4 +1,4 @@
-export { BusinessTabBar, BusinessTabButton } from './components/tab-bar';
+export { BusinessTabButton } from './components/tab-bar';
 export { AlertDetailScreen } from './screens/alert-detail-screen';
 export { AlertHistoryScreen } from './screens/alert-history-screen';
 export { AlertsScreen } from './screens/alerts-screen';

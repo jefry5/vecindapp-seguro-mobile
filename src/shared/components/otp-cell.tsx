@@ -36,5 +36,5 @@ const styles = StyleSheet.create({
     backgroundColor: palette.neutral[0],
   },
   focused: { borderWidth: 2, borderColor: palette.brand[600] },
-  value: { ...typography.heading20, color: palette.neutral[900] },
+  value: { ...typography.heading20, color: palette.midnight[900] },
 });

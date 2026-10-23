@@ -53,3 +53,26 @@ export function CloseIcon({ color, size, strokeWidth }: IconProps) {
     </Svg>
   );
 }
+
+const SHIELD_WIDTH = 16;
+const SHIELD_HEIGHT = 20;
+
+export function ShieldIcon({ color, size, strokeWidth }: IconProps) {
+  const scale = size / (SHIELD_HEIGHT + strokeWidth);
+  return (
+    <Svg
+      width={(SHIELD_WIDTH + strokeWidth) * scale}
+      height={size}
+      viewBox={`${-strokeWidth / 2} ${-strokeWidth / 2} ${SHIELD_WIDTH + strokeWidth} ${SHIELD_HEIGHT + strokeWidth}`}
+    >
+      <Path
+        d="M16 11 C16 16 12.5 18.5 8.34 19.95 C8.12 20.02 7.89 20.02 7.67 19.94 C3.5 18.5 0 16 0 11 L0 4 C0 3.74 0.11 3.48 0.29 3.29 C0.48 3.11 0.73 3 1 3 C3 3 5.5 1.8 7.24 0.28 C7.45 0.1 7.72 0 8 0 C8.28 0 8.55 0.1 8.76 0.28 C10.51 1.81 13 3 15 3 C15.27 3 15.52 3.11 15.71 3.29 C15.89 3.48 16 3.74 16 4 Z M5 10 L7 12 L11 8"
+        fill="none"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}

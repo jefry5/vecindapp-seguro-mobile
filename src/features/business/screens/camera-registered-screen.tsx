@@ -6,6 +6,7 @@ import { palette } from '@/shared/theme';
 import { BusinessScreen } from '../components/business-screen';
 import { ClockIcon } from '../components/icons';
 import { useSimulatedBusinessName } from '../simulation/business-session';
+import { SIMULATED_REGISTERED_CAMERA_ID } from '../simulation/monitoring-data';
 
 const ICON_SIZE = 24;
 const ICON_STROKE = 2;
@@ -17,8 +18,15 @@ export function CameraRegisteredScreen() {
   return (
     <BusinessScreen
       actions={
-        // El detalle de la cámara llega en la fase 2 (pantallas con datos).
-        <Button label="Ver detalle" />
+        <Button
+          label="Ver detalle"
+          onPress={() =>
+            router.push({
+              pathname: '/camaras/[camaraId]',
+              params: { camaraId: SIMULATED_REGISTERED_CAMERA_ID },
+            })
+          }
+        />
       }
     >
       <SectionHeader

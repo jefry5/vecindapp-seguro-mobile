@@ -5,7 +5,8 @@ import { palette } from '@/shared/theme';
 
 import { BusinessScreen } from '../components/business-screen';
 import { CameraIcon } from '../components/icons';
-import { useSimulatedBusinessName } from '../simulation/business-session';
+import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
+import { CameraListScreen } from './camera-list-screen';
 
 const ICON_SIZE = 24;
 const ICON_STROKE = 1.65;
@@ -13,6 +14,11 @@ const ICON_STROKE = 1.65;
 export function CamerasScreen() {
   const router = useRouter();
   const businessName = useSimulatedBusinessName();
+  const scenario = useSimulatedScenario();
+
+  if (scenario === 'monitoring') {
+    return <CameraListScreen />;
+  }
 
   return (
     <BusinessScreen

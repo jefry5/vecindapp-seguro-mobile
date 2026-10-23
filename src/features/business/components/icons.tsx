@@ -12,7 +12,7 @@ type TwoToneIconProps = IconProps & {
 
 const VIEWBOX = 24;
 const TAB_VIEWBOX = 22;
-const LOCK_VIEWBOX = 40;
+const RESULT_VIEWBOX = 40;
 
 const scaled = (strokeWidth: number, size: number, viewBox: number) =>
   (strokeWidth * viewBox) / size;
@@ -24,6 +24,36 @@ export function CameraIcon({ color, accentColor, size, strokeWidth }: TwoToneIco
       <Rect x={2.5} y={6} width={19} height={13} rx={2.4} stroke={color} strokeWidth={stroke} />
       <Circle cx={12} cy={12.5} r={3.2} stroke={accentColor} strokeWidth={stroke} />
       <Path d="M8 6V4h8v2" stroke={accentColor} strokeWidth={stroke} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function ShieldAlertIcon({ color, size, strokeWidth }: IconProps) {
+  const stroke = scaled(strokeWidth, size, VIEWBOX);
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} fill="none">
+      <Path
+        d="M12 2.8 20 6v6.1c0 4.2-3.2 7.3-8 9.1-4.8-1.8-8-4.9-8-9.1V6l8-3.2Z"
+        stroke={color}
+        strokeWidth={stroke}
+        strokeLinejoin="round"
+      />
+      <Path d="M12 7.2v5.5" stroke={color} strokeWidth={stroke * 1.1} strokeLinecap="round" />
+      <Circle cx={12} cy={16.1} r={1.1} fill={color} />
+    </Svg>
+  );
+}
+
+export function CheckIcon({ color, size, strokeWidth }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${RESULT_VIEWBOX} ${RESULT_VIEWBOX}`} fill="none">
+      <Path
+        d="M13 20.5 17 24.5 27 15"
+        stroke={color}
+        strokeWidth={scaled(strokeWidth, size, RESULT_VIEWBOX)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }
@@ -61,9 +91,9 @@ export function ClockIcon({ color, accentColor, size, strokeWidth }: TwoToneIcon
 }
 
 export function LockIcon({ color, accentColor, size, strokeWidth }: TwoToneIconProps) {
-  const stroke = scaled(strokeWidth, size, LOCK_VIEWBOX);
+  const stroke = scaled(strokeWidth, size, RESULT_VIEWBOX);
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${LOCK_VIEWBOX} ${LOCK_VIEWBOX}`} fill="none">
+    <Svg width={size} height={size} viewBox={`0 0 ${RESULT_VIEWBOX} ${RESULT_VIEWBOX}`} fill="none">
       <Rect x={13} y={18} width={14} height={10} rx={3} stroke={color} strokeWidth={stroke} />
       <Path
         d="M16 18v-2a4 4 0 0 1 8 0v2"

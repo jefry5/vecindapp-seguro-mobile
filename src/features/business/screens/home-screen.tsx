@@ -7,11 +7,17 @@ import { BrandHeader } from '../components/brand-header';
 import { BusinessScreen } from '../components/business-screen';
 import { GuidedStartCard } from '../components/guided-start-card';
 import { StartRoadmap } from '../components/start-roadmap';
-import { useSimulatedBusinessName } from '../simulation/business-session';
+import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
+import { MonitoredHomeScreen } from './monitored-home-screen';
 
 export function HomeScreen() {
   const router = useRouter();
   const businessName = useSimulatedBusinessName();
+  const scenario = useSimulatedScenario();
+
+  if (scenario === 'monitoring') {
+    return <MonitoredHomeScreen />;
+  }
 
   return (
     <BusinessScreen>
@@ -36,7 +42,7 @@ export function HomeScreen() {
           title="Activa tu espacio seguro"
           description="Añade tu primera cámara y vincula el equipo local para empezar."
           actionLabel="Añadir mi primera cámara"
-          onAction={() => router.push('/camaras/como-funciona')}
+          onAction={() => router.push('/camaras/como-funciona', { withAnchor: true })}
         />
       ) : (
         <GuidedStartCard

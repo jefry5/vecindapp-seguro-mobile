@@ -2,6 +2,7 @@ export { BackHeader } from './back-header';
 export { Button, type ButtonVariant } from './button';
 export { Checkbox } from './checkbox';
 export { CountBadge } from './count-badge';
+export type { CountBadgeTone } from './count-badge';
 export { FeedbackBanner, type FeedbackBannerTone } from './feedback-banner';
 export { FeedbackToast, type FeedbackToastTone } from './feedback-toast';
 export { FilterChip } from './filter-chip';

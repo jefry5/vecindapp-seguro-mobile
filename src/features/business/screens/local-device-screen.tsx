@@ -22,7 +22,10 @@ export function LocalDeviceScreen() {
     <BusinessScreen
       inset="comfortable"
       actions={
-        <Button label="Ver guía del equipo" onPress={() => router.push('/camaras/como-funciona')} />
+        <Button
+          label="Ver guía del equipo"
+          onPress={() => router.push('/camaras/como-funciona', { withAnchor: true })}
+        />
       }
     >
       <SectionHeader

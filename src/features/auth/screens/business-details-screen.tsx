@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { setSimulatedBusinessName } from '@/features/business';
+import { startSimulatedSession } from '@/features/business';
 import { Button, LocationPicker, SectionHeader, TextField } from '@/shared/components';
 import { palette, radius, spacing } from '@/shared/theme';
 
@@ -20,7 +20,7 @@ export function BusinessDetailsScreen() {
             label="Registrar negocio"
             disabled={!businessName.trim()}
             onPress={() => {
-              setSimulatedBusinessName(businessName.trim());
+              startSimulatedSession(businessName.trim());
               router.replace('/registro/negocio/listo');
             }}
           />
@@ -28,7 +28,7 @@ export function BusinessDetailsScreen() {
             label="Configurar mi negocio después"
             variant="secondary"
             onPress={() => {
-              setSimulatedBusinessName(null);
+              startSimulatedSession(null);
               router.replace('/inicio');
             }}
           />

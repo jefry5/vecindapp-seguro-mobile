@@ -15,7 +15,7 @@ export function HelpScreen() {
       actions={
         <Button
           label="Cómo conectar una cámara"
-          onPress={() => router.push('/camaras/como-funciona')}
+          onPress={() => router.push('/camaras/como-funciona', { withAnchor: true })}
         />
       }
     >

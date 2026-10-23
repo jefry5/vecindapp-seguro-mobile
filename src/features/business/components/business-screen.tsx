@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { palette, spacing } from '@/shared/theme';
+import { palette, spacing, type SpacingToken } from '@/shared/theme';
 
 export type BusinessScreenInset = 'compact' | 'comfortable';
 
@@ -12,6 +12,8 @@ type BusinessScreenProps = {
   inset?: BusinessScreenInset;
   // Algunas pantallas de Figma combinan contenido compacto con acciones holgadas.
   actionsInset?: BusinessScreenInset;
+  // Listas y avisos usan 16 entre bloques; el resto de pantallas, 20.
+  gap?: Extract<SpacingToken, 16 | 20>;
 };
 
 const insets = {
@@ -24,12 +26,16 @@ export function BusinessScreen({
   actions,
   inset = 'compact',
   actionsInset = inset,
+  gap = 20,
 }: BusinessScreenProps) {
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingVertical: insets[inset].content }]}
+          contentContainerStyle={[
+            styles.content,
+            { paddingVertical: insets[inset].content, gap: spacing[gap] },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           {children}
@@ -46,6 +52,6 @@ export function BusinessScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.neutral[50] },
-  content: { gap: spacing[20], paddingHorizontal: spacing[24] },
+  content: { paddingHorizontal: spacing[24] },
   actions: { gap: spacing[12], paddingHorizontal: spacing[24] },
 });

@@ -10,7 +10,7 @@ Importa desde `@/shared/components`.
 | `OtpCell`          | OTP Cell                | empty, filled, focused                                 |
 | `Checkbox`         | Checkbox / Keep session | checked, unchecked                                     |
 | `FilterChip`       | App / Filter chip       | selected, unselected                                   |
-| `CountBadge`       | Badge / Alert count     | —                                                      |
+| `CountBadge`       | Badge / Alert count     | neutral, active                                        |
 | `SignalStatus`     | Signal Status           | normal, attention, critical                            |
 | `FeedbackToast`    | Toast / Feedback        | error, warning                                         |
 | `SuccessToast`     | Toast / Session         | —                                                      |

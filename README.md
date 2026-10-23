@@ -4,10 +4,10 @@ App móvil única de VecindApp Seguro para los roles **negocio** y **autoridad**
 modelo viven en un repositorio Python independiente.
 
 > **Estado (ME-64):** foundations de diseño, componentes base y la navegación del acceso
-> (bienvenida, inicio de sesión, recuperación y registro de negocio y operador) y del primer uso
-> del negocio (pestañas, registro de cámara y menú del negocio). Las pantallas **no tienen lógica
-> ni conexión al backend** (ni roles, alertas, mapas ni notificaciones); la sesión del negocio es
-> una simulación marcada como tal.
+> (bienvenida, inicio de sesión, recuperación y registro de negocio y operador) y de la app del
+> negocio (pestañas, cámaras, alertas, historial, evidencia, avisos cercanos y menú del negocio).
+> Las pantallas **no tienen lógica ni conexión al backend** (ni roles, mapas, video ni
+> notificaciones); la sesión y los datos del negocio son simulaciones marcadas como tales.
 
 ## Stack
 

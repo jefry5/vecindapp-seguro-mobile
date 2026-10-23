@@ -5,7 +5,8 @@ import { palette } from '@/shared/theme';
 
 import { BusinessScreen } from '../components/business-screen';
 import { BellIcon } from '../components/icons';
-import { useSimulatedBusinessName } from '../simulation/business-session';
+import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
+import { AlertInboxScreen } from './alert-inbox-screen';
 
 const ICON_SIZE = 24;
 const BELL_STROKE = 1.65;
@@ -14,6 +15,11 @@ const STORE_STROKE = 2;
 export function AlertsScreen() {
   const router = useRouter();
   const businessName = useSimulatedBusinessName();
+  const scenario = useSimulatedScenario();
+
+  if (scenario === 'monitoring') {
+    return <AlertInboxScreen />;
+  }
 
   if (!businessName) {
     return (

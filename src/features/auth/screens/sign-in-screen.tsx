@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { SIMULATED_BUSINESS_NAME, startSimulatedSession } from '@/features/business';
 import { BackHeader, Button, Checkbox, TextField, TextLink } from '@/shared/components';
 
 import { AuthHeading } from '../components/auth-heading';
@@ -14,8 +15,14 @@ export function SignInScreen() {
     <AuthLayout
       actions={
         <>
-          {/* El destino tras iniciar sesión depende del rol que devuelva el backend. */}
-          <Button label="Iniciar sesión" />
+          <Button
+            label="Iniciar sesión"
+            onPress={() => {
+              // SIMULACIÓN: el rol y los datos llegarán del backend; hoy entra como negocio de ejemplo.
+              startSimulatedSession(SIMULATED_BUSINESS_NAME, 'monitoring');
+              router.replace('/inicio');
+            }}
+          />
           <TextLink
             label="¿Primera vez?  Crear cuenta"
             weight="medium"

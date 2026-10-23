@@ -5,7 +5,7 @@ import { palette } from '@/shared/theme';
 
 import { BusinessScreen } from '../components/business-screen';
 import { LockIcon } from '../components/icons';
-import { setSimulatedBusinessName } from '../simulation/business-session';
+import { endSimulatedSession } from '../simulation/business-session';
 
 const ICON_SIZE = 40;
 const ICON_STROKE = 1.8;
@@ -23,7 +23,7 @@ export function SignOutScreen() {
             label="Cerrar sesión"
             variant="secondary"
             onPress={() => {
-              setSimulatedBusinessName(null);
+              endSimulatedSession();
               router.replace('/iniciar-sesion');
             }}
           />

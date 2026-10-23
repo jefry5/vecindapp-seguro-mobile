@@ -8,8 +8,9 @@ breve; el detalle vive en los documentos enlazados.
 App móvil única de VecindApp Seguro para los roles **negocio** y **autoridad**, con navegación y
 funciones según el rol. El backend y el modelo están en un repositorio Python independiente.
 Estado actual (ME-64): foundations, componentes base y navegación del acceso (`src/app/(auth)/`,
-`src/features/auth/`) y del primer uso del negocio (`src/app/(business)/`, `src/features/business/`)
-**sin lógica ni conexión al backend**. La sesión del negocio es una simulación marcada como tal.
+`src/features/auth/`) y de la app del negocio (`src/app/(business)/`, `src/features/business/`)
+**sin lógica ni conexión al backend**. La sesión, las cámaras, las alertas y los avisos del negocio
+son simulaciones marcadas como tales en `src/features/business/simulation/`.
 
 ## Stack
 
@@ -75,7 +76,8 @@ npm run check             # lint + typecheck + format:check
 - No inventes rutas del producto ni la navegación por roles: se definen en su actividad y diseño.
 - `src/app/(auth)/` declara el acceso (bienvenida, inicio de sesión, recuperación y registro).
 - `src/app/(business)/` declara las pestañas del negocio (`expo-router/ui`): Inicio, Cámaras,
-  Alertas y Negocio; Cámaras y Negocio tienen su propia pila.
+  Alertas y Negocio. Cámaras, Alertas y Negocio tienen su propia pila con `index` como ancla; al
+  navegar desde otra pestaña usa `withAnchor: true` para que la lista quede debajo.
 
 ## Dependencias y configuración
 

@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 
+import { startSimulatedAuthoritySession } from '@/features/authority';
 import { BackHeader, Button, TextField } from '@/shared/components';
 
 import { AuthHeading } from '../components/auth-heading';
@@ -11,8 +12,14 @@ export function OperatorAccountScreen() {
   return (
     <AuthLayout
       actions={
-        // Lleva al inicio del operador, que pertenece a otra sección.
-        <Button label="Crear cuenta" />
+        <Button
+          label="Crear cuenta"
+          onPress={() => {
+            // SIMULACIÓN: el alta del operador se conecta con el contrato de API.
+            startSimulatedAuthoritySession('first-use');
+            router.replace('/autoridad/inicio');
+          }}
+        />
       }
     >
       <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />

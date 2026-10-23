@@ -5,9 +5,11 @@ modelo viven en un repositorio Python independiente.
 
 > **Estado (ME-64):** foundations de diseño, componentes base y la navegación del acceso
 > (bienvenida, inicio de sesión, recuperación y registro de negocio y operador) y de la app del
-> negocio (pestañas, cámaras, alertas, historial, evidencia, avisos cercanos y menú del negocio).
+> negocio (pestañas, cámaras, alertas, historial, evidencia, avisos cercanos y menú del negocio)
+> y de la autoridad (incidencias, evidencia, historial, cuenta y guía de revisión).
 > Las pantallas **no tienen lógica ni conexión al backend** (ni roles, mapas, video ni
-> notificaciones); la sesión y los datos del negocio son simulaciones marcadas como tales.
+> notificaciones); la sesión y los datos son simulaciones marcadas como tales y el rol se elige
+> en un selector de demostración al iniciar sesión. Navegación: [docs/navegacion.md](docs/navegacion.md).
 
 ## Stack
 

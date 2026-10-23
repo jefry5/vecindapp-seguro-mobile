@@ -1,10 +1,3 @@
-/**
- * Paleta de color de VecindApp Seguro.
- *
- * Fuente de verdad: colección de variables «VecindApp / Color» de Figma
- * (archivo Proyecto-ME, página «00 — Foundations»). Cada clave replica el nombre de la variable
- * (`Brand/600` → `palette.brand[600]`). No añadas valores que no existan en Figma.
- */
 export const palette = {
   brand: {
     50: '#EDF1FF',
@@ -53,12 +46,6 @@ export const palette = {
   },
 } as const;
 
-/**
- * Semántica «Signal UI · estados y prioridades» documentada en Figma (nodo 59:914).
- *
- * El teal indica estado saludable, el ámbar pide revisión y el coral señala un riesgo crítico.
- * La alerta siempre se acompaña de texto y prioridad visible: el color nunca es el único canal.
- */
 export const signalColors = {
   midnight: palette.midnight[900],
   cloud: palette.neutral[50],

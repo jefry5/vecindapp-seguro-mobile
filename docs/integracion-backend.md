@@ -64,7 +64,8 @@ ubicación, nombre real en Inicio y edición del nombre.
 
 Las consultas usan `useApiQuery` (`@/shared/api`) con carga, error y «Reintentar». La API no da de
 alta equipos (`services.admin create-device`), así que el alta de cámara de extremo a extremo
-queda pendiente de un equipo en la cuenta de prueba. Verificado con el backend real: lista vacía,
+se verificó creando un equipo con `services.admin create-device` para la cuenta QA: equipo
+real seleccionado, cámara creada y su detalle. Verificado con el backend real: lista vacía,
 paso de equipo sin equipos y Equipo local sin vincular. Los eventos de la cámara siguen simulados.
 
 ### Eventos del negocio (E1)
@@ -173,7 +174,8 @@ El backend se levanta según su README (`uv sync --locked`, `.env` con `VECINDAP
   `INVALID_CREDENTIALS`; invitación inexistente → 422 `INVALID_INVITATION`; recuperación → 404;
   alta de negocio real (`qa-me65-…@example.test`) → datos del negocio; sesión restaurada tras
   reiniciar; cierre con `DELETE`; login correcto con esa cuenta.
-- **Pendiente:** registro de operador con el backend real (requiere un código `VCN-…`), iOS,
+- Registro de operador con la invitación real `VCN-…` → entra a la autoridad (24/10/2026).
+- **Pendiente:** iOS,
   TalkBack/VoiceOver y texto ampliado en los nuevos mensajes de error.
 
 ## Pendientes

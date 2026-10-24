@@ -18,3 +18,4 @@ export { LocalDeviceScreen } from './screens/local-device-screen';
 export { NearbyNoticeScreen } from './screens/nearby-notice-screen';
 export { NotificationsScreen } from './screens/notifications-screen';
 export { SignOutScreen } from './screens/sign-out-screen';
+export { BusinessSetupScreen } from './screens/business-setup-screen';

@@ -16,6 +16,8 @@ export const FIELD_MAX_LENGTH: Record<AccessField, number> = {
   phone: 32,
   password: 256,
   invitation_code: 100,
+  category: 100,
+  ruc: 20,
 };
 
 function satisfies(rule: FieldRule, value: string) {
@@ -32,7 +34,7 @@ function satisfies(rule: FieldRule, value: string) {
 }
 
 export function validateFields(
-  values: Partial<Record<AccessField, string>>,
+  values: Partial<Record<AccessField, string | null>>,
   rules: Partial<Record<AccessField, FieldRule>>,
 ): FieldErrors {
   const errors: FieldErrors = {};

@@ -4,7 +4,8 @@ import type { FeedbackToastTone } from '@/shared/components';
 export type FormFeedback = { tone: FeedbackToastTone; title: string; description: string };
 
 // Los nombres de campo coinciden con los del contrato para leer `details` sin traducirlos.
-export type AccessField = 'name' | 'email' | 'phone' | 'password' | 'invitation_code';
+export type AccessField =
+  'name' | 'email' | 'phone' | 'password' | 'invitation_code' | 'category' | 'ruc';
 
 export type FieldErrors = Partial<Record<AccessField, string>>;
 
@@ -55,6 +56,8 @@ export const fieldMessages: Record<AccessField, string> = {
   phone: 'Escribe tu teléfono.',
   password: 'La contraseña debe tener al menos 8 caracteres.',
   invitation_code: 'Escribe el código de invitación.',
+  category: 'Escribe la categoría del negocio.',
+  ruc: 'Revisa el RUC.',
 };
 
 const feedbackByCode: Record<string, FormFeedback> = {

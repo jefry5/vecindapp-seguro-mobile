@@ -5,7 +5,7 @@ import { bindApiSession } from '@/shared/api';
 import type { Account, AuthenticatedSession } from '../api/account';
 import { fetchCurrentAccount, revokeCurrentSession } from '../api/access-api';
 import { clearStoredSession, readStoredSession, storeSession } from './session-storage';
-import { applySimulatedContent, resetSimulatedContent } from './simulated-content';
+import { loadProfileContent, resetProfileContent } from './profile-content';
 
 export type SessionEndReason = 'expired';
 
@@ -19,6 +19,7 @@ type StartOptions = { persist: boolean; isNewAccount?: boolean };
 let state: SessionState = { status: 'restoring' };
 let restoration: Promise<void> | null = null;
 let signingOut = false;
+let persisted = false;
 const listeners = new Set<() => void>();
 
 function setState(next: SessionState) {
@@ -39,12 +40,13 @@ bindApiSession({
 });
 
 function enter(session: AuthenticatedSession, isNewAccount = false) {
-  applySimulatedContent(session.account, { isNewAccount });
+  loadProfileContent(session.account, { isNewAccount });
   setState({ status: 'signed-in', ...session });
 }
 
 // Si la sesión terminó mientras se guardaba, se borra lo escrito para no restaurar un token revocado.
 async function persistWhileCurrent(session: AuthenticatedSession) {
+  if (!persisted) return;
   await storeSession(session);
   if (currentToken() === session.token) return;
   const stored = await readStoredSession();
@@ -52,13 +54,14 @@ async function persistWhileCurrent(session: AuthenticatedSession) {
 }
 
 export async function startSession(session: AuthenticatedSession, options: StartOptions) {
+  persisted = options.persist;
   enter(session, options.isNewAccount);
-  await (options.persist ? persistWhileCurrent(session) : clearStoredSession());
+  await (persisted ? persistWhileCurrent(session) : clearStoredSession());
 }
 
 export async function endSession(endReason: SessionEndReason | null = null) {
   if (state.status === 'signed-out') return;
-  resetSimulatedContent();
+  resetProfileContent();
   setState({ status: 'signed-out', endReason });
   await clearStoredSession();
 }
@@ -77,12 +80,24 @@ async function refreshAccount(token: string) {
   }
 }
 
+// Tras un cambio de ámbito en el servidor (p. ej. al crear el negocio) se vuelve a leer la cuenta.
+export async function reloadSessionAccount() {
+  const token = currentToken();
+  if (!token) return;
+  const account = await fetchCurrentAccount();
+  if (currentToken() !== token) return;
+  const session = { account, token };
+  enter(session);
+  await persistWhileCurrent(session);
+}
+
 async function restore() {
   const stored = await readStoredSession();
   if (!stored) {
     setState({ status: 'signed-out', endReason: null });
     return;
   }
+  persisted = true;
   enter(stored);
   void refreshAccount(stored.token);
 }

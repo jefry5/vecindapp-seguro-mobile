@@ -30,7 +30,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "VecindApp Seguro usa tu ubicación una sola vez para confirmar el punto de tu negocio."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

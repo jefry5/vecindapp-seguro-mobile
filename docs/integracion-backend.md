@@ -38,6 +38,20 @@ en usarlo (excepción consciente a «extraer a shared con dos usos»).
 | AUTH-LOGOUT             | `DELETE /api/v1/access/sessions/current` | Cerrar sesión (ambos perfiles) | Sin red: se cierra en el dispositivo igualmente              |
 | AUTH-RECOVER            | `POST /api/v1/access/recovery`           | Recupera tu acceso             | 404/405 → «Recuperación aún no disponible» (no implementado) |
 
+### Negocio (B1)
+
+| Operación    | Método y ruta                          | Pantalla                                    |
+| ------------ | -------------------------------------- | ------------------------------------------- |
+| CTX-CREATE   | `POST /api/v1/businesses`              | Registra tu negocio (con `Idempotency-Key`) |
+| CTX-LOCATION | `PUT /api/v1/businesses/{id}/location` | Registra tu negocio y Datos de mi negocio   |
+| CTX-GET      | `GET /api/v1/businesses/{id}`          | Nombre real en Inicio, menú y pestañas      |
+| CTX-HOME     | `GET /api/v1/businesses/{id}/summary`  | Primer uso o monitoreo según configuración  |
+| CTX-UPDATE   | `PATCH /api/v1/businesses/{id}`        | Datos de mi negocio (409 → recarga)         |
+
+La ubicación se obtiene una vez con `expo-location` al tocar «Usar mi ubicación» (sin
+seguimiento); el mapa interactivo sigue pendiente. Verificado con el backend real: alta con
+ubicación, nombre real en Inicio y edición del nombre.
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 
@@ -48,8 +62,6 @@ servidor la vence a las 12 h).
 
 ## Sigue simulado
 
-- Alta del establecimiento (`Registra tu negocio`, CTX-CREATE/CTX-LOCATION): se integra con el
-  módulo de negocio. Hoy confirma sin llamar al servidor.
 - Contenido de negocio y autoridad (`src/features/*/simulation/`): el escenario se elige según la
   cuenta real (`src/features/auth/session/simulated-content.ts`).
 

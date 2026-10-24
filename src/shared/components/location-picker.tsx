@@ -6,18 +6,38 @@ import { TextLink } from './text-link';
 
 const MAP_HEIGHT = 180;
 
-// Ubicación y mapa pendientes de integrar como capacidad del dispositivo.
-export function LocationPicker() {
+type LocationPickerProps = {
+  confirmed: boolean;
+  locating: boolean;
+  issue: string | null;
+  onUseMyLocation: () => void;
+};
+
+// El mapa interactivo está pendiente; el punto se confirma con la ubicación del dispositivo.
+export function LocationPicker({
+  confirmed,
+  locating,
+  issue,
+  onUseMyLocation,
+}: LocationPickerProps) {
+  const help = locating
+    ? 'Obteniendo tu ubicación…'
+    : confirmed
+      ? 'Ubicación confirmada.'
+      : 'Toca «Usar mi ubicación» para confirmar el punto.';
+
   return (
     <View style={styles.location}>
       <View style={styles.heading}>
         <Text style={styles.label}>Ubicación del negocio</Text>
         <View style={styles.action}>
-          <TextLink label="Usar mi ubicación" />
+          <TextLink label="Usar mi ubicación" onPress={onUseMyLocation} />
         </View>
       </View>
       <View accessibilityLabel="Mapa del negocio" style={styles.map} />
-      <Text style={styles.help}>Toca el mapa para confirmar el punto.</Text>
+      <Text accessibilityLiveRegion="polite" style={issue ? styles.issue : styles.help}>
+        {issue ?? help}
+      </Text>
     </View>
   );
 }
@@ -34,4 +54,5 @@ const styles = StyleSheet.create({
   label: { ...typography.signalLabel13, color: palette.midnight[900], flexShrink: 1 },
   map: { height: MAP_HEIGHT, borderRadius: radius[14], backgroundColor: palette.neutral[100] },
   help: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
+  issue: { ...typography.signalBody12Relaxed, color: palette.danger[600] },
 });

@@ -1,8 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fetchEvents } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
+import { fetchEvents, useEventQuery } from '@/features/events';
 import { ContextPanel, ScreenLayout, SectionHeader } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
@@ -15,7 +14,7 @@ export function MonitoredHomeScreen() {
   const router = useRouter();
   const business = useCurrentBusiness();
   const summary = useBusinessSummary();
-  const pending = useApiQuery(fetchPendingEvents, 'home-pending');
+  const pending = useEventQuery(fetchPendingEvents, 'home-pending');
   const cameraCount = summary?.monitoredCameraCount ?? 0;
   const alertCount = pending.data?.length ?? 0;
   const latestAlert = pending.data?.[0];

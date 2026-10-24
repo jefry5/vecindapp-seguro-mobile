@@ -1,8 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { eventTypeLabel, fetchEvents, formatEventTime, type ReviewStatus } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
+import {
+  eventTypeLabel,
+  fetchEvents,
+  formatEventTime,
+  type ReviewStatus,
+  useEventQuery,
+} from '@/features/events';
 import {
   BellIcon,
   Button,
@@ -32,7 +37,7 @@ const fetchScopeEvents = () => fetchEvents();
 export function HistoryScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<ReviewFilter>('all');
-  const events = useApiQuery(fetchScopeEvents, 'authority-history');
+  const events = useEventQuery(fetchScopeEvents, 'authority-history');
   const reviewed = (events.data ?? []).filter(
     (event) =>
       event.reviewStatus !== 'pending' && (filter === 'all' || event.reviewStatus === filter),

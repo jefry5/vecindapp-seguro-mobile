@@ -8,8 +8,8 @@ import {
   formatEventTime,
   severityLabels,
   type EventSummary,
+  useEventQuery,
 } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
 import {
   AlertCard,
   BellIcon,
@@ -42,7 +42,7 @@ const fetchScopeEvents = () => fetchEvents();
 export function IncidentsScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<Exclude<IncidentFilter, 'history'>>('all');
-  const events = useApiQuery(fetchScopeEvents, 'authority-events');
+  const events = useEventQuery(fetchScopeEvents, 'authority-events');
   const pending = events.data?.filter((event) => event.reviewStatus === 'pending') ?? [];
   const latestReviewed = events.data?.find((event) => event.reviewStatus !== 'pending');
 

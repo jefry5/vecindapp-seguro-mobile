@@ -8,8 +8,8 @@ import {
   isActiveNearbyNotice,
   reviewStatusLabels,
   severityLabels,
+  useEventQuery,
 } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
 import { AlertCard, BellIcon, ResultState, ScreenLayout } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
@@ -27,8 +27,8 @@ export function AlertInboxScreen() {
   const router = useRouter();
   const { origen } = useLocalSearchParams<{ origen?: AlertSource }>();
   const source: AlertSource = origen === 'cerca' ? 'cerca' : 'negocio';
-  const ownEvents = useApiQuery(fetchActiveOwnEvents, 'own-pending');
-  const nearby = useApiQuery(fetchNearbyNotices, 'nearby');
+  const ownEvents = useEventQuery(fetchActiveOwnEvents, 'own-pending');
+  const nearby = useEventQuery(fetchNearbyNotices, 'nearby');
   const activeNearby = nearby.data?.filter(isActiveNearbyNotice) ?? [];
   const counts = { negocio: ownEvents.data?.length ?? 0, cerca: activeNearby.length };
 

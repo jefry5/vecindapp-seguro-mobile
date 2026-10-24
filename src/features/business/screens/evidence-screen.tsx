@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { EvidencePlayer, eventTypeLabel, fetchEvent } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
+import { EvidencePlayer, eventTypeLabel, fetchEvent, useEventQuery } from '@/features/events';
 import { Button, ContextPanel, ScreenLayout, SectionHeader } from '@/shared/components';
 
 import { QueryFeedback } from '../components/query-feedback';
@@ -9,7 +8,7 @@ import { QueryFeedback } from '../components/query-feedback';
 export function EvidenceScreen() {
   const router = useRouter();
   const { alertaId } = useLocalSearchParams<{ alertaId: string }>();
-  const detail = useApiQuery(() => fetchEvent(alertaId), alertaId);
+  const detail = useEventQuery(() => fetchEvent(alertaId), alertaId);
   const event = detail.data;
   const archived = !!event && event.reviewStatus !== 'pending';
 

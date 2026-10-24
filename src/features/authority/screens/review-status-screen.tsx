@@ -6,8 +6,8 @@ import {
   fetchEvent,
   formatEventTime,
   type DismissalReason,
+  useEventQuery,
 } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
 import {
   Button,
   ContextPanel,
@@ -30,7 +30,7 @@ const decisionSteps = {
 export function ReviewStatusScreen() {
   const router = useRouter();
   const { incidenciaId } = useLocalSearchParams<{ incidenciaId: string }>();
-  const detail = useApiQuery(() => fetchEvent(incidenciaId), incidenciaId);
+  const detail = useEventQuery(() => fetchEvent(incidenciaId), incidenciaId);
   const event = detail.data;
 
   const steps: InfoRow[] = [

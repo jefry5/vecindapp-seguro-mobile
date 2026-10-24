@@ -10,8 +10,8 @@ import {
   reviewStatusLabels,
   type DismissalReason,
   type EventDetail,
+  useEventQuery,
 } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
 import {
   Button,
   ContextPanel,
@@ -30,7 +30,7 @@ type AlertViewProps = { event: EventDetail; onOpenEvidence: () => void };
 export function AlertDetailScreen() {
   const router = useRouter();
   const { alertaId } = useLocalSearchParams<{ alertaId: string }>();
-  const detail = useApiQuery(() => fetchEvent(alertaId), alertaId);
+  const detail = useEventQuery(() => fetchEvent(alertaId), alertaId);
 
   const openEvidence = () =>
     router.push({ pathname: '/alertas/[alertaId]/evidencia', params: { alertaId } });

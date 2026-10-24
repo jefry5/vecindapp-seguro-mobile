@@ -11,8 +11,9 @@ import {
   type DecisionInput,
   type DismissalReason,
   type EventDetail,
+  useEventQuery,
 } from '@/features/events';
-import { isApiError, useApiQuery, useIdempotencyKey } from '@/shared/api';
+import { isApiError, useIdempotencyKey } from '@/shared/api';
 import {
   Button,
   FeedbackToast,
@@ -53,7 +54,7 @@ const SAVE_FAILED: Feedback = {
 export function IncidentEvidenceScreen() {
   const router = useRouter();
   const { incidenciaId } = useLocalSearchParams<{ incidenciaId: string }>();
-  const detail = useApiQuery(() => fetchEvent(incidenciaId), incidenciaId);
+  const detail = useEventQuery(() => fetchEvent(incidenciaId), incidenciaId);
   const event = detail.data;
 
   if (!event) {

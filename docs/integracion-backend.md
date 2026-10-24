@@ -122,6 +122,14 @@ alto pendiente (los generados en la prueba fueron de prioridad media).
 «Abrir ajustes» abre los ajustes del sistema (`Linking.openSettings`). Solo se vuelve al menú si el
 servidor confirmó. Verificado con el backend real (`vecino@`): el cambio persiste al reabrir.
 
+### Sincronización (S1)
+
+`EventSync` (montado en el navegador de cada perfil) consulta `GET /api/v1/sync/changes` cada
+15 s con la app en primer plano y guarda `next_cursor`. Si hay cambios o `resync_required`, las
+consultas de eventos y avisos (`useEventQuery`) se repiten sin perder lo mostrado. Verificado con
+el backend real: una corrección de la autoridad hecha por API apareció sola en Alertas de
+`negocio@`.
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 

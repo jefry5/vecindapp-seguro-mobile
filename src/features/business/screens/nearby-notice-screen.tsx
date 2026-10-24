@@ -8,8 +8,8 @@ import {
   fetchNearbyNotice,
   formatEventTime,
   isActiveNearbyNotice,
+  useEventQuery,
 } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
 import {
   BackHeader,
   Button,
@@ -28,7 +28,7 @@ const closedStatus = {
 export function NearbyNoticeScreen() {
   const router = useRouter();
   const { avisoId } = useLocalSearchParams<{ avisoId: string }>();
-  const detail = useApiQuery(() => fetchNearbyNotice(avisoId), avisoId);
+  const detail = useEventQuery(() => fetchNearbyNotice(avisoId), avisoId);
   const [acknowledging, setAcknowledging] = useState(false);
   const [acknowledgedAt, setAcknowledgedAt] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);

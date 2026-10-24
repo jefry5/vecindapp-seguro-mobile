@@ -1,8 +1,7 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
-import { eventTypeLabel, fetchEvent, formatEventTime } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
+import { eventTypeLabel, fetchEvent, formatEventTime, useEventQuery } from '@/features/events';
 import {
   Button,
   ContextPanel,
@@ -19,7 +18,7 @@ import { priorityDetails, REVIEW_DESCRIPTION, reviewLabels } from '../review-lab
 export function IncidentDetailScreen() {
   const router = useRouter();
   const { incidenciaId } = useLocalSearchParams<{ incidenciaId: string }>();
-  const detail = useApiQuery(() => fetchEvent(incidenciaId), incidenciaId);
+  const detail = useEventQuery(() => fetchEvent(incidenciaId), incidenciaId);
   const event = detail.data;
 
   // Ya decidido (por esta u otra autoridad): se muestra su estado en Historial.

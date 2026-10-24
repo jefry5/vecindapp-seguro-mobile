@@ -28,3 +28,4 @@ export {
   isActiveNearbyNotice,
   type NearbyNotice,
 } from './api/notices-api';
+export { EventSync, useEventQuery } from './sync/event-sync';

@@ -6,8 +6,8 @@ import {
   fetchNearbyNotices,
   isActiveNearbyNotice,
   type ReviewStatus,
+  useEventQuery,
 } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
 import { FilterRow, ScreenLayout } from '@/shared/components';
 
 import { EventRow } from '../components/event-row';
@@ -31,8 +31,8 @@ export function AlertHistoryScreen() {
   const { origen } = useLocalSearchParams<{ origen?: AlertSource }>();
   const source: AlertSource = origen === 'cerca' ? 'cerca' : 'negocio';
   const [filter, setFilter] = useState<ReviewFilter>('all');
-  const ownEvents = useApiQuery(fetchOwnEvents, 'own-all');
-  const nearby = useApiQuery(fetchNearbyNotices, 'nearby');
+  const ownEvents = useEventQuery(fetchOwnEvents, 'own-all');
+  const nearby = useEventQuery(fetchNearbyNotices, 'nearby');
   const closedNearby = nearby.data?.filter((notice) => !isActiveNearbyNotice(notice)) ?? [];
   const counts = {
     negocio: ownEvents.data?.filter((event) => event.reviewStatus === 'pending').length ?? 0,

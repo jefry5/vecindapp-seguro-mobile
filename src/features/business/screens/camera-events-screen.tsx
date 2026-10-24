@@ -2,8 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { fetchEvents, type Severity } from '@/features/events';
-import { useApiQuery } from '@/shared/api';
+import { fetchEvents, type Severity, useEventQuery } from '@/features/events';
 import { FilterRow, ScreenLayout, SectionHeader } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
@@ -22,7 +21,7 @@ export function CameraEventsScreen() {
   const router = useRouter();
   const { camaraId } = useLocalSearchParams<{ camaraId: string }>();
   const [filter, setFilter] = useState<PriorityFilter>('all');
-  const cameraEvents = useApiQuery(() => fetchEvents({ cameraId: camaraId }), camaraId);
+  const cameraEvents = useEventQuery(() => fetchEvents({ cameraId: camaraId }), camaraId);
   const events = (cameraEvents.data ?? []).filter(
     (event) => filter === 'all' || event.severity === filter,
   );

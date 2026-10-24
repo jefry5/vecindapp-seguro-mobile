@@ -67,6 +67,21 @@ alta equipos (`services.admin create-device`), así que el alta de cámara de ex
 queda pendiente de un equipo en la cuenta de prueba. Verificado con el backend real: lista vacía,
 paso de equipo sin equipos y Equipo local sin vincular. Los eventos de la cámara siguen simulados.
 
+### Eventos del negocio (E1)
+
+| Operación    | Método y ruta                                          | Pantalla                                   |
+| ------------ | ------------------------------------------------------ | ------------------------------------------ |
+| EVT-LIST     | `GET /api/v1/events?review_status=pending`             | Alertas · Mi negocio (activas)             |
+| EVT-LIST     | `GET /api/v1/events` y `?camera_id=`                   | Historial · Mi negocio y Eventos de cámara |
+| EVT-GET      | `GET /api/v1/events/{id}`                              | Detalle y Estado de alerta                 |
+| EVT-EVIDENCE | `GET /api/v1/events/{id}/evidence/{evidenceId}/access` | Evidencia (`expo-video` desde `media_url`) |
+
+El módulo `src/features/events/` (API, etiquetas, `EvidencePlayer`) lo comparten negocio y
+autoridad. El reproductor trata 409 (procesando), 503/`EVIDENCE_UNAVAILABLE` (sin clip) y pide un
+acceso nuevo si la URL temporal falla. «Cerca de mí» sigue simulado hasta el módulo de avisos.
+Verificado con el backend real (`negocio@`): bandeja vacía, historial con el evento confirmado,
+detalle con la decisión de la autoridad y evidencia no disponible.
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 

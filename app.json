@@ -36,7 +36,8 @@
         {
           "locationWhenInUsePermission": "VecindApp Seguro usa tu ubicación una sola vez para confirmar el punto de tu negocio."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

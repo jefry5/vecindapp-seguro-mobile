@@ -1,79 +1,88 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
 import {
+  dismissalReasonLabels,
+  eventTypeLabel,
+  fetchEvent,
+  formatEventTime,
+  priorityNames,
+  reviewStatusLabels,
+  type DismissalReason,
+  type EventDetail,
+} from '@/features/events';
+import { useApiQuery } from '@/shared/api';
+import {
   Button,
   ContextPanel,
-  EvidencePreview,
   InfoList,
-  type InfoRow,
   ScreenLayout,
   SectionHeader,
   StatusPill,
+  type InfoRow,
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
-import { capitalize, priorityNames, reviewLabels } from '../alert-labels';
-import { useSimulatedBusinessName } from '../simulation/business-session';
-import { findSimulatedAlert, type SimulatedAlert } from '../simulation/monitoring-data';
+import { QueryFeedback } from '../components/query-feedback';
 
-type AlertViewProps = { alert: SimulatedAlert; onOpenEvidence: () => void };
+type AlertViewProps = { event: EventDetail; onOpenEvidence: () => void };
 
 export function AlertDetailScreen() {
   const router = useRouter();
   const { alertaId } = useLocalSearchParams<{ alertaId: string }>();
-  const alert = findSimulatedAlert(alertaId);
-
-  if (!alert) {
-    return <Redirect href="/alertas" />;
-  }
+  const detail = useApiQuery(() => fetchEvent(alertaId), alertaId);
 
   const openEvidence = () =>
-    router.push({ pathname: '/alertas/[alertaId]/evidencia', params: { alertaId: alert.id } });
+    router.push({ pathname: '/alertas/[alertaId]/evidencia', params: { alertaId } });
 
-  return alert.review === 'pending' ? (
-    <PendingAlert alert={alert} onOpenEvidence={openEvidence} />
+  if (!detail.data) {
+    return (
+      <ScreenLayout>
+        <SectionHeader
+          context="NEGOCIO · ALERTAS"
+          title="Detalle de alerta"
+          description="Tu espacio seguro"
+          onBack={() => router.back()}
+        />
+        <QueryFeedback loading={detail.loading} error={detail.error} onRetry={detail.reload} />
+      </ScreenLayout>
+    );
+  }
+
+  return detail.data.reviewStatus === 'pending' ? (
+    <PendingAlert event={detail.data} onOpenEvidence={openEvidence} />
   ) : (
-    <ReviewedAlert alert={alert} onOpenEvidence={openEvidence} />
+    <ReviewedAlert event={detail.data} onOpenEvidence={openEvidence} />
   );
 }
 
-function PendingAlert({ alert, onOpenEvidence }: AlertViewProps) {
+function PendingAlert({ event, onOpenEvidence }: AlertViewProps) {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
 
   return (
     <ScreenLayout actions={<Button label="Ver evidencia" onPress={onOpenEvidence} />}>
       <SectionHeader
         context="NEGOCIO · ALERTAS"
         title="Detalle de alerta"
-        description={`${businessName} · tu espacio seguro`}
+        description={`${event.business.name} · tu espacio seguro`}
         onBack={() => router.back()}
       />
-      <StatusPill label={reviewLabels.pending} tone="pending" />
+      <StatusPill label={reviewStatusLabels.pending} tone="pending" />
       <Text accessibilityRole="header" style={styles.title}>
-        {alert.title}
+        {eventTypeLabel(event.type)}
       </Text>
       <Text style={styles.description}>
         Se detectaron señales de riesgo. La autoridad verificará la incidencia.
       </Text>
       <InfoList
         rows={[
-          { text: `${businessName} · ${alert.place}`, style: 'heading' },
+          { text: `${event.business.name} · ${event.camera.name}`, style: 'heading' },
+          { text: formatEventTime(event.occurredAt), style: 'meta' },
           {
-            text: `${capitalize(alert.time)} · duración del clip: ${alert.clipSeconds} s`,
-            style: 'meta',
-          },
-          {
-            text: `Prioridad ${priorityNames[alert.priority]} · ${reviewLabels.pending}`,
-            style: alert.priority === 'high' ? 'priorityHigh' : 'priorityMedium',
+            text: `Prioridad ${priorityNames[event.severity]} · ${reviewStatusLabels.pending}`,
+            style: event.severity === 'high' ? 'priorityHigh' : 'priorityMedium',
           },
         ]}
-      />
-      <EvidencePreview
-        title="Ver clip de evidencia"
-        clipSeconds={alert.clipSeconds}
-        onPress={onOpenEvidence}
       />
       <ContextPanel
         tone="light"
@@ -85,27 +94,21 @@ function PendingAlert({ alert, onOpenEvidence }: AlertViewProps) {
   );
 }
 
-const reviewedSteps = {
+const decisionSteps = {
   confirmed: '4 · Confirmada por la autoridad',
   dismissed: '4 · Descartada por la autoridad',
 } as const;
 
-function ReviewedAlert({ alert, onOpenEvidence }: AlertViewProps) {
+function ReviewedAlert({ event, onOpenEvidence }: AlertViewProps) {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
-  const expired = alert.review === 'expired';
   const steps: InfoRow[] = [
     { text: '1 · Detectada por el dispositivo local', style: 'step' },
     { text: '2 · Alerta enviada a la app', style: 'step' },
+    { text: '3 · Evidencia revisada por la autoridad', style: 'step' },
   ];
-  if (alert.review === 'confirmed' || alert.review === 'dismissed') {
-    steps.push(
-      { text: '3 · Evidencia revisada por la autoridad', style: 'step' },
-      { text: reviewedSteps[alert.review], style: 'stepDone' },
-    );
-  } else {
-    steps.push({ text: '3 · Plazo de revisión finalizado', style: 'step' });
-  }
+  if (event.decision)
+    steps.push({ text: decisionSteps[event.decision.outcome], style: 'stepDone' });
+  const reason = event.decision?.reason as DismissalReason | null | undefined;
 
   return (
     <ScreenLayout
@@ -114,21 +117,23 @@ function ReviewedAlert({ alert, onOpenEvidence }: AlertViewProps) {
       <SectionHeader
         context="NEGOCIO · ALERTAS"
         title="Estado de alerta"
-        description={`${businessName} · tu espacio seguro`}
+        description={`${event.business.name} · tu espacio seguro`}
         onBack={() => router.back()}
       />
-      <StatusPill label={reviewLabels[alert.review]} tone="resolved" />
+      <StatusPill label={reviewStatusLabels[event.reviewStatus]} tone="resolved" />
       <Text accessibilityRole="header" style={styles.title}>
-        {expired ? 'Plazo de revisión finalizado' : 'Verificación de la autoridad'}
+        Verificación de la autoridad
       </Text>
-      <Text style={styles.description}>{`${alert.place} · ${alert.time}`}</Text>
+      <Text style={styles.description}>
+        {`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
+      </Text>
       <InfoList rows={steps} />
-      {alert.observation && (
+      {(reason || event.decision?.observation) && (
         <ContextPanel
           tone="light"
           eyebrow="TU ESPACIO SEGURO"
-          title="Observación de la autoridad"
-          description={alert.observation}
+          title={reason ? (dismissalReasonLabels[reason] ?? 'Motivo registrado') : 'Observación'}
+          description={event.decision?.observation ?? 'Sin observación adicional.'}
         />
       )}
     </ScreenLayout>

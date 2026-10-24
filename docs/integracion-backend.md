@@ -1,0 +1,95 @@
+# Integración con el backend (ME-65)
+
+Estado de la conexión de la app con `vecindapp-seguro-backend` y cómo continuarla. Se actualiza en
+cada incremento. Lo que falta del lado del backend está en
+[pendientes-backend.md](pendientes-backend.md).
+
+## Fuente del contrato
+
+1. Código del backend (prevalece): `src/vecindapp/api/v1/`, `schemas/` y `services/`, más
+   `ENDPOINTS.md`.
+2. `contratos-api.md` y `modelo-datos.md`, revisión 1.3 (18/10/2026), para lo que el backend aún
+   no implementa.
+
+## Arquitectura en la app
+
+| Pieza                 | Dónde                                    | Qué hace                                                                                |
+| --------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| Cliente HTTP          | `src/shared/api/http-client.ts`          | URL base, `/api/v1`, JSON, tiempo de espera, Bearer, `Idempotency-Key`, formato `Error` |
+| Error tipado          | `src/shared/api/api-error.ts`            | `http`, `offline`, `unreachable`, `timeout`, `configuration`, `invalid-response`        |
+| Clave de idempotencia | `src/shared/api/idempotency-key.ts`      | Misma clave mientras no cambien los datos del formulario                                |
+| Operaciones de acceso | `src/features/auth/api/`                 | Una función por operación (`AUTH-LOGIN`, …) y mapeo DTO → `Account` validado            |
+| Sesión                | `src/features/auth/session/`             | Estado, guardado en `expo-secure-store`, restauración, 401 → sesión vencida, `RoleGate` |
+| Formularios           | `src/features/auth/forms/`, `AccessForm` | Validación local, mensajes de Figma por código de error, carga y doble toque            |
+
+`src/shared/api/` se creó en `shared/` aunque hoy solo lo usa el acceso: es el cliente común que el
+token de sesión alimenta para toda la app, y los módulos de negocio y autoridad son los siguientes
+en usarlo (excepción consciente a «extraer a shared con dos usos»).
+
+## Operaciones integradas
+
+| Operación               | Método y ruta                            | Pantalla                       | Errores tratados                                             |
+| ----------------------- | ---------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| AUTH-LOGIN              | `POST /api/v1/access/sessions`           | Inicio de sesión               | 401 `INVALID_CREDENTIALS`, 403 `ACCOUNT_NOT_ACTIVE`, 429     |
+| AUTH-REGISTER-BUSINESS  | `POST /api/v1/accounts/business`         | Negocio · Crea tu cuenta       | 409 `EMAIL_EXISTS`, 422 `VALIDATION` por campo               |
+| AUTH-INVITE             | `POST /api/v1/invitations/validate`      | Operador · Código              | 422 `INVALID_INVITATION`, `EXPIRED_INVITATION`               |
+| AUTH-REGISTER-AUTHORITY | `POST /api/v1/accounts/authority`        | Operador · Datos de cuenta     | 422 `EMAIL_NOT_ALLOWED`, invitación vencida, 409             |
+| AUTH-ME                 | `GET /api/v1/me`                         | Al abrir la app                | 401 → «Tu sesión ha vencido»; sin red conserva la sesión     |
+| AUTH-LOGOUT             | `DELETE /api/v1/access/sessions/current` | Cerrar sesión (ambos perfiles) | Sin red: se cierra en el dispositivo igualmente              |
+| AUTH-RECOVER            | `POST /api/v1/access/recovery`           | Recupera tu acceso             | 404/405 → «Recuperación aún no disponible» (no implementado) |
+
+En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
+espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
+
+Reglas aplicadas: el rol sale de la respuesta del servidor; los registros envían `Idempotency-Key`
+y un reintento con los mismos datos reutiliza la clave; no se muestra éxito antes de la respuesta;
+la sesión solo se guarda si «Mantener sesión iniciada» está marcado (los registros la guardan; el
+servidor la vence a las 12 h).
+
+## Sigue simulado
+
+- Alta del establecimiento (`Registra tu negocio`, CTX-CREATE/CTX-LOCATION): se integra con el
+  módulo de negocio. Hoy confirma sin llamar al servidor.
+- Contenido de negocio y autoridad (`src/features/*/simulation/`): el escenario se elige según la
+  cuenta real (`src/features/auth/session/simulated-content.ts`).
+
+## Configuración local
+
+```bash
+cp .env.example .env                  # EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8000 (emulador)
+npm start                             # reinicia Metro tras cambiar .env (--clear si persiste)
+```
+
+El backend se levanta según su README (`uv sync --locked`, `.env` con `VECINDAPP_DATABASE_URL` y
+`VECINDAPP_SECRET_KEY`, seed con `--password`). Cuentas del seed: `negocio@`, `vecino@` y
+`autoridad@example.test`; el seed imprime un código de invitación `VCN-…`.
+
+## Verificación de este incremento (24/10/2026)
+
+- `npm run check` sin errores. `npm run doctor`: el único aviso (6 paquetes con parche
+  disponible) ya existía en `dev`.
+- **Con fixture**, no con el backend real: emulador Android API 36 con Expo Go contra un
+  servidor de prueba local que reproduce las respuestas y códigos de `services/access.py`.
+  Recorridos comprobados: login correcto por rol, credenciales inválidas, carga, 503, sin conexión
+  (modo avión) y reintento, sesión guardada tras reinicio, sin guardar con la casilla desmarcada,
+  sesión vencida (401 en `/me`), cierre de sesión con `DELETE` 204, autoridad redirigida fuera de
+  rutas de negocio, registro de negocio (vacío, correo existente, alta), respuesta perdida y
+  reintento con la misma `Idempotency-Key` sin duplicar la cuenta, doble toque con una sola
+  petición, invitación inválida/vencida/válida, correo no autorizado, alta de operador y
+  recuperación no disponible.
+- **Con el backend real** (local, 24/10/2026, emulador → `http://10.0.2.2:8000`): sesión guardada
+  rechazada con 401 en `/me` → «Tu sesión ha vencido»; credenciales inválidas → 401
+  `INVALID_CREDENTIALS`; invitación inexistente → 422 `INVALID_INVITATION`; recuperación → 404;
+  alta de negocio real (`qa-me65-…@example.test`) → datos del negocio; sesión restaurada tras
+  reiniciar; cierre con `DELETE`; login correcto con esa cuenta.
+- **Pendiente:** registro de operador con el backend real (requiere un código `VCN-…`), iOS,
+  TalkBack/VoiceOver y texto ampliado en los nuevos mensajes de error.
+
+## Pendientes
+
+| Pendiente                                                     | Responsable   | Siguiente paso                                     |
+| ------------------------------------------------------------- | ------------- | -------------------------------------------------- |
+| Recuperación de contraseña sin endpoint                       | ME-68         | Ver [pendientes-backend.md](pendientes-backend.md) |
+| Probar contra el backend real                                 | ME-65         | Levantar el backend local y repetir el recorrido   |
+| Alta del establecimiento y ubicación                          | ME-65         | Integrar CTX-CREATE/CTX-LOCATION con el mapa       |
+| Negocio sin establecimiento no ve «Cerrar sesión» (prototipo) | ME-65 + Figma | Decidir dónde se ofrece el cierre en primer uso    |

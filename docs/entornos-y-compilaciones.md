@@ -40,10 +40,11 @@ una necesidad concreta; la configuración nativa se declara en `app.json` y en c
 - Acceso: `process.env.EXPO_PUBLIC_NOMBRE` con la forma literal completa (Expo la reemplaza en
   tiempo de compilación; la desestructuración no funciona).
 
-### Dirección del backend (integración futura)
+### Dirección del backend
 
-`EXPO_PUBLIC_API_BASE_URL` está documentada pero **no se usa**: no existe cliente HTTP. Cuando se
-integre, ten en cuenta que `localhost` se resuelve en el propio dispositivo, no en tu equipo:
+`EXPO_PUBLIC_API_BASE_URL` es la URL raíz del backend, **sin** `/api/v1` (el cliente de
+`src/shared/api/` lo añade). Si falta, el acceso muestra «No pudimos conectarnos al servicio».
+`localhost` se resuelve en el propio dispositivo, no en tu equipo:
 
 | Dónde corre la app    | Valor típico para un backend en tu equipo               |
 | --------------------- | ------------------------------------------------------- |

@@ -7,11 +7,12 @@ breve; el detalle vive en los documentos enlazados.
 
 App móvil única de VecindApp Seguro para los roles **negocio** y **autoridad**, con navegación y
 funciones según el rol. El backend y el modelo están en un repositorio Python independiente.
-Estado actual (ME-64): foundations, componentes base y navegación del acceso (`src/app/(auth)/`,
-`src/features/auth/`), del negocio (`src/app/(business)/`, `src/features/business/`) y de la
-autoridad (`src/app/autoridad/`, `src/features/authority/`) **sin lógica ni conexión al backend**.
-Sesiones, cámaras, alertas e incidencias son simulaciones marcadas como tales en
-`src/features/*/simulation/`; el rol se elige en el selector de demostración `/perfil-demo`.
+Estado actual (ME-65, en curso): foundations, componentes base y navegación del acceso
+(`src/app/(auth)/`, `src/features/auth/`), del negocio (`src/app/(business)/`,
+`src/features/business/`) y de la autoridad (`src/app/autoridad/`, `src/features/authority/`).
+El **acceso está integrado con el backend** (login, registros, invitación, sesión y cierre); el
+cliente HTTP común vive en `src/shared/api/` y el rol lo decide el servidor. Cámaras, alertas e
+incidencias siguen siendo simulaciones marcadas en `src/features/*/simulation/`.
 
 ## Stack
 
@@ -66,7 +67,9 @@ npm run check             # lint + typecheck + format:check
   inventes tokens: si falta uno, se define primero en Figma. Detalle: `src/shared/theme/README.md`.
 - **Componentes compartidos**: extrae a `src/shared/` solo cuando dos o más módulos lo usan de
   verdad. No crees componentes, hooks o servicios genéricos «por si acaso». Los componentes base
-  de Figma ya existen en `@/shared/components`: reutilízalos antes de crear otros.
+  de Figma ya existen en `@/shared/components`: reutilízalos antes de crear otros. Excepción
+  acordada en ME-65: el cliente HTTP común (`@/shared/api`) vive en `shared/` desde el primer
+  módulo integrado, porque la sesión lo alimenta para toda la app.
 
 ## Expo Router
 

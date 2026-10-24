@@ -1,12 +1,17 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
+import { useState } from 'react';
 
 import { BackHeader, Button, FeedbackBanner, TextField } from '@/shared/components';
 
 import { AuthHeading } from '../components/auth-heading';
 import { AuthLayout, FlexibleSpace } from '../components/auth-layout';
+import { acceptedRecoveryEmailRequest } from '../drafts/recovery-draft';
 
 export function RecoverySentScreen() {
   const router = useRouter();
+  const [email] = useState(acceptedRecoveryEmailRequest);
+
+  if (!email) return <Redirect href="/recuperar-acceso" />;
 
   return (
     <AuthLayout
@@ -28,6 +33,8 @@ export function RecoverySentScreen() {
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
+        value={email}
+        disabled
       />
       <FeedbackBanner
         tone="success"

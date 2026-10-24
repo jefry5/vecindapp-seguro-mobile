@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, SignalStatus, TextLink } from '@/shared/components';
@@ -6,6 +6,7 @@ import { palette, radius, spacing, typography } from '@/shared/theme';
 
 import { AuthLayout, FlexibleSpace } from '../components/auth-layout';
 import { BrandMarkIcon, EmblemIcon } from '../components/icons';
+import { useSignedInHome } from '../session/use-signed-in-home';
 
 const BRAND_MARK_SIZE = 44;
 const BRAND_MARK_ICON_SIZE = 22;
@@ -14,6 +15,9 @@ const EMBLEM_ICON_SIZE = 40;
 
 export function WelcomeScreen() {
   const router = useRouter();
+  const signedInHome = useSignedInHome();
+
+  if (signedInHome) return <Redirect href={signedInHome} />;
 
   return (
     <AuthLayout

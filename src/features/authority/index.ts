@@ -10,4 +10,3 @@ export { IncidentEvidenceScreen } from './screens/incident-evidence-screen';
 export { IncidentsScreen } from './screens/incidents-screen';
 export { ReviewGuideScreen } from './screens/review-guide-screen';
 export { ReviewStatusScreen } from './screens/review-status-screen';
-export { startSimulatedAuthoritySession } from './simulation/authority-session';

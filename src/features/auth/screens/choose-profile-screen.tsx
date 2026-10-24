@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
@@ -8,6 +8,7 @@ import { palette, typography } from '@/shared/theme';
 import { AuthHeading } from '../components/auth-heading';
 import { AuthLayout, FlexibleSpace } from '../components/auth-layout';
 import { RoleCard } from '../components/role-card';
+import { useSignedInHome } from '../session/use-signed-in-home';
 
 type Profile = 'business' | 'operator';
 
@@ -23,9 +24,12 @@ const registrationRoutes = {
 export function ChooseProfileScreen() {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const signedInHome = useSignedInHome();
 
   const iconColor = (option: Profile) =>
     profile === option ? palette.signal[700] : palette.midnight[900];
+
+  if (signedInHome) return <Redirect href={signedInHome} />;
 
   return (
     <AuthLayout

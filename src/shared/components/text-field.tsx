@@ -1,5 +1,12 @@
-import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  AccessibilityInfo,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
 
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
@@ -7,7 +14,7 @@ export type TextFieldDensity = 'standard' | 'compact';
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'editable'> & {
   label: string;
-  invalid?: boolean;
+  error?: string | null;
   disabled?: boolean;
   density?: TextFieldDensity;
 };
@@ -19,7 +26,7 @@ const densityStyles = {
 
 export function TextField({
   label,
-  invalid = false,
+  error,
   disabled = false,
   density = 'standard',
   onFocus,
@@ -29,12 +36,17 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const densityStyle = densityStyles[density];
 
+  // accessibilityLiveRegion solo existe en Android; el anuncio llega también a VoiceOver.
+  useEffect(() => {
+    if (error) AccessibilityInfo.announceForAccessibility(`${label}: ${error}`);
+  }, [error, label]);
+
   const borderStyle = disabled
     ? styles.disabled
-    : focused
-      ? styles.focused
-      : invalid
-        ? styles.invalid
+    : error
+      ? styles.invalid
+      : focused
+        ? styles.focused
         : null;
 
   return (
@@ -43,6 +55,7 @@ export function TextField({
       <View style={[styles.container, { height: densityStyle.height }, borderStyle]}>
         <TextInput
           accessibilityLabel={label}
+          accessibilityHint={error ?? undefined}
           accessibilityState={{ disabled }}
           editable={!disabled}
           placeholderTextColor={palette.neutral[500]}
@@ -58,6 +71,7 @@ export function TextField({
           {...inputProps}
         />
       </View>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
@@ -76,4 +90,5 @@ const styles = StyleSheet.create({
   invalid: { borderColor: palette.danger[600] },
   disabled: { backgroundColor: palette.neutral[100] },
   input: { ...typography.signalBody15, color: palette.neutral[500], padding: 0 },
+  error: { ...typography.signalBody12Relaxed, color: palette.danger[600] },
 });

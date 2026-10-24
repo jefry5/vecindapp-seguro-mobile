@@ -16,6 +16,7 @@ export type ConfigurationStatus = 'needs_camera' | 'configured';
 export type BusinessSummary = {
   configurationStatus: ConfigurationStatus;
   cameraCount: number;
+  monitoredCameraCount: number;
 };
 
 export type BusinessData = { name: string; category: string; ruc: string | null };
@@ -82,6 +83,11 @@ export async function fetchBusinessSummary(businessId: string): Promise<Business
   const summary = await apiRequest<{
     configuration_status: ConfigurationStatus;
     camera_count: number;
+    monitored_camera_count: number | null;
   }>(`/businesses/${businessId}/summary`);
-  return { configurationStatus: summary.configuration_status, cameraCount: summary.camera_count };
+  return {
+    configurationStatus: summary.configuration_status,
+    cameraCount: summary.camera_count,
+    monitoredCameraCount: summary.monitored_camera_count ?? 0,
+  };
 }

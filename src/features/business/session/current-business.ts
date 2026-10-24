@@ -1,48 +1,41 @@
 import { useSyncExternalStore } from 'react';
 
-import { fetchBusiness, fetchBusinessSummary, type Business } from '../api/business-api';
-import { endSimulatedSession, startSimulatedSession } from '../simulation/business-session';
+import {
+  fetchBusiness,
+  fetchBusinessSummary,
+  type Business,
+  type BusinessSummary,
+} from '../api/business-api';
 
-let business: Business | null = null;
-let configured = false;
+type CurrentBusiness = { business: Business | null; summary: BusinessSummary | null };
+
+const empty: CurrentBusiness = { business: null, summary: null };
+let current = empty;
 const listeners = new Set<() => void>();
 
-function setBusiness(next: Business | null) {
-  business = next;
+function setCurrent(next: CurrentBusiness) {
+  current = next;
   listeners.forEach((listener) => listener());
-}
-
-// Nombre y estado de configuración son reales; las listas (cámaras, alertas) siguen simuladas
-// hasta integrar sus módulos y usan este escenario.
-function syncSimulatedContent(next: Business | null) {
-  startSimulatedSession(next?.name ?? null, configured ? 'monitoring' : 'first-use');
 }
 
 export async function loadCurrentBusiness(businessId: string | null) {
   if (!businessId) {
-    configured = false;
-    setBusiness(null);
-    syncSimulatedContent(null);
+    setCurrent(empty);
     return;
   }
-  const [loaded, summary] = await Promise.all([
+  const [business, summary] = await Promise.all([
     fetchBusiness(businessId),
     fetchBusinessSummary(businessId),
   ]);
-  configured = summary.configurationStatus === 'configured';
-  setBusiness(loaded);
-  syncSimulatedContent(loaded);
+  setCurrent({ business, summary });
 }
 
-export function replaceCurrentBusiness(next: Business) {
-  setBusiness(next);
-  syncSimulatedContent(next);
+export function replaceCurrentBusiness(business: Business) {
+  setCurrent({ ...current, business });
 }
 
 export function resetCurrentBusiness() {
-  configured = false;
-  setBusiness(null);
-  endSimulatedSession();
+  setCurrent(empty);
 }
 
 function subscribe(listener: () => void) {
@@ -51,5 +44,9 @@ function subscribe(listener: () => void) {
 }
 
 export function useCurrentBusiness() {
-  return useSyncExternalStore(subscribe, () => business);
+  return useSyncExternalStore(subscribe, () => current.business);
+}
+
+export function useBusinessSummary() {
+  return useSyncExternalStore(subscribe, () => current.summary);
 }

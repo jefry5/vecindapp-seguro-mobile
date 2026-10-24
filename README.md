@@ -8,9 +8,9 @@ modelo viven en un repositorio Python independiente.
 > negocio (pestañas, cámaras, alertas, historial, evidencia, avisos cercanos y menú del negocio)
 > y de la autoridad (incidencias, evidencia, historial, cuenta y guía de revisión).
 > **ME-65 (en curso):** el acceso ya usa el backend (inicio y cierre de sesión, registro de
-> negocio y de operador con invitación, sesión guardada y vencida). El resto de los datos
-> (cámaras, alertas, incidencias) sigue siendo simulado y se integra por módulos; mapas, video y
-> notificaciones aún no están conectados. Navegación: [docs/navegacion.md](docs/navegacion.md).
+> negocio y de operador con invitación, sesión guardada y vencida). Negocio, cámaras, alertas,
+> evidencia (`expo-video`), decisiones de la autoridad y avisos cercanos también; quedan
+> pendientes las notificaciones push y el mapa interactivo. Navegación: [docs/navegacion.md](docs/navegacion.md).
 > Integración: [docs/integracion-backend.md](docs/integracion-backend.md).
 
 ## Stack

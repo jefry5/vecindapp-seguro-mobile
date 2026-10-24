@@ -120,10 +120,11 @@ y un reintento con los mismos datos reutiliza la clave; no se muestra éxito ant
 la sesión solo se guarda si «Mantener sesión iniciada» está marcado (los registros la guardan; el
 servidor la vence a las 12 h).
 
-## Sigue simulado
+## Sin simulación
 
-- Contenido de negocio y autoridad (`src/features/*/simulation/`): el escenario se elige según la
-  cuenta real (`src/features/auth/session/simulated-content.ts`).
+Ya no queda contenido simulado: `src/features/*/simulation/` se eliminó. El Inicio del negocio
+usa CTX-HOME (cámaras monitoreadas) y las alertas pendientes reales; la cuenta de la autoridad
+muestra los datos de la sesión.
 
 ## Configuración local
 

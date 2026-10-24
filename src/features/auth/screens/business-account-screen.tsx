@@ -30,7 +30,7 @@ export function BusinessAccountScreen() {
     validate: () => validateAccount(account.trimmed, 'Escribe el nombre del responsable.'),
     submit: () => registerBusiness(account.trimmed, idempotencyKeyFor(account.trimmed)),
     onSuccess: async (authenticated) => {
-      await startSession(authenticated, { persist: true, isNewAccount: true });
+      await startSession(authenticated, { persist: true });
       router.replace('/registro/negocio/datos');
     },
   });

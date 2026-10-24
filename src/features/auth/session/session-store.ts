@@ -14,7 +14,7 @@ export type SessionState =
   | { status: 'signed-out'; endReason: SessionEndReason | null }
   | { status: 'signed-in'; account: Account; token: string };
 
-type StartOptions = { persist: boolean; isNewAccount?: boolean };
+type StartOptions = { persist: boolean };
 
 let state: SessionState = { status: 'restoring' };
 let restoration: Promise<void> | null = null;
@@ -39,10 +39,10 @@ bindApiSession({
   },
 });
 
-function enter(session: AuthenticatedSession, isNewAccount = false) {
+function enter(session: AuthenticatedSession) {
   // Primero la sesión: la carga del contenido necesita su token.
   setState({ status: 'signed-in', ...session });
-  loadProfileContent(session.account, { isNewAccount });
+  loadProfileContent(session.account);
 }
 
 // Si la sesión terminó mientras se guardaba, se borra lo escrito para no restaurar un token revocado.
@@ -56,7 +56,7 @@ async function persistWhileCurrent(session: AuthenticatedSession) {
 
 export async function startSession(session: AuthenticatedSession, options: StartOptions) {
   persisted = options.persist;
-  enter(session, options.isNewAccount);
+  enter(session);
   await (persisted ? persistWhileCurrent(session) : clearStoredSession());
 }
 

@@ -12,7 +12,7 @@ import {
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
-import { useSimulatedBusinessName } from '../simulation/business-session';
+import { useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 24;
 const BELL_STROKE = 1.65;
@@ -20,7 +20,7 @@ const STORE_STROKE = 2;
 
 export function BusinessMenuScreen() {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
+  const businessName = useCurrentBusiness()?.name ?? null;
   const storeIcon = (
     <StoreIcon color={palette.midnight[900]} size={ICON_SIZE} strokeWidth={STORE_STROKE} />
   );

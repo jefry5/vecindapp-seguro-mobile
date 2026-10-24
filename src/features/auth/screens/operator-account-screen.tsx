@@ -36,7 +36,7 @@ export function OperatorAccountScreen() {
       return registerAuthority(data, idempotencyKeyFor(data));
     },
     onSuccess: async (authenticated) => {
-      await startSession(authenticated, { persist: true, isNewAccount: true });
+      await startSession(authenticated, { persist: true });
       discardInvitationToken();
       router.replace(homeHrefFor(authenticated.account.role));
     },

@@ -88,3 +88,32 @@ export async function requestPasswordRecovery(email: string): Promise<void> {
   });
   if (response?.status !== 'accepted') throw invalidResponseError();
 }
+
+export type Preferences = { hideDetails: boolean; sound: boolean; vibration: boolean };
+
+type PreferencesDto = { hide_details: boolean; sound: boolean; vibration: boolean };
+
+const toPreferences = (dto: PreferencesDto): Preferences => ({
+  hideDetails: dto.hide_details,
+  sound: dto.sound,
+  vibration: dto.vibration,
+});
+
+// AUTH-ME (preferencias del titular)
+export async function fetchPreferences() {
+  const { preferences } = await apiRequest<{ preferences: PreferencesDto }>('/me');
+  return toPreferences(preferences);
+}
+
+// AUTH-PREFS: reemplaza las tres preferencias a la vez.
+export async function updatePreferences(preferences: Preferences) {
+  const result = await apiRequest<{ preferences: PreferencesDto }>('/me/preferences', {
+    method: 'PUT',
+    body: {
+      hide_details: preferences.hideDetails,
+      sound: preferences.sound,
+      vibration: preferences.vibration,
+    },
+  });
+  return toPreferences(result.preferences);
+}

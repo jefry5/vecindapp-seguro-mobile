@@ -15,3 +15,4 @@ export { useAccessSubmission } from './forms/use-access-submission';
 export { RoleGate } from './session/role-gate';
 export { reloadSessionAccount, signOut, useSession } from './session/session-store';
 export { useSessionRestoration } from './session/use-session-restoration';
+export { useNotificationPreferences } from './preferences/use-notification-preferences';

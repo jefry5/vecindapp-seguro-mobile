@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { Linking } from 'react-native';
 
 import { palette } from '@/shared/theme';
 
 import { Button } from './button';
 import { Checkbox } from './checkbox';
 import { ContextPanel } from './context-panel';
+import { FeedbackToast } from './feedback-toast';
 import { BellIcon } from './icons';
 import { RecordCard } from './record-card';
 import { ScreenLayout } from './screen-layout';
@@ -13,6 +14,13 @@ import { SectionHeader } from './section-header';
 type NotificationSettingsProps = {
   context: string;
   previewDescription: string;
+  hideDetails: boolean;
+  canSave: boolean;
+  saving: boolean;
+  failed: boolean;
+  onHideDetailsChange: (hideDetails: boolean) => void;
+  onSave: () => void;
+  onDismissFailure: () => void;
   onBack: () => void;
 };
 
@@ -22,16 +30,34 @@ const ICON_STROKE = 1.65;
 export function NotificationSettings({
   context,
   previewDescription,
+  hideDetails,
+  canSave,
+  saving,
+  failed,
+  onHideDetailsChange,
+  onSave,
+  onDismissFailure,
   onBack,
 }: NotificationSettingsProps) {
-  const [hideDetails, setHideDetails] = useState(false);
-
   return (
     <ScreenLayout
       inset="comfortable"
       actions={
-        // Sin contrato de API, guardar solo vuelve al menú: no se muestra «Preferencias guardadas».
-        <Button label="Guardar preferencias" onPress={onBack} />
+        <>
+          {failed && (
+            <FeedbackToast
+              tone="error"
+              title="No pudimos guardar tus preferencias"
+              description="Revisa tu conexión e inténtalo de nuevo."
+              onDismiss={onDismissFailure}
+            />
+          )}
+          <Button
+            label={saving ? 'Guardando…' : 'Guardar preferencias'}
+            disabled={!canSave || saving}
+            onPress={onSave}
+          />
+        </>
       }
     >
       <SectionHeader
@@ -44,8 +70,8 @@ export function NotificationSettings({
         title="Notificaciones del celular"
         description="¿Rechazaste el permiso? Actívalo en los ajustes del celular."
         badge="Abrir ajustes"
-        // Abrir los ajustes del sistema se integra como capacidad del dispositivo.
         showChevron
+        onPress={() => void Linking.openSettings()}
         icon={<BellIcon color={palette.neutral[500]} size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
       />
       <ContextPanel
@@ -57,7 +83,7 @@ export function NotificationSettings({
       <Checkbox
         label="Ocultar detalles del aviso"
         checked={hideDetails}
-        onChange={setHideDetails}
+        onChange={onHideDetailsChange}
       />
       <ContextPanel
         tone="light"

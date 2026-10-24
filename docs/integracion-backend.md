@@ -112,6 +112,16 @@ Verificado con el backend real (`vecino@`): historial con el aviso confirmado a 
 detalle; `PUT acknowledgment` responde 200. «Entendido» en pantalla queda pendiente de un aviso
 alto pendiente (los generados en la prueba fueron de prioridad media).
 
+### Preferencias (P1)
+
+| Operación  | Método y ruta                | Pantalla                                       |
+| ---------- | ---------------------------- | ---------------------------------------------- |
+| AUTH-ME    | `GET /api/v1/me`             | Notificaciones (negocio y autoridad): carga    |
+| AUTH-PREFS | `PUT /api/v1/me/preferences` | «Guardar preferencias» (envía los tres campos) |
+
+«Abrir ajustes» abre los ajustes del sistema (`Linking.openSettings`). Solo se vuelve al menú si el
+servidor confirmó. Verificado con el backend real (`vecino@`): el cambio persiste al reabrir.
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 

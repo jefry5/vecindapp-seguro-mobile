@@ -1,21 +1,69 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { BackHeader, Button, ScreenLayout } from '@/shared/components';
+import {
+  acknowledgeNotice,
+  eventTypeLabel,
+  fetchNearbyNotice,
+  formatEventTime,
+  isActiveNearbyNotice,
+} from '@/features/events';
+import { useApiQuery } from '@/shared/api';
+import {
+  BackHeader,
+  Button,
+  FeedbackToast,
+  LoadingIndicator,
+  ScreenLayout,
+} from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
-import { findSimulatedNearbyNotice } from '../simulation/monitoring-data';
+const closedStatus = {
+  pending: { label: 'AVISO VENCIDO', body: 'El aviso dejó de estar activo.' },
+  confirmed: { label: 'INCIDENTE CONFIRMADO', body: 'La autoridad confirmó esta detección.' },
+  dismissed: { label: 'AVISO DESCARTADO', body: 'La autoridad descartó esta detección.' },
+} as const;
 
 export function NearbyNoticeScreen() {
   const router = useRouter();
   const { avisoId } = useLocalSearchParams<{ avisoId: string }>();
-  const notice = findSimulatedNearbyNotice(avisoId);
+  const detail = useApiQuery(() => fetchNearbyNotice(avisoId), avisoId);
+  const [acknowledging, setAcknowledging] = useState(false);
+  const [acknowledgedAt, setAcknowledgedAt] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const notice = detail.data;
 
   if (!notice) {
-    return <Redirect href="/alertas" />;
+    return (
+      <ScreenLayout gap={16}>
+        <BackHeader title="Aviso cercano" onBack={() => router.back()} />
+        {detail.error ? (
+          <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
+        ) : (
+          <LoadingIndicator accessibilityLabel="Cargando aviso" />
+        )}
+      </ScreenLayout>
+    );
   }
 
-  const pending = notice.verification === 'pending';
+  const pending = isActiveNearbyNotice(notice);
+  const closed = closedStatus[notice.reviewStatus];
+  const read = acknowledgedAt ?? notice.acknowledgedAt;
+  const title = eventTypeLabel(notice.type);
+
+  const acknowledge = async () => {
+    if (acknowledging) return;
+    setAcknowledging(true);
+    setFailed(false);
+    try {
+      setAcknowledgedAt(await acknowledgeNotice(notice.eventId));
+    } catch {
+      setFailed(true);
+    } finally {
+      setAcknowledging(false);
+    }
+  };
 
   return (
     <ScreenLayout gap={16}>
@@ -23,22 +71,20 @@ export function NearbyNoticeScreen() {
       <View style={styles.heading}>
         <Text style={styles.context}>SEGURIDAD EN TU ZONA</Text>
         <Text accessibilityRole="header" style={styles.title}>
-          {pending ? `${notice.title} cerca de tu negocio` : notice.title}
+          {pending ? `${title} cerca de tu negocio` : title}
         </Text>
       </View>
       <View style={[styles.panel, pending ? styles.statusPending : styles.statusClosed]}>
         <Text style={[styles.statusLabel, pending ? styles.severityHigh : styles.severityClosed]}>
-          {pending ? 'PRIORIDAD ALTA' : 'AVISO DESCARTADO'}
+          {pending ? 'PRIORIDAD ALTA' : closed.label}
         </Text>
-        <Text style={styles.body}>
-          {pending ? 'Pendiente de verificación' : 'La autoridad descartó esta detección.'}
-        </Text>
+        <Text style={styles.body}>{pending ? 'Pendiente de verificación' : closed.body}</Text>
       </View>
       <View style={[styles.panel, styles.card]}>
         <Text style={styles.distance}>{`Aproximadamente a ${notice.distanceMeters} m`}</Text>
-        <Text
-          style={styles.caption}
-        >{`Detectado ${notice.time} · dentro de tu zona de 500 m`}</Text>
+        <Text style={styles.caption}>
+          {`Detectado ${formatEventTime(notice.occurredAt)} · dentro de tu zona de 500 m`}
+        </Text>
       </View>
       {pending ? (
         <>
@@ -50,8 +96,19 @@ export function NearbyNoticeScreen() {
             </Text>
           </View>
           <View style={styles.actions}>
-            {/* Registrar la lectura del aviso requiere el contrato de API. */}
-            <Button label="Entendido" />
+            {failed && (
+              <FeedbackToast
+                tone="error"
+                title="No pudimos registrar la lectura"
+                description="Revisa tu conexión e inténtalo de nuevo."
+                onDismiss={() => setFailed(false)}
+              />
+            )}
+            <Button
+              label={read ? 'Lectura registrada' : acknowledging ? 'Registrando…' : 'Entendido'}
+              disabled={!!read || acknowledging}
+              onPress={acknowledge}
+            />
             <Text style={styles.caption}>
               Solo registra que leíste el aviso. Su verificación continúa pendiente.
             </Text>

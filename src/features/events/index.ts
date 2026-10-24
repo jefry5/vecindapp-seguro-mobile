@@ -21,3 +21,10 @@ export {
   severityLabels,
 } from './event-labels';
 export { EvidencePlayer } from './components/evidence-player';
+export {
+  acknowledgeNotice,
+  fetchNearbyNotice,
+  fetchNearbyNotices,
+  isActiveNearbyNotice,
+  type NearbyNotice,
+} from './api/notices-api';

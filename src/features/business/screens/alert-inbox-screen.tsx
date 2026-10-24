@@ -3,7 +3,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   eventTypeLabel,
   fetchEvents,
+  fetchNearbyNotices,
   formatEventTime,
+  isActiveNearbyNotice,
   reviewStatusLabels,
   severityLabels,
 } from '@/features/events';
@@ -13,8 +15,8 @@ import { palette } from '@/shared/theme';
 
 import { ListHeader } from '../components/list-header';
 import { QueryFeedback } from '../components/query-feedback';
+import { NearbyNoticeRow } from '../components/nearby-notice-row';
 import { SourceTabs, type AlertSource } from '../components/source-tabs';
-import { activeAlertCounts, activeSimulatedNearbyNotices } from '../simulation/monitoring-data';
 
 const ICON_SIZE = 24;
 const BELL_STROKE = 1.65;
@@ -26,8 +28,9 @@ export function AlertInboxScreen() {
   const { origen } = useLocalSearchParams<{ origen?: AlertSource }>();
   const source: AlertSource = origen === 'cerca' ? 'cerca' : 'negocio';
   const ownEvents = useApiQuery(fetchActiveOwnEvents, 'own-pending');
-  // SIMULACIÓN: los avisos cercanos se integran con el módulo de avisos.
-  const counts = { negocio: ownEvents.data?.length ?? 0, cerca: activeAlertCounts.cerca };
+  const nearby = useApiQuery(fetchNearbyNotices, 'nearby');
+  const activeNearby = nearby.data?.filter(isActiveNearbyNotice) ?? [];
+  const counts = { negocio: ownEvents.data?.length ?? 0, cerca: activeNearby.length };
 
   return (
     <ScreenLayout gap={16}>
@@ -75,24 +78,35 @@ export function AlertInboxScreen() {
           ))}
         </>
       ) : (
-        activeSimulatedNearbyNotices.map((notice) => (
-          <AlertCard
-            key={notice.id}
-            priority="high"
-            severityLabel="PRIORIDAD ALTA"
-            title={notice.title}
-            context="Negocio cercano"
-            description={`Aprox. ${notice.distanceMeters} m · ${notice.time}`}
-            status="Pendiente de verificación"
-            actionLabel="Ver aviso cercano"
-            onPress={() =>
-              router.push({
-                pathname: '/alertas/cercanas/[avisoId]',
-                params: { avisoId: notice.id },
-              })
-            }
+        <>
+          <QueryFeedback
+            loading={nearby.loading && !nearby.data}
+            error={nearby.error}
+            onRetry={nearby.reload}
           />
-        ))
+          {nearby.data && activeNearby.length === 0 && (
+            <ResultState
+              tone="neutral"
+              title="Sin avisos cercanos"
+              description="Aquí verás posibles atracos de prioridad alta dentro de 500 m de tu negocio."
+              icon={
+                <BellIcon color={palette.neutral[700]} size={ICON_SIZE} strokeWidth={BELL_STROKE} />
+              }
+            />
+          )}
+          {activeNearby.map((notice) => (
+            <NearbyNoticeRow
+              key={notice.eventId}
+              notice={notice}
+              onPress={() =>
+                router.push({
+                  pathname: '/alertas/cercanas/[avisoId]',
+                  params: { avisoId: notice.eventId },
+                })
+              }
+            />
+          ))}
+        </>
       )}
     </ScreenLayout>
   );

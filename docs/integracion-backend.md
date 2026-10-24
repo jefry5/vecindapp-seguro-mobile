@@ -98,6 +98,20 @@ deslizante tiene alternativa accesible (acción «activar» del lector de pantal
 (`autoridad@`): cola con el evento pendiente generado por el modelo, clip reproducido y
 confirmación guardada.
 
+### Avisos cercanos (N1)
+
+| Operación | Método y ruta                                     | Pantalla                                |
+| --------- | ------------------------------------------------- | --------------------------------------- |
+| NTF-LIST  | `GET /api/v1/me/notices?kind=nearby`              | Alertas e Historial · Cerca de mí       |
+| NTF-GET   | `GET /api/v1/me/notices/{eventId}`                | Aviso cercano                           |
+| NTF-ACK   | `PUT /api/v1/me/notices/{eventId}/acknowledgment` | «Entendido» (solo lectura; no verifica) |
+
+Activo = `activity_status: active` y `review_status: pending`; el resto va al historial con su
+estado (vencido, confirmado o descartado). Sin clip, negocio de origen ni ubicación exacta.
+Verificado con el backend real (`vecino@`): historial con el aviso confirmado a 180 m y su
+detalle; `PUT acknowledgment` responde 200. «Entendido» en pantalla queda pendiente de un aviso
+alto pendiente (los generados en la prueba fueron de prioridad media).
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 

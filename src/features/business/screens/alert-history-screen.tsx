@@ -1,16 +1,20 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { fetchEvents, type ReviewStatus } from '@/features/events';
+import {
+  fetchEvents,
+  fetchNearbyNotices,
+  isActiveNearbyNotice,
+  type ReviewStatus,
+} from '@/features/events';
 import { useApiQuery } from '@/shared/api';
-import { FilterRow, RecordCard, ScreenLayout, ShieldAlertIcon } from '@/shared/components';
-import { palette } from '@/shared/theme';
+import { FilterRow, ScreenLayout } from '@/shared/components';
 
 import { EventRow } from '../components/event-row';
+import { NearbyNoticeRow } from '../components/nearby-notice-row';
 import { ListHeader } from '../components/list-header';
 import { QueryFeedback } from '../components/query-feedback';
 import { SourceTabs, type AlertSource } from '../components/source-tabs';
-import { activeAlertCounts, closedSimulatedNearbyNotices } from '../simulation/monitoring-data';
 
 type ReviewFilter = 'all' | Exclude<ReviewStatus, 'pending'>;
 
@@ -20,9 +24,6 @@ const filters = [
   { value: 'dismissed', label: 'Descartadas' },
 ] as const satisfies readonly { value: ReviewFilter; label: string }[];
 
-const ICON_SIZE = 24;
-const SHIELD_STROKE = 1.8;
-
 const fetchOwnEvents = () => fetchEvents();
 
 export function AlertHistoryScreen() {
@@ -31,6 +32,12 @@ export function AlertHistoryScreen() {
   const source: AlertSource = origen === 'cerca' ? 'cerca' : 'negocio';
   const [filter, setFilter] = useState<ReviewFilter>('all');
   const ownEvents = useApiQuery(fetchOwnEvents, 'own-all');
+  const nearby = useApiQuery(fetchNearbyNotices, 'nearby');
+  const closedNearby = nearby.data?.filter((notice) => !isActiveNearbyNotice(notice)) ?? [];
+  const counts = {
+    negocio: ownEvents.data?.filter((event) => event.reviewStatus === 'pending').length ?? 0,
+    cerca: nearby.data?.filter(isActiveNearbyNotice).length ?? 0,
+  };
   const reviewed = (ownEvents.data ?? []).filter(
     (event) =>
       event.reviewStatus !== 'pending' && (filter === 'all' || event.reviewStatus === filter),
@@ -46,7 +53,7 @@ export function AlertHistoryScreen() {
       />
       <SourceTabs
         selected={source}
-        counts={activeAlertCounts}
+        counts={counts}
         onSelect={(selected) => router.setParams({ origen: selected })}
       />
       {source === 'negocio' ? (
@@ -69,24 +76,14 @@ export function AlertHistoryScreen() {
           ))}
         </>
       ) : (
-        closedSimulatedNearbyNotices.map((notice) => (
-          <RecordCard
-            key={notice.id}
-            title={notice.title}
-            context="Negocio cercano"
-            description={`Aprox. ${notice.distanceMeters} m · ${notice.time}`}
-            badge="Descartado por la autoridad"
-            icon={
-              <ShieldAlertIcon
-                color={palette.neutral[900]}
-                size={ICON_SIZE}
-                strokeWidth={SHIELD_STROKE}
-              />
-            }
+        closedNearby.map((notice) => (
+          <NearbyNoticeRow
+            key={notice.eventId}
+            notice={notice}
             onPress={() =>
               router.push({
                 pathname: '/alertas/cercanas/[avisoId]',
-                params: { avisoId: notice.id },
+                params: { avisoId: notice.eventId },
               })
             }
           />

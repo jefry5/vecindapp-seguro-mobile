@@ -40,8 +40,9 @@ bindApiSession({
 });
 
 function enter(session: AuthenticatedSession, isNewAccount = false) {
-  loadProfileContent(session.account, { isNewAccount });
+  // Primero la sesión: la carga del contenido necesita su token.
   setState({ status: 'signed-in', ...session });
+  loadProfileContent(session.account, { isNewAccount });
 }
 
 // Si la sesión terminó mientras se guardaba, se borra lo escrito para no restaurar un token revocado.

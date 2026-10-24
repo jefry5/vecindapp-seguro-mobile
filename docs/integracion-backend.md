@@ -52,6 +52,21 @@ La ubicación se obtiene una vez con `expo-location` al tocar «Usar mi ubicaci�
 seguimiento); el mapa interactivo sigue pendiente. Verificado con el backend real: alta con
 ubicación, nombre real en Inicio y edición del nombre.
 
+### Equipos y cámaras (B2)
+
+| Operación           | Método y ruta                                    | Pantalla                                      |
+| ------------------- | ------------------------------------------------ | --------------------------------------------- |
+| CTX-CAMERAS         | `GET /api/v1/businesses/{id}/cameras?limit=100`  | Mis cámaras (vacía o lista)                   |
+| CTX-DEVICES         | `GET /api/v1/businesses/{id}/devices`            | Asignar dispositivo local                     |
+| CTX-REGISTER-CAMERA | `POST /api/v1/businesses/{id}/cameras`           | Asignar dispositivo local (`Idempotency-Key`) |
+| CTX-CAMERA-GET      | `GET /api/v1/businesses/{id}/cameras/{cameraId}` | Detalle de cámara                             |
+| CTX-DEVICE-GET      | `GET /api/v1/businesses/{id}/devices/{deviceId}` | Detalle de cámara y Equipo local              |
+
+Las consultas usan `useApiQuery` (`@/shared/api`) con carga, error y «Reintentar». La API no da de
+alta equipos (`services.admin create-device`), así que el alta de cámara de extremo a extremo
+queda pendiente de un equipo en la cuenta de prueba. Verificado con el backend real: lista vacía,
+paso de equipo sin equipos y Equipo local sin vincular. Los eventos de la cámara siguen simulados.
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 

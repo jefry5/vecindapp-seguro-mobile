@@ -1,19 +1,26 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
+import {
+  dismissalReasonLabels,
+  fetchEvent,
+  formatEventTime,
+  type DismissalReason,
+} from '@/features/events';
+import { useApiQuery } from '@/shared/api';
 import {
   Button,
   ContextPanel,
   InfoList,
-  type InfoRow,
+  LoadingIndicator,
   ScreenLayout,
   SectionHeader,
   StatusPill,
+  type InfoRow,
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
 import { REVIEW_DESCRIPTION, reviewLabels } from '../review-labels';
-import { findSimulatedIncident } from '../simulation/review-data';
 
 const decisionSteps = {
   confirmed: '4 · Incidencia confirmada',
@@ -23,39 +30,33 @@ const decisionSteps = {
 export function ReviewStatusScreen() {
   const router = useRouter();
   const { incidenciaId } = useLocalSearchParams<{ incidenciaId: string }>();
-  const incident = findSimulatedIncident(incidenciaId);
+  const detail = useApiQuery(() => fetchEvent(incidenciaId), incidenciaId);
+  const event = detail.data;
 
-  if (!incident || incident.review === 'pending') {
-    return <Redirect href="/autoridad/historial" />;
-  }
-
-  const expired = incident.review === 'expired';
   const steps: InfoRow[] = [
     { text: '1 · Detectada por el dispositivo local', style: 'step' },
     { text: '2 · Alerta enviada a la app', style: 'step' },
+    { text: '3 · Evidencia revisada por una persona', style: 'step' },
   ];
-  if (incident.review === 'expired') {
-    steps.push({ text: '3 · Plazo de revisión finalizado', style: 'step' });
-  } else {
-    steps.push(
-      { text: '3 · Evidencia revisada por una persona', style: 'step' },
-      { text: decisionSteps[incident.review], style: 'stepDone' },
-    );
-  }
+  if (event?.decision)
+    steps.push({ text: decisionSteps[event.decision.outcome], style: 'stepDone' });
+  const reason = event?.decision?.reason as DismissalReason | null | undefined;
 
   return (
     <ScreenLayout
       actions={
-        <Button
-          label="Ver evidencia"
-          variant="secondary"
-          onPress={() =>
-            router.push({
-              pathname: '/autoridad/historial/[incidenciaId]/evidencia',
-              params: { incidenciaId: incident.id },
-            })
-          }
-        />
+        event ? (
+          <Button
+            label="Ver evidencia"
+            variant="secondary"
+            onPress={() =>
+              router.push({
+                pathname: '/autoridad/historial/[incidenciaId]/evidencia',
+                params: { incidenciaId },
+              })
+            }
+          />
+        ) : undefined
       }
     >
       <SectionHeader
@@ -64,19 +65,31 @@ export function ReviewStatusScreen() {
         description={REVIEW_DESCRIPTION}
         onBack={() => router.back()}
       />
-      <StatusPill label={reviewLabels[incident.review]} tone="resolved" />
-      <Text accessibilityRole="header" style={styles.title}>
-        {expired ? 'Plazo de revisión finalizado' : 'Revisión completada'}
-      </Text>
-      <Text style={styles.description}>{`${incident.place} · ${incident.time}`}</Text>
-      <InfoList rows={steps} />
-      {incident.observation && (
-        <ContextPanel
-          tone="light"
-          eyebrow="TU ESPACIO SEGURO"
-          title="Observación"
-          description={incident.observation}
-        />
+      {event ? (
+        <>
+          <StatusPill label={reviewLabels[event.reviewStatus]} tone="resolved" />
+          <Text accessibilityRole="header" style={styles.title}>
+            Revisión completada
+          </Text>
+          <Text style={styles.description}>
+            {`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
+          </Text>
+          <InfoList rows={steps} />
+          {event.decision && (
+            <ContextPanel
+              tone="light"
+              eyebrow={`DECISIÓN · ${event.decision.actorName.toUpperCase()}`}
+              title={
+                reason ? (dismissalReasonLabels[reason] ?? 'Motivo registrado') : 'Observación'
+              }
+              description={event.decision.observation ?? 'Sin observación adicional.'}
+            />
+          )}
+        </>
+      ) : detail.error ? (
+        <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
+      ) : (
+        <LoadingIndicator accessibilityLabel="Cargando estado" />
       )}
     </ScreenLayout>
   );

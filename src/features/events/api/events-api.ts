@@ -143,3 +143,20 @@ export async function fetchEvidenceAccess(
   if (typeof access.media_url !== 'string') throw invalidResponseError();
   return { mediaUrl: access.media_url, mediaType: access.media_type, expiresAt: access.expires_at };
 }
+
+export type DecisionInput =
+  | { outcome: 'confirmed'; observation?: string }
+  | { outcome: 'dismissed'; reason: DismissalReason; observation?: string };
+
+// REV-DECIDE. La primera decisión válida gana: otra autoridad o una versión vieja dan 409.
+export async function decideEvent(
+  event: { id: string; version: number },
+  decision: DecisionInput,
+  idempotencyKey: string,
+) {
+  const result = await apiRequest<{ review_status: ReviewStatus; version: number }>(
+    `/events/${event.id}/decisions`,
+    { method: 'POST', body: { ...decision, expected_version: event.version }, idempotencyKey },
+  );
+  return { reviewStatus: result.review_status, version: result.version };
+}

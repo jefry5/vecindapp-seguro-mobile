@@ -3,10 +3,20 @@ import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import {
+  eventTypeLabel,
+  fetchEvents,
+  formatEventTime,
+  severityLabels,
+  type EventSummary,
+} from '@/features/events';
+import { useApiQuery } from '@/shared/api';
+import {
   AlertCard,
   BellIcon,
+  Button,
   ContextPanel,
   FilterRow,
+  LoadingIndicator,
   RecordCard,
   ResultState,
   ScreenLayout,
@@ -14,17 +24,7 @@ import {
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
-import {
-  REVIEW_DESCRIPTION,
-  reviewActionLabels,
-  reviewLabels,
-  severityLabels,
-} from '../review-labels';
-import { useSimulatedAuthorityScenario } from '../simulation/authority-session';
-import {
-  latestReviewedSimulatedIncident,
-  pendingSimulatedIncidents,
-} from '../simulation/review-data';
+import { REVIEW_DESCRIPTION, reviewActionLabels, reviewLabels } from '../review-labels';
 
 type IncidentFilter = 'all' | 'pending' | 'history';
 
@@ -37,12 +37,22 @@ const filters = [
 const ICON_SIZE = 24;
 const BELL_STROKE = 1.65;
 
+const fetchScopeEvents = () => fetchEvents();
+
 export function IncidentsScreen() {
   const router = useRouter();
-  const scenario = useSimulatedAuthorityScenario();
   const [filter, setFilter] = useState<Exclude<IncidentFilter, 'history'>>('all');
+  const events = useApiQuery(fetchScopeEvents, 'authority-events');
+  const pending = events.data?.filter((event) => event.reviewStatus === 'pending') ?? [];
+  const latestReviewed = events.data?.find((event) => event.reviewStatus !== 'pending');
 
-  if (scenario === 'first-use') {
+  const openIncident = (event: EventSummary) =>
+    router.push({
+      pathname: '/autoridad/incidencias/[incidenciaId]',
+      params: { incidenciaId: event.id },
+    });
+
+  if (events.data && pending.length === 0 && !latestReviewed) {
     return (
       <ScreenLayout>
         <SectionHeader
@@ -62,8 +72,6 @@ export function IncidentsScreen() {
     );
   }
 
-  const reviewed = latestReviewedSimulatedIncident;
-
   return (
     <ScreenLayout gap={16}>
       <SectionHeader
@@ -78,29 +86,26 @@ export function IncidentsScreen() {
           selected === 'history' ? router.navigate('/autoridad/historial') : setFilter(selected)
         }
       />
-      {pendingSimulatedIncidents.map((incident) => (
+      {!!events.error && <Button label="Reintentar" variant="secondary" onPress={events.reload} />}
+      {events.loading && !events.data && <LoadingIndicator accessibilityLabel="Cargando" />}
+      {pending.map((event) => (
         <AlertCard
-          key={incident.id}
-          priority={incident.priority}
-          severityLabel={severityLabels[incident.priority]}
-          title={incident.title}
-          description={`${incident.place} · ${incident.time}`}
+          key={event.id}
+          priority={event.severity === 'high' ? 'high' : 'medium'}
+          severityLabel={severityLabels[event.severity]}
+          title={eventTypeLabel(event.type)}
+          description={`${event.business.name} · ${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
           status="Revisión pendiente"
-          actionLabel={reviewActionLabels[incident.priority]}
-          onPress={() =>
-            router.push({
-              pathname: '/autoridad/incidencias/[incidenciaId]',
-              params: { incidenciaId: incident.id },
-            })
-          }
+          actionLabel={reviewActionLabels[event.severity]}
+          onPress={() => openIncident(event)}
         />
       ))}
-      {filter === 'all' && reviewed ? (
+      {filter === 'all' && latestReviewed ? (
         <>
           <RecordCard
-            title={reviewed.title}
-            description={`${reviewed.place} · ${reviewed.time}`}
-            badge={reviewLabels[reviewed.review]}
+            title="Evento revisado"
+            description={`${latestReviewed.camera.name} · ${formatEventTime(latestReviewed.occurredAt)}`}
+            badge={reviewLabels[latestReviewed.reviewStatus]}
             icon={
               <BellIcon color={palette.neutral[500]} size={ICON_SIZE} strokeWidth={BELL_STROKE} />
             }
@@ -108,7 +113,7 @@ export function IncidentsScreen() {
               router.push(
                 {
                   pathname: '/autoridad/historial/[incidenciaId]',
-                  params: { incidenciaId: reviewed.id },
+                  params: { incidenciaId: latestReviewed.id },
                 },
                 { withAnchor: true },
               )

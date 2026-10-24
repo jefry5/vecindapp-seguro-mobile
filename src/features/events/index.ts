@@ -1,8 +1,10 @@
 export {
+  decideEvent,
   fetchEvent,
   fetchEvents,
   fetchEvidenceAccess,
   type Decision,
+  type DecisionInput,
   type DismissalReason,
   type EventDetail,
   type EventSummary,

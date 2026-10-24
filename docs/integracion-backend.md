@@ -82,6 +82,22 @@ acceso nuevo si la URL temporal falla. «Cerca de mí» sigue simulado hasta el 
 Verificado con el backend real (`negocio@`): bandeja vacía, historial con el evento confirmado,
 detalle con la decisión de la autoridad y evidencia no disponible.
 
+### Autoridad: incidencias y decisiones (E2)
+
+| Operación    | Método y ruta                          | Pantalla                                                  |
+| ------------ | -------------------------------------- | --------------------------------------------------------- |
+| EVT-LIST     | `GET /api/v1/events`                   | Incidencias (pendientes + último revisado) e Historial    |
+| EVT-GET      | `GET /api/v1/events/{id}`              | Detalle, Evidencia y Estado de alerta                     |
+| EVT-EVIDENCE | `GET .../evidence/{evidenceId}/access` | Evidencia (clip real con `expo-video`)                    |
+| REV-DECIDE   | `POST /api/v1/events/{id}/decisions`   | Evidencia: deslizar para confirmar o descartar con motivo |
+
+La decisión envía `Idempotency-Key` y `expected_version`; un 409 (`EVENT_ALREADY_DECIDED` o
+`VERSION_CONFLICT`) muestra «Otra autoridad ya decidió» y recarga el estado vigente. El control
+deslizante tiene alternativa accesible (acción «activar» del lector de pantalla). Las correcciones
+(`/corrections`) no tienen pantalla en Figma y quedan pendientes. Verificado con el backend real
+(`autoridad@`): cola con el evento pendiente generado por el modelo, clip reproducido y
+confirmación guardada.
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 

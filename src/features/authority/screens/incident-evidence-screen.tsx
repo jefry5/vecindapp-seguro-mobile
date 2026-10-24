@@ -1,24 +1,80 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, EvidencePreview, ScreenLayout, SectionHeader } from '@/shared/components';
-import { palette, typography } from '@/shared/theme';
+import {
+  decideEvent,
+  dismissalReasonLabels,
+  EvidencePlayer,
+  eventTypeLabel,
+  fetchEvent,
+  type DecisionInput,
+  type DismissalReason,
+  type EventDetail,
+} from '@/features/events';
+import { isApiError, useApiQuery, useIdempotencyKey } from '@/shared/api';
+import {
+  Button,
+  FeedbackToast,
+  FilterRow,
+  LoadingIndicator,
+  ScreenLayout,
+  SectionHeader,
+  TextField,
+  type FeedbackToastTone,
+} from '@/shared/components';
+import { palette, spacing, typography } from '@/shared/theme';
 
 import { SignalsPanel } from '../components/signals-panel';
 import { SlideToConfirm } from '../components/slide-to-confirm';
 import { REVIEW_DESCRIPTION } from '../review-labels';
-import { findSimulatedIncident } from '../simulation/review-data';
+
+type Feedback = { tone: FeedbackToastTone; title: string; description: string };
+
+const OBSERVATION_MAX_LENGTH = 1000;
+
+const reasonOptions = (Object.keys(dismissalReasonLabels) as DismissalReason[]).map((value) => ({
+  value,
+  label: dismissalReasonLabels[value],
+}));
+
+const ALREADY_DECIDED: Feedback = {
+  tone: 'warning',
+  title: 'Otra autoridad ya decidió',
+  description: 'Mostramos el estado vigente de este evento.',
+};
+
+const SAVE_FAILED: Feedback = {
+  tone: 'error',
+  title: 'No pudimos guardar tu decisión',
+  description: 'El evento sigue pendiente. Revisa tu conexión e inténtalo de nuevo.',
+};
 
 export function IncidentEvidenceScreen() {
   const router = useRouter();
   const { incidenciaId } = useLocalSearchParams<{ incidenciaId: string }>();
-  const incident = findSimulatedIncident(incidenciaId);
+  const detail = useApiQuery(() => fetchEvent(incidenciaId), incidenciaId);
+  const event = detail.data;
 
-  if (!incident) {
-    return <Redirect href="/autoridad/incidencias" />;
+  if (!event) {
+    return (
+      <ScreenLayout>
+        <SectionHeader
+          context="AUTORIDAD · INCIDENCIAS"
+          title="Evidencia"
+          description={REVIEW_DESCRIPTION}
+          onBack={() => router.back()}
+        />
+        {detail.error ? (
+          <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
+        ) : (
+          <LoadingIndicator accessibilityLabel="Cargando evidencia" />
+        )}
+      </ScreenLayout>
+    );
   }
 
-  if (incident.review !== 'pending') {
+  if (event.reviewStatus !== 'pending') {
     return (
       <ScreenLayout
         actions={
@@ -34,20 +90,83 @@ export function IncidentEvidenceScreen() {
           description={REVIEW_DESCRIPTION}
           onBack={() => router.back()}
         />
-        <EvidencePreview title="Clip de evidencia" clipSeconds={incident.clipSeconds} />
-        <SignalsPanel signals={incident.signals} />
+        <EvidencePlayer eventId={event.id} evidence={event.evidence} />
+        <SignalsPanel signals={eventTypeLabel(event.type)} />
       </ScreenLayout>
     );
   }
+
+  return <PendingEvidence event={event} onStale={detail.reload} />;
+}
+
+function PendingEvidence({ event, onStale }: { event: EventDetail; onStale: () => void }) {
+  const router = useRouter();
+  const idempotencyKeyFor = useIdempotencyKey();
+  const [dismissing, setDismissing] = useState(false);
+  const [reason, setReason] = useState<DismissalReason>('incorrect_detection');
+  const [observation, setObservation] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+
+  const decide = async (decision: DecisionInput) => {
+    if (saving) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      await decideEvent(event, decision, idempotencyKeyFor({ id: event.id, ...decision }));
+      router.replace(
+        { pathname: '/autoridad/historial/[incidenciaId]', params: { incidenciaId: event.id } },
+        { withAnchor: true },
+      );
+    } catch (error) {
+      const conflict = isApiError(error) && error.status === 409;
+      setFeedback(conflict ? ALREADY_DECIDED : SAVE_FAILED);
+      if (conflict) onStale();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const trimmedObservation = observation.trim() || undefined;
 
   return (
     <ScreenLayout
       actions={
         <>
-          <SlideToConfirm label="Desliza para confirmar" />
-          {/* Descartar registra una decisión: se conecta con el contrato de API. */}
-          <Button label="Descartar alerta" variant="secondary" disabled />
-          <Text style={styles.hint}>Revisa el clip y desliza para confirmar.</Text>
+          {feedback && <FeedbackToast {...feedback} onDismiss={() => setFeedback(null)} />}
+          {saving && <LoadingIndicator accessibilityLabel="Guardando decisión" />}
+          {dismissing ? (
+            <>
+              <Button
+                label={saving ? 'Guardando…' : 'Confirmar descarte'}
+                disabled={saving}
+                onPress={() =>
+                  decide({ outcome: 'dismissed', reason, observation: trimmedObservation })
+                }
+              />
+              <Button
+                label="Volver"
+                variant="secondary"
+                disabled={saving}
+                onPress={() => setDismissing(false)}
+              />
+            </>
+          ) : (
+            <>
+              <SlideToConfirm
+                label="Desliza para confirmar"
+                disabled={saving}
+                onConfirm={() => decide({ outcome: 'confirmed' })}
+              />
+              <Button
+                label="Descartar alerta"
+                variant="secondary"
+                disabled={saving}
+                onPress={() => setDismissing(true)}
+              />
+              <Text style={styles.hint}>Revisa el clip y desliza para confirmar.</Text>
+            </>
+          )}
         </>
       }
     >
@@ -57,12 +176,29 @@ export function IncidentEvidenceScreen() {
         description={REVIEW_DESCRIPTION}
         onBack={() => router.back()}
       />
-      <EvidencePreview title="Clip de evidencia" clipSeconds={incident.clipSeconds} />
-      <SignalsPanel signals={incident.signals} />
+      <EvidencePlayer eventId={event.id} evidence={event.evidence} />
+      <SignalsPanel signals={eventTypeLabel(event.type)} />
+      {dismissing && (
+        <View style={styles.dismissal}>
+          <Text style={styles.dismissalTitle}>Motivo del descarte</Text>
+          <FilterRow options={reasonOptions} selected={reason} onSelect={setReason} />
+          <TextField
+            label="Observación (opcional)"
+            placeholder="Describe lo que observaste"
+            density="compact"
+            multiline
+            value={observation}
+            maxLength={OBSERVATION_MAX_LENGTH}
+            onChangeText={setObservation}
+          />
+        </View>
+      )}
     </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
   hint: { ...typography.caption12, color: palette.neutral[500] },
+  dismissal: { gap: spacing[12] },
+  dismissalTitle: { ...typography.label14, color: palette.neutral[900] },
 });

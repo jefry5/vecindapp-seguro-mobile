@@ -43,6 +43,7 @@ export function BusinessSetupScreen() {
   const [ruc, setRuc] = useState('');
   const [category, setCategory] = useState('');
   const [locationMissing, setLocationMissing] = useState(false);
+  const [point, setPoint] = useState<Point | null>(null);
   const location = useDeviceLocation();
   const idempotencyKeyFor = useIdempotencyKey();
 
@@ -57,7 +58,7 @@ export function BusinessSetupScreen() {
       }),
     submit: async () => {
       const business = await createBusiness(data, idempotencyKeyFor(data));
-      await saveLocation(business, location.point as Point);
+      await saveLocation(business, point as Point);
       await reloadSessionAccount();
     },
     onSuccess: () => router.replace('/registro/negocio/listo'),
@@ -65,13 +66,13 @@ export function BusinessSetupScreen() {
 
   // El punto se confirma con el dispositivo; sin él no se envía el alta.
   const submit = async () => {
-    setLocationMissing(!location.point);
-    if (location.point) await form.submit();
+    setLocationMissing(!point);
+    if (point) await form.submit();
   };
 
   const locationIssue = location.issue
     ? locationIssueMessage[location.issue]
-    : locationMissing && !location.point
+    : locationMissing && !point
       ? LOCATION_REQUIRED
       : null;
 
@@ -135,10 +136,11 @@ export function BusinessSetupScreen() {
         />
       </View>
       <LocationPicker
-        confirmed={!!location.point}
+        point={point}
         locating={location.locating}
         issue={locationIssue}
-        onUseMyLocation={location.locate}
+        onPointChange={setPoint}
+        onLocateDevice={location.locate}
       />
     </AccessForm>
   );

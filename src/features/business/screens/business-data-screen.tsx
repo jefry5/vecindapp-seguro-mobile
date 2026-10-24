@@ -46,12 +46,13 @@ function BusinessDataForm({ business }: { business: Business }) {
   const [name, setName] = useState(business.name);
   const [ruc, setRuc] = useState(business.ruc ?? '');
   const [category, setCategory] = useState(business.category);
-  const location = useDeviceLocation(business.point);
+  const [point, setPoint] = useState(business.point);
+  const location = useDeviceLocation();
 
   const data = { name: name.trim(), category: category.trim(), ruc: ruc.trim() || null };
   const dataChanged =
     data.name !== business.name || data.category !== business.category || data.ruc !== business.ruc;
-  const pointChanged = location.point !== business.point;
+  const pointChanged = point !== business.point;
 
   const form = useAccessSubmission({
     fields: ['name', 'category', 'ruc'],
@@ -62,7 +63,7 @@ function BusinessDataForm({ business }: { business: Business }) {
       }),
     submit: async () => {
       let saved = dataChanged ? await updateBusiness(business, data) : business;
-      if (pointChanged && location.point) saved = await confirmLocation(saved, location.point);
+      if (pointChanged && point) saved = await confirmLocation(saved, point);
       return saved;
     },
     onSuccess: (saved) => {
@@ -133,10 +134,11 @@ function BusinessDataForm({ business }: { business: Business }) {
         />
       </View>
       <LocationPicker
-        confirmed={!!location.point}
+        point={point}
         locating={location.locating}
         issue={location.issue ? locationIssueMessage[location.issue] : null}
-        onUseMyLocation={location.locate}
+        onPointChange={setPoint}
+        onLocateDevice={location.locate}
       />
     </ScreenLayout>
   );

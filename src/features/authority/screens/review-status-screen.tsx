@@ -20,6 +20,7 @@ import {
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
+import { RouteLinks } from '../components/route-links';
 import { REVIEW_DESCRIPTION, reviewLabels } from '../review-labels';
 
 const decisionSteps = {
@@ -75,6 +76,9 @@ export function ReviewStatusScreen() {
             {`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
           </Text>
           <InfoList rows={steps} />
+          {event.reviewStatus === 'confirmed' && event.businessPoint && (
+            <RouteLinks destination={event.businessPoint} />
+          )}
           {event.decision && (
             <ContextPanel
               tone="light"

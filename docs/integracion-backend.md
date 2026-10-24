@@ -131,6 +131,21 @@ consultas de eventos y avisos (`useEventQuery`) se repiten sin perder lo mostrad
 el backend real: una corrección de la autoridad hecha por API apareció sola en Alertas de
 `negocio@`.
 
+### Mapa y ruta (M1)
+
+- **GEO-POINT** (`LocationPicker`, `react-native-maps`): tocar el mapa o «Usar mi ubicación»
+  propone un punto; el diálogo «Confirma la ubicación» lo acepta o cancela, y solo se guarda con
+  CTX-LOCATION al registrar o guardar el negocio. Abrir el mapa no cambia el punto guardado.
+- **GEO-ROUTE** (`RouteLinks`): en Estado de alerta de una incidencia confirmada, la autoridad
+  abre la ruta en Google Maps o Waze con el punto que devuelve EVT-GET. No confirma nada y no se
+  ofrece al negocio ni a vecinos.
+- En Expo Go el mapa usa la clave de Google incluida en Expo Go. Una compilación propia necesita
+  su clave de Google Maps (pendiente: `android.config.googleMaps.apiKey` en `app.json`, sin
+  versionar el valor).
+
+Verificado en el emulador con el backend real: punto cambiado y guardado (cuenta QA) y ruta
+abierta en Google Maps (`autoridad@`).
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 

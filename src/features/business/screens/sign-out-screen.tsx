@@ -13,7 +13,7 @@ export function SignOutScreen() {
       onKeepSession={() => router.back()}
       onSignOut={() => {
         endSimulatedSession();
-        router.replace('/iniciar-sesion');
+        router.replace('/iniciar-sesion', { withAnchor: true });
       }}
     />
   );

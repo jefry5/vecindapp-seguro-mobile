@@ -48,18 +48,19 @@ prefijo `/autoridad` para no chocar con `/inicio` del negocio.
 
 ## Volver atrás
 
-| Necesidad                                             | Llamada                                        |
-| ----------------------------------------------------- | ---------------------------------------------- |
-| Volver a la pantalla anterior (flecha de la cabecera) | `router.back()` en `onBack` de `SectionHeader` |
-| Volver a una pantalla concreta de la pila             | `router.dismissTo('/autoridad/historial')`     |
-| Cambiar de pestaña sin apilar                         | `router.navigate('/autoridad/historial')`      |
-| Abrir el detalle de otra pestaña                      | `router.push(href, { withAnchor: true })`      |
-| Sustituir la pantalla (tras iniciar o cerrar sesión)  | `router.replace('/iniciar-sesion')`            |
+| Necesidad                                             | Llamada                                                   |
+| ----------------------------------------------------- | --------------------------------------------------------- |
+| Volver a la pantalla anterior (flecha de la cabecera) | `router.back()` en `onBack` de `SectionHeader`            |
+| Volver a una pantalla concreta de la pila             | `router.dismissTo('/autoridad/historial')`                |
+| Cambiar de pestaña sin apilar                         | `router.navigate('/autoridad/historial')`                 |
+| Abrir el detalle de otra pestaña                      | `router.push(href, { withAnchor: true })`                 |
+| Sustituir la pantalla (tras iniciar o cerrar sesión)  | `router.replace('/iniciar-sesion', { withAnchor: true })` |
 
 Cada pila de pestaña declara `unstable_settings = { anchor: 'index' }`. Con `withAnchor: true`, la
 lista de esa pestaña queda debajo del detalle, así que «volver» lleva a la lista y no a la pestaña
 de origen. Ejemplo: en Incidencias, «Evento revisado» abre `/autoridad/historial/[id]` con ancla, y
-volver muestra Historial.
+volver muestra Historial. La pila de acceso `(auth)/` también ancla `index`: al cerrar sesión con
+ancla, la bienvenida queda debajo del inicio de sesión y «volver» no sale de la app.
 
 El botón atrás de Android y el gesto de iOS ejecutan `router.back()`: no hace falta código extra.
 

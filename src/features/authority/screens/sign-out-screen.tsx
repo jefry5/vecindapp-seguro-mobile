@@ -13,7 +13,7 @@ export function AuthoritySignOutScreen() {
       onKeepSession={() => router.back()}
       onSignOut={() => {
         endSimulatedAuthoritySession();
-        router.replace('/iniciar-sesion');
+        router.replace('/iniciar-sesion', { withAnchor: true });
       }}
     />
   );

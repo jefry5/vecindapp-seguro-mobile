@@ -39,6 +39,7 @@ export type EventDetail = EventSummary & {
   evidence: { id: string; status: EvidenceStatus; durationMs: number | null } | null;
   decision: Decision | null;
   businessPoint: { latitude: number; longitude: number } | null;
+  businessAddress: string | null;
   activity: ActivityEntry[];
 };
 
@@ -58,7 +59,12 @@ type SummaryDto = {
   occurred_at: string;
   version: number;
   camera: { id: string; name: string; zone: string };
-  business: { id: string; name: string; point?: EventDetail['businessPoint'] };
+  business: {
+    id: string;
+    name: string;
+    point?: EventDetail['businessPoint'];
+    address_label?: string | null;
+  };
 };
 
 type DetailDto = {
@@ -129,6 +135,7 @@ export async function fetchEvent(eventId: string): Promise<EventDetail> {
       observation: event.decision.observation,
     },
     businessPoint: event.business.point ?? null,
+    businessAddress: event.business.address_label ?? null,
     activity: activity.map((entry) => ({
       kind: entry.kind,
       occurredAt: entry.occurred_at,

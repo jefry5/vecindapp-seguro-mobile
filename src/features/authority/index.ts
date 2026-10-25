@@ -2,6 +2,7 @@ export { AuthorityTabButton } from './components/tab-bar';
 export { AccountDataScreen } from './screens/account-data-screen';
 export { AccountScreen } from './screens/account-screen';
 export { AuthorityHomeScreen } from './screens/home-screen';
+export { ConfirmedIncidentScreen } from './screens/confirmed-incident-screen';
 export { CorrectDecisionScreen } from './screens/correct-decision-screen';
 export { AuthorityNotificationsScreen } from './screens/notifications-screen';
 export { AuthoritySignOutScreen } from './screens/sign-out-screen';

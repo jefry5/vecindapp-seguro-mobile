@@ -24,8 +24,12 @@ function hrefForNotification(data: Record<string, unknown>): Href | null {
   if (!eventId) return null;
   switch (data.kind) {
     case 'authority':
+      // Una confirmación de otra autoridad abre el mapa y la ruta para acudir.
       return {
-        pathname: '/autoridad/incidencias/[incidenciaId]',
+        pathname:
+          data.status === 'confirmed'
+            ? '/autoridad/incidencias/[incidenciaId]/confirmada'
+            : '/autoridad/incidencias/[incidenciaId]',
         params: { incidenciaId: eventId },
       };
     case 'nearby':

@@ -163,9 +163,12 @@ el backend real: una corrección de la autoridad hecha por API apareció sola en
 - **GEO-POINT** (`LocationPicker`, `react-native-maps`): tocar el mapa o «Usar mi ubicación»
   propone un punto; el diálogo «Confirma la ubicación» lo acepta o cancela, y solo se guarda con
   CTX-LOCATION al registrar o guardar el negocio. Abrir el mapa no cambia el punto guardado.
-- **GEO-ROUTE** (`RouteLinks`): en Estado de alerta de una incidencia confirmada, la autoridad
-  abre la ruta en Google Maps o Waze con el punto que devuelve EVT-GET. No confirma nada y no se
-  ofrece al negocio ni a vecinos.
+- **GEO-ROUTE** (`RouteLinks`, Figma 522:7392): al deslizar para confirmar, la autoridad pasa a
+  «Incidencia confirmada» (entrada animada: el check crece y el contenido aparece) con el mapa del
+  negocio, nombre, dirección (`address_label`) y el panel «Iniciar ruta · Elige tu app» con los
+  iconos de Google Maps y Waze (enlaces universales: abren la app o el navegador). «Abrir mapa y
+  ruta» en Evidencia y el aviso push de una confirmación de otra autoridad abren la misma pantalla.
+  Estado de alerta usa el mismo panel. No confirma nada y no se ofrece al negocio ni a vecinos.
 - En Expo Go el mapa usa la clave de Google incluida en Expo Go. Una compilación propia de Android
   necesita `GOOGLE_MAPS_ANDROID_API_KEY` en `.env` (`app.config.ts` la pasa a
   `android.config.googleMaps.apiKey`; el valor no se versiona). **Sin clave, el mapa nativo cierra

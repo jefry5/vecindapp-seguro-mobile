@@ -19,7 +19,7 @@ const STREET_SPAN = 0.006;
 
 // Sin clave de Google Maps, el mapa nativo de Android cierra la app: entonces no se dibuja.
 // Expo Go trae su propia clave e iOS usa Apple Maps.
-const MAPS_AVAILABLE =
+export const MAPS_AVAILABLE =
   Platform.OS === 'ios' ||
   Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
   Constants.expoConfig?.extra?.googleMapsConfigured === true;

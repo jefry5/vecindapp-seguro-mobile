@@ -55,6 +55,14 @@ const SAVE_FAILED: Feedback = {
   description: 'El evento sigue pendiente. Revisa tu conexión e inténtalo de nuevo.',
 };
 
+// Tras confirmar, «Incidencia confirmada» con el mapa y la ruta (Figma 522:7392).
+function openConfirmed(router: ReturnType<typeof useRouter>, incidenciaId: string) {
+  router.push({
+    pathname: '/autoridad/incidencias/[incidenciaId]/confirmada',
+    params: { incidenciaId },
+  });
+}
+
 export function IncidentEvidenceScreen() {
   const router = useRouter();
   const pathname = usePathname();
@@ -137,10 +145,12 @@ function DecidedEvidence({ event, header, decidedByMe }: DecidedEvidenceProps) {
     />
   );
   const openStatus = () =>
-    router.push(
-      { pathname: '/autoridad/historial/[incidenciaId]', params: { incidenciaId: event.id } },
-      { withAnchor: true },
-    );
+    event.reviewStatus === 'confirmed'
+      ? openConfirmed(router, event.id)
+      : router.push(
+          { pathname: '/autoridad/historial/[incidenciaId]', params: { incidenciaId: event.id } },
+          { withAnchor: true },
+        );
 
   return (
     <ScreenLayout
@@ -177,6 +187,7 @@ function DecidedEvidence({ event, header, decidedByMe }: DecidedEvidenceProps) {
 type PendingEvidenceProps = { event: EventDetail; header: ReactNode; onStale: () => void };
 
 function PendingEvidence({ event, header, onStale }: PendingEvidenceProps) {
+  const router = useRouter();
   const idempotencyKeyFor = useIdempotencyKey();
   const [dismissing, setDismissing] = useState(false);
   const [reason, setReason] = useState<DismissalReason>('incorrect_detection');
@@ -192,6 +203,7 @@ function PendingEvidence({ event, header, onStale }: PendingEvidenceProps) {
     try {
       await decideEvent(event, decision, idempotencyKeyFor({ id: event.id, ...decision }));
       refreshEvents();
+      if (decision.outcome === 'confirmed') openConfirmed(router, event.id);
     } catch (error) {
       const conflict = isApiError(error) && error.status === 409;
       setFeedback(conflict ? ALREADY_DECIDED : SAVE_FAILED);

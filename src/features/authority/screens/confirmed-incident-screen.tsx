@@ -93,18 +93,20 @@ function ConfirmedContent({ event }: { event: EventDetail }) {
       </View>
       <Animated.View style={[styles.route, contentStyle]}>
         {event.businessPoint && MAPS_AVAILABLE && (
-          <MapView
-            accessibilityLabel={`Mapa del negocio ${event.business.name}`}
-            style={styles.map}
-            initialRegion={{
-              ...event.businessPoint,
-              latitudeDelta: STREET_SPAN,
-              longitudeDelta: STREET_SPAN,
-            }}
-            toolbarEnabled={false}
-          >
-            <Marker coordinate={event.businessPoint} pinColor={palette.danger[600]} />
-          </MapView>
+          <View style={styles.map}>
+            <MapView
+              accessibilityLabel={`Mapa del negocio ${event.business.name}`}
+              style={styles.mapView}
+              initialRegion={{
+                ...event.businessPoint,
+                latitudeDelta: STREET_SPAN,
+                longitudeDelta: STREET_SPAN,
+              }}
+              toolbarEnabled={false}
+            >
+              <Marker coordinate={event.businessPoint} pinColor={palette.danger[600]} />
+            </MapView>
+          </View>
         )}
         <Text style={styles.business}>{event.business.name}</Text>
         {event.businessAddress && <Text style={styles.address}>{event.businessAddress}</Text>}
@@ -134,7 +136,9 @@ const styles = StyleSheet.create({
   title: { ...typography.heading20, color: palette.neutral[900], textAlign: 'center' },
   subtitle: { ...typography.caption12, color: palette.neutral[500], textAlign: 'center' },
   route: { gap: spacing[12] },
+  // El mapa nativo de Android no recorta sus esquinas: lo hace el contenedor.
   map: { height: MAP_HEIGHT, borderRadius: radius[16], overflow: 'hidden' },
+  mapView: { flex: 1 },
   business: { ...typography.label14, color: palette.neutral[900] },
   address: { ...typography.body14, color: palette.neutral[500] },
   caption: { ...typography.caption12, color: palette.neutral[500] },

@@ -174,6 +174,11 @@ el backend real: una corrección de la autoridad hecha por API apareció sola en
   `android.config.googleMaps.apiKey`; el valor no se versiona). **Sin clave, el mapa nativo cierra
   la app**: por eso `LocationPicker` no lo dibuja (`extra.googleMapsConfigured`) y el punto se
   propone con «Usar mi ubicación» y se confirma con sus coordenadas.
+- Clave creada el 25/10/2026 (proyecto de Google Cloud de la app), restringida a Maps SDK for
+  Android y a `pe.vecindapp.seguro` con la SHA-1 de depuración. Para EAS/tienda hay que añadir la
+  SHA-1 del keystore de subida. Tras cambiar la clave: `npx expo prebuild --platform android
+--no-install` (regenera el manifiesto y borra `android/local.properties`: vuelve a poner
+  `cmake.dir`) y recompilar.
 
 Verificado en el emulador con el backend real: punto cambiado y guardado (cuenta QA) y ruta
 abierta en Google Maps (`autoridad@`).
@@ -264,10 +269,9 @@ El backend se levanta según su README (`uv sync --locked`, `.env` con `VECINDAP
 
 ## Pendientes
 
-| Pendiente                                                                            | Responsable   | Siguiente paso                                                                                            |
-| ------------------------------------------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------- |
-| Recuperación de contraseña, alta de equipos y push sin integrar en el backend        | ME-68         | Ver [pendientes-backend.md](pendientes-backend.md)                                                        |
-| **Clave de Google Maps para Android** (la consola no permitió crearla el 24/10/2026) | Jefferson     | Crear la clave (Maps SDK for Android), restringirla al paquete y ponerla en `GOOGLE_MAPS_ANDROID_API_KEY` |
-| Negocio sin establecimiento no ve «Cerrar sesión» (prototipo)                        | ME-65 + Figma | Decidir dónde se ofrece el cierre en primer uso                                                           |
-| Abrir el aviso tocado con la app cerrada                                             | ME-65         | Probar en una compilación distribuible (EAS `preview`)                                                    |
-| Rotar la clave de la cuenta de servicio de Firebase (se compartió por chat)          | Jefferson     | Crear una clave nueva, subirla a EAS (FCM V1) y borrar la anterior                                        |
+| Pendiente                                                                     | Responsable   | Siguiente paso                                                     |
+| ----------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ |
+| Recuperación de contraseña, alta de equipos y push sin integrar en el backend | ME-68         | Ver [pendientes-backend.md](pendientes-backend.md)                 |
+| Negocio sin establecimiento no ve «Cerrar sesión» (prototipo)                 | ME-65 + Figma | Decidir dónde se ofrece el cierre en primer uso                    |
+| Abrir el aviso tocado con la app cerrada                                      | ME-65         | Probar en una compilación distribuible (EAS `preview`)             |
+| Rotar la clave de la cuenta de servicio de Firebase (se compartió por chat)   | Jefferson     | Crear una clave nueva, subirla a EAS (FCM V1) y borrar la anterior |

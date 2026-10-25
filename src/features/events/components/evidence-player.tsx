@@ -1,6 +1,6 @@
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { isApiError, useApiQuery } from '@/shared/api';
@@ -19,6 +19,22 @@ export function EvidencePlayer({ eventId, evidence }: EvidencePlayerProps) {
     () => fetchEvidenceAccess(eventId, evidence?.id ?? ''),
     playable && evidence ? `${eventId}/${evidence.id}` : null,
   );
+  // Una URL temporal vencida falla al cargar: se renueva una vez sola; si vuelve a fallar, se
+  // ofrece reintentar en vez de pedir accesos sin fin.
+  const [renewed, setRenewed] = useState(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
+
+  const handlePlaybackError = () => {
+    if (renewed) return setPlaybackFailed(true);
+    setRenewed(true);
+    access.reload();
+  };
+
+  const retry = () => {
+    setRenewed(false);
+    setPlaybackFailed(false);
+    access.reload();
+  };
 
   if (!evidence || evidence.status === 'unavailable' || isMissing(access.error)) {
     return (
@@ -40,17 +56,19 @@ export function EvidencePlayer({ eventId, evidence }: EvidencePlayerProps) {
       />
     );
   }
-  if (access.error) {
+  if (access.error || playbackFailed) {
     return (
       <View style={styles.message}>
-        <Text style={styles.messageText}>No pudimos cargar el clip.</Text>
-        <Button label="Reintentar" variant="secondary" onPress={access.reload} />
+        <Text style={styles.messageText}>
+          {playbackFailed ? 'No pudimos reproducir el clip.' : 'No pudimos cargar el clip.'}
+        </Text>
+        <Button label="Reintentar" variant="secondary" onPress={retry} />
       </View>
     );
   }
   if (!access.data) return <LoadingIndicator accessibilityLabel="Cargando clip" />;
 
-  return <ClipVideo url={access.data.mediaUrl} onExpired={access.reload} />;
+  return <ClipVideo url={access.data.mediaUrl} onError={handlePlaybackError} />;
 }
 
 // 409: aún se procesa; 503 o EVIDENCE_UNAVAILABLE: no hay clip.
@@ -62,14 +80,13 @@ function isMissing(error: unknown) {
   return isApiError(error) && (error.status === 503 || error.code === 'EVIDENCE_UNAVAILABLE');
 }
 
-function ClipVideo({ url, onExpired }: { url: string; onExpired: () => void }) {
+function ClipVideo({ url, onError }: { url: string; onError: () => void }) {
   const player = useVideoPlayer(url);
   const { status } = useEvent(player, 'statusChange', { status: player.status });
 
-  // Una URL temporal vencida falla al cargar: se pide un acceso nuevo sin tocar la revisión.
   useEffect(() => {
-    if (status === 'error') onExpired();
-  }, [status, onExpired]);
+    if (status === 'error') onError();
+  }, [status, onError]);
 
   return (
     <VideoView

@@ -1,5 +1,6 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useRef, useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, type MapPressEvent } from 'react-native-maps';
 
 import { overlayColors, palette, radius, spacing, typography } from '@/shared/theme';
@@ -15,6 +16,17 @@ const DIALOG_MAP_HEIGHT = 160;
 const DEFAULT_CENTER: MapPoint = { latitude: -12.0464, longitude: -77.0428 };
 const CITY_SPAN = 0.08;
 const STREET_SPAN = 0.006;
+
+// Sin clave de Google Maps, el mapa nativo de Android cierra la app: entonces no se dibuja.
+// Expo Go trae su propia clave e iOS usa Apple Maps.
+const MAPS_AVAILABLE =
+  Platform.OS === 'ios' ||
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+  Constants.expoConfig?.extra?.googleMapsConfigured === true;
+
+function formatPoint({ latitude, longitude }: MapPoint) {
+  return `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+}
 
 function regionAround(point: MapPoint, span: number) {
   return { ...point, latitudeDelta: span, longitudeDelta: span };
@@ -42,9 +54,13 @@ export function LocationPicker({
   const propose = (next: MapPoint | null) => next && setCandidate(next);
   const help = locating
     ? 'Obteniendo tu ubicación…'
-    : point
-      ? 'Ubicación confirmada. Toca el mapa para cambiarla.'
-      : 'Toca el mapa para confirmar el punto.';
+    : !MAPS_AVAILABLE
+      ? point
+        ? `Ubicación confirmada: ${formatPoint(point)}. Usa tu ubicación para cambiarla.`
+        : 'El mapa no está disponible en esta versión. Usa tu ubicación para proponer el punto.'
+      : point
+        ? 'Ubicación confirmada. Toca el mapa para cambiarla.'
+        : 'Toca el mapa para confirmar el punto.';
 
   return (
     <View style={styles.location}>
@@ -57,16 +73,18 @@ export function LocationPicker({
           />
         </View>
       </View>
-      <MapView
-        ref={map}
-        accessibilityLabel="Mapa del negocio. Toca para elegir el punto."
-        style={styles.map}
-        initialRegion={regionAround(point ?? DEFAULT_CENTER, point ? STREET_SPAN : CITY_SPAN)}
-        onPress={(event: MapPressEvent) => propose(event.nativeEvent.coordinate)}
-        toolbarEnabled={false}
-      >
-        {point && <Marker coordinate={point} pinColor={palette.signal[700]} />}
-      </MapView>
+      {MAPS_AVAILABLE && (
+        <MapView
+          ref={map}
+          accessibilityLabel="Mapa del negocio. Toca para elegir el punto."
+          style={styles.map}
+          initialRegion={regionAround(point ?? DEFAULT_CENTER, point ? STREET_SPAN : CITY_SPAN)}
+          onPress={(event: MapPressEvent) => propose(event.nativeEvent.coordinate)}
+          toolbarEnabled={false}
+        >
+          {point && <Marker coordinate={point} pinColor={palette.signal[700]} />}
+        </MapView>
+      )}
       <Text accessibilityLiveRegion="polite" style={issue ? styles.issue : styles.help}>
         {issue ?? help}
       </Text>
@@ -100,7 +118,10 @@ function ConfirmLocationDialog({ candidate, onConfirm, onCancel }: ConfirmLocati
           <Text style={styles.dialogDescription}>
             Verifica el punto del negocio antes de guardar.
           </Text>
-          {candidate && (
+          {candidate && !MAPS_AVAILABLE && (
+            <Text style={styles.dialogDescription}>{formatPoint(candidate)}</Text>
+          )}
+          {candidate && MAPS_AVAILABLE && (
             <MapView
               accessibilityLabel="Punto propuesto del negocio"
               style={styles.dialogMap}

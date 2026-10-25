@@ -157,9 +157,11 @@ el backend real: una corrección de la autoridad hecha por API apareció sola en
 - **GEO-ROUTE** (`RouteLinks`): en Estado de alerta de una incidencia confirmada, la autoridad
   abre la ruta en Google Maps o Waze con el punto que devuelve EVT-GET. No confirma nada y no se
   ofrece al negocio ni a vecinos.
-- En Expo Go el mapa usa la clave de Google incluida en Expo Go. Una compilación propia necesita
-  su clave de Google Maps (pendiente: `android.config.googleMaps.apiKey` en `app.json`, sin
-  versionar el valor).
+- En Expo Go el mapa usa la clave de Google incluida en Expo Go. Una compilación propia de Android
+  necesita `GOOGLE_MAPS_ANDROID_API_KEY` en `.env` (`app.config.ts` la pasa a
+  `android.config.googleMaps.apiKey`; el valor no se versiona). **Sin clave, el mapa nativo cierra
+  la app**: por eso `LocationPicker` no lo dibuja (`extra.googleMapsConfigured`) y el punto se
+  propone con «Usar mi ubicación» y se confirma con sus coordenadas.
 
 Verificado en el emulador con el backend real: punto cambiado y guardado (cuenta QA) y ruta
 abierta en Google Maps (`autoridad@`).
@@ -233,15 +235,27 @@ El backend se levanta según su README (`uv sync --locked`, `.env` con `VECINDAP
   alta de negocio real (`qa-me65-…@example.test`) → datos del negocio; sesión restaurada tras
   reiniciar; cierre con `DELETE`; login correcto con esa cuenta.
 - Registro de operador con la invitación real `VCN-…` → entra a la autoridad (24/10/2026).
-- **Pendiente:** iOS,
-  TalkBack/VoiceOver y texto ampliado en los nuevos mensajes de error.
+- **Con el backend real, 25/10/2026** (emulador Android API 36, compilación de desarrollo):
+  - Permisos por API: el negocio recibe 403 al decidir, corregir o marcar presencia.
+  - Reintento de una decisión con la misma `Idempotency-Key` → misma decisión, sin duplicarla en
+    la actividad. «Entendido» repetido conserva el primer `acknowledged_at`.
+  - Push con la app en primer plano: el aviso se muestra. Al cerrar sesión, primero
+    `DELETE /me/subscriptions/…` (204) y luego `DELETE /access/sessions/current` (204).
+  - Ubicación denegada → «Sin permiso de ubicación…» y el formulario sigue usable.
+  - Texto del sistema al 130 %: Corregir decisión, Estado de alerta y Datos del negocio se leen
+    completos, sin cortes.
+  - Evidencia: si la URL falla, se renueva una vez; si vuelve a fallar, «No pudimos reproducir el
+    clip» con «Reintentar» (antes podía pedir accesos sin fin). No se probó una URL realmente
+    vencida: las del entorno local no caducan.
+- **Pendiente:** iOS, TalkBack/VoiceOver, teclado virtual en un dispositivo físico (el emulador usa
+  un teclado flotante que no tapa la pantalla) y la apertura del aviso con la app cerrada.
 
 ## Pendientes
 
-| Pendiente                                                                            | Responsable   | Siguiente paso                                                                             |
-| ------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------ |
-| Recuperación de contraseña, alta de equipos y push sin integrar en el backend        | ME-68         | Ver [pendientes-backend.md](pendientes-backend.md)                                         |
-| **Clave de Google Maps para Android** (la consola no permitió crearla el 24/10/2026) | Jefferson     | Crear la clave (Maps SDK for Android), restringirla al paquete y pasarla para `app.config` |
-| Negocio sin establecimiento no ve «Cerrar sesión» (prototipo)                        | ME-65 + Figma | Decidir dónde se ofrece el cierre en primer uso                                            |
-| Abrir el aviso tocado con la app cerrada                                             | ME-65         | Probar en una compilación distribuible (EAS `preview`)                                     |
-| Rotar la clave de la cuenta de servicio de Firebase (se compartió por chat)          | Jefferson     | Crear una clave nueva, subirla a EAS (FCM V1) y borrar la anterior                         |
+| Pendiente                                                                            | Responsable   | Siguiente paso                                                                                            |
+| ------------------------------------------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------- |
+| Recuperación de contraseña, alta de equipos y push sin integrar en el backend        | ME-68         | Ver [pendientes-backend.md](pendientes-backend.md)                                                        |
+| **Clave de Google Maps para Android** (la consola no permitió crearla el 24/10/2026) | Jefferson     | Crear la clave (Maps SDK for Android), restringirla al paquete y ponerla en `GOOGLE_MAPS_ANDROID_API_KEY` |
+| Negocio sin establecimiento no ve «Cerrar sesión» (prototipo)                        | ME-65 + Figma | Decidir dónde se ofrece el cierre en primer uso                                                           |
+| Abrir el aviso tocado con la app cerrada                                             | ME-65         | Probar en una compilación distribuible (EAS `preview`)                                                    |
+| Rotar la clave de la cuenta de servicio de Firebase (se compartió por chat)          | Jefferson     | Crear una clave nueva, subirla a EAS (FCM V1) y borrar la anterior                                        |

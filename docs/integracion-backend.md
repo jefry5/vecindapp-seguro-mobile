@@ -85,19 +85,37 @@ detalle con la decisión de la autoridad y evidencia no disponible.
 
 ### Autoridad: incidencias y decisiones (E2)
 
-| Operación    | Método y ruta                          | Pantalla                                                  |
-| ------------ | -------------------------------------- | --------------------------------------------------------- |
-| EVT-LIST     | `GET /api/v1/events`                   | Incidencias (pendientes + último revisado) e Historial    |
-| EVT-GET      | `GET /api/v1/events/{id}`              | Detalle, Evidencia y Estado de alerta                     |
-| EVT-EVIDENCE | `GET .../evidence/{evidenceId}/access` | Evidencia (clip real con `expo-video`)                    |
-| REV-DECIDE   | `POST /api/v1/events/{id}/decisions`   | Evidencia: deslizar para confirmar o descartar con motivo |
+| Operación    | Método y ruta                               | Pantalla                                                    |
+| ------------ | ------------------------------------------- | ----------------------------------------------------------- |
+| EVT-LIST     | `GET /api/v1/events`                        | Incidencias (pendientes + último revisado) e Historial      |
+| EVT-GET      | `GET /api/v1/events/{id}`                   | Detalle, Evidencia y Estado de alerta                       |
+| EVT-EVIDENCE | `GET .../evidence/{evidenceId}/access`      | Evidencia (clip real con `expo-video`)                      |
+| REV-DECIDE   | `POST /api/v1/events/{id}/decisions`        | Evidencia: deslizar para confirmar o descartar con motivo   |
+| REV-CORRECT  | `POST /api/v1/events/{id}/corrections`      | Estado de alerta → «Corregir decisión» (motivo obligatorio) |
+| REV-PRESENCE | `PUT`/`DELETE /api/v1/events/{id}/presence` | Evidencia: aviso «… también está revisando esta incidencia» |
 
 La decisión envía `Idempotency-Key` y `expected_version`; un 409 (`EVENT_ALREADY_DECIDED` o
 `VERSION_CONFLICT`) muestra «Otra autoridad ya decidió» y recarga el estado vigente. El control
-deslizante tiene alternativa accesible (acción «activar» del lector de pantalla). Las correcciones
-(`/corrections`) no tienen pantalla en Figma y quedan pendientes. Verificado con el backend real
-(`autoridad@`): cola con el evento pendiente generado por el modelo, clip reproducido y
-confirmación guardada.
+deslizante tiene alternativa accesible (acción «activar» del lector de pantalla). Verificado con el
+backend real (`autoridad@`): cola con el evento pendiente generado por el modelo, clip reproducido
+y confirmación guardada.
+
+**Corrección y trazabilidad** (Figma no las diseña; cambio mínimo con los componentes existentes):
+«Corregir decisión» en Estado de alerta abre una pantalla con la decisión vigente, el motivo
+obligatorio y lo que pasará (la decisión anterior no se borra; el negocio recibe la actualización).
+Tras guardar, Estado de alerta muestra «Devuelta a revisión» y «Revisar de nuevo». La sección
+«Trazabilidad» lista, de lo más reciente a lo más antiguo, cada detección, decisión (confirmada o
+descartada con motivo; campos `outcome`/`reason` de la actividad) y corrección con autor, hora y
+motivo. 409/422 → «La incidencia cambió» y recarga.
+
+**Presencia de revisores**: mientras Evidencia está abierta y la app activa, se envía una señal
+cada 20 s (el backend la olvida a los 45 s) y se retira al salir. Es informativa: no bloquea
+decidir. Requiere la rama del backend `feature/ME-65-review-presence` (migración `0002`).
+
+Verificado en el emulador con el backend real (25/10/2026, `autoridad@` + una segunda autoridad
+por API): motivo vacío rechazado, corrección guardada y visible al instante en la trazabilidad;
+aviso «Luis Rojas también está revisando esta incidencia»; al salir, `DELETE` 204 y la otra
+autoridad deja de verla; cuando la otra autoridad decidió, la pantalla pasó sola al estado decidido.
 
 ### Avisos cercanos (N1)
 

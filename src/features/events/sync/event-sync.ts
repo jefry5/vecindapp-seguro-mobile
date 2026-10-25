@@ -9,7 +9,8 @@ let cursor: string | null = null;
 let version = 0;
 const listeners = new Set<() => void>();
 
-function bump() {
+// También tras un cambio propio, para que las pantallas abiertas no esperen al siguiente sondeo.
+export function refreshEvents() {
   version += 1;
   listeners.forEach((listener) => listener());
 }
@@ -25,7 +26,7 @@ async function pollChanges() {
     }>(`/sync/changes${query}`);
     const firstPoll = cursor === null;
     cursor = result.next_cursor;
-    if (!firstPoll && (result.changes.length > 0 || result.resync_required)) bump();
+    if (!firstPoll && (result.changes.length > 0 || result.resync_required)) refreshEvents();
   } catch {
     // Sin red se reintenta en el siguiente ciclo; las pantallas conservan lo que muestran.
   }

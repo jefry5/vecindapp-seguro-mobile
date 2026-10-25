@@ -1,13 +1,17 @@
 export {
+  announceReview,
+  correctEvent,
   decideEvent,
   fetchEvent,
   fetchEvents,
   fetchEvidenceAccess,
+  leaveReview,
   type Decision,
   type DecisionInput,
   type DismissalReason,
   type EventDetail,
   type EventSummary,
+  type Reviewer,
   type ReviewStatus,
   type Severity,
 } from './api/events-api';
@@ -28,4 +32,4 @@ export {
   isActiveNearbyNotice,
   type NearbyNotice,
 } from './api/notices-api';
-export { EventSync, useEventQuery } from './sync/event-sync';
+export { EventSync, refreshEvents, useEventQuery } from './sync/event-sync';

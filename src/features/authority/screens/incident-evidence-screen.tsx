@@ -8,6 +8,7 @@ import {
   EvidencePlayer,
   eventTypeLabel,
   fetchEvent,
+  refreshEvents,
   type DecisionInput,
   type DismissalReason,
   type EventDetail,
@@ -16,6 +17,7 @@ import {
 import { isApiError, useIdempotencyKey } from '@/shared/api';
 import {
   Button,
+  FeedbackBanner,
   FeedbackToast,
   FilterRow,
   LoadingIndicator,
@@ -28,6 +30,7 @@ import { palette, spacing, typography } from '@/shared/theme';
 
 import { SignalsPanel } from '../components/signals-panel';
 import { SlideToConfirm } from '../components/slide-to-confirm';
+import { useReviewPresence } from '../hooks/use-review-presence';
 import { REVIEW_DESCRIPTION } from '../review-labels';
 
 type Feedback = { tone: FeedbackToastTone; title: string; description: string };
@@ -50,6 +53,12 @@ const SAVE_FAILED: Feedback = {
   title: 'No pudimos guardar tu decisión',
   description: 'El evento sigue pendiente. Revisa tu conexión e inténtalo de nuevo.',
 };
+
+function reviewingTitle(names: string[]) {
+  const [first, ...rest] = names;
+  if (rest.length === 0) return `${first} también está revisando esta incidencia`;
+  return `${first} y ${rest.length} más también están revisando esta incidencia`;
+}
 
 export function IncidentEvidenceScreen() {
   const router = useRouter();
@@ -108,6 +117,7 @@ function PendingEvidence({ event, onStale }: { event: EventDetail; onStale: () =
   const [observation, setObservation] = useState('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const reviewers = useReviewPresence(event.id);
 
   const decide = async (decision: DecisionInput) => {
     if (saving) return;
@@ -115,6 +125,7 @@ function PendingEvidence({ event, onStale }: { event: EventDetail; onStale: () =
     setFeedback(null);
     try {
       await decideEvent(event, decision, idempotencyKeyFor({ id: event.id, ...decision }));
+      refreshEvents();
       router.replace(
         { pathname: '/autoridad/historial/[incidenciaId]', params: { incidenciaId: event.id } },
         { withAnchor: true },
@@ -177,6 +188,13 @@ function PendingEvidence({ event, onStale }: { event: EventDetail; onStale: () =
         description={REVIEW_DESCRIPTION}
         onBack={() => router.back()}
       />
+      {reviewers.length > 0 && (
+        <FeedbackBanner
+          tone="warning"
+          title={reviewingTitle(reviewers.map((reviewer) => reviewer.name))}
+          description="Coordina antes de decidir: solo vale la primera decisión registrada."
+        />
+      )}
       <EvidencePlayer eventId={event.id} evidence={event.evidence} />
       <SignalsPanel signals={eventTypeLabel(event.type)} />
       {dismissing && (

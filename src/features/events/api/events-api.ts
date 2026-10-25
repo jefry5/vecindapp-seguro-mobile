@@ -29,6 +29,9 @@ export type ActivityEntry = {
   occurredAt: string;
   actorName: string | null;
   observation: string | null;
+  // Solo en decisiones: qué se decidió y con qué motivo.
+  outcome: Decision['outcome'] | null;
+  reason: string | null;
 };
 
 export type EventDetail = EventSummary & {
@@ -73,6 +76,8 @@ type DetailDto = {
     occurred_at: string;
     actor_name: string | null;
     observation: string | null;
+    outcome?: Decision['outcome'] | null;
+    reason?: string | null;
   }[];
 };
 
@@ -126,6 +131,8 @@ export async function fetchEvent(eventId: string): Promise<EventDetail> {
       occurredAt: entry.occurred_at,
       actorName: entry.actor_name,
       observation: entry.observation,
+      outcome: entry.outcome ?? null,
+      reason: entry.reason ?? null,
     })),
   };
 }
@@ -159,4 +166,35 @@ export async function decideEvent(
     { method: 'POST', body: { ...decision, expected_version: event.version }, idempotencyKey },
   );
   return { reviewStatus: result.review_status, version: result.version };
+}
+
+// REV-CORRECT: devuelve a pendiente un caso decidido; la decisión anterior queda en la actividad.
+export async function correctEvent(
+  event: { id: string; version: number },
+  reason: string,
+  idempotencyKey: string,
+) {
+  const result = await apiRequest<{ review_status: ReviewStatus; version: number }>(
+    `/events/${event.id}/corrections`,
+    {
+      method: 'POST',
+      body: { target_status: 'pending', reason, expected_version: event.version },
+      idempotencyKey,
+    },
+  );
+  return { reviewStatus: result.review_status, version: result.version };
+}
+
+export type Reviewer = { name: string; since: string };
+
+// REV-PRESENCE: señal de revisión en curso; devuelve a las otras autoridades revisando el evento.
+export async function announceReview(eventId: string) {
+  const { reviewers } = await apiRequest<{ reviewers: Reviewer[] }>(`/events/${eventId}/presence`, {
+    method: 'PUT',
+  });
+  return reviewers;
+}
+
+export async function leaveReview(eventId: string) {
+  await apiRequest(`/events/${eventId}/presence`, { method: 'DELETE', timeoutMs: 5_000 });
 }

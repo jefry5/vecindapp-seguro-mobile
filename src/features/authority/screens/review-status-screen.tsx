@@ -11,6 +11,7 @@ import {
 import {
   Button,
   ContextPanel,
+  FeedbackBanner,
   InfoList,
   LoadingIndicator,
   ScreenLayout,
@@ -20,6 +21,7 @@ import {
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
+import { ReviewTimeline } from '../components/review-timeline';
 import { RouteLinks } from '../components/route-links';
 import { REVIEW_DESCRIPTION, reviewLabels } from '../review-labels';
 
@@ -33,33 +35,52 @@ export function ReviewStatusScreen() {
   const { incidenciaId } = useLocalSearchParams<{ incidenciaId: string }>();
   const detail = useEventQuery(() => fetchEvent(incidenciaId), incidenciaId);
   const event = detail.data;
+  const corrected = event?.reviewStatus === 'pending';
 
   const steps: InfoRow[] = [
     { text: '1 · Detectada por el dispositivo local', style: 'step' },
     { text: '2 · Alerta enviada a la app', style: 'step' },
     { text: '3 · Evidencia revisada por una persona', style: 'step' },
   ];
-  if (event?.decision)
+  if (event?.decision && !corrected)
     steps.push({ text: decisionSteps[event.decision.outcome], style: 'stepDone' });
   const reason = event?.decision?.reason as DismissalReason | null | undefined;
 
-  return (
-    <ScreenLayout
-      actions={
-        event ? (
-          <Button
-            label="Ver evidencia"
-            variant="secondary"
-            onPress={() =>
-              router.push({
-                pathname: '/autoridad/historial/[incidenciaId]/evidencia',
-                params: { incidenciaId },
-              })
-            }
-          />
-        ) : undefined
+  const openEvidence = () =>
+    router.push({
+      pathname: '/autoridad/historial/[incidenciaId]/evidencia',
+      params: { incidenciaId },
+    });
+
+  const actions = !event ? undefined : corrected ? (
+    <Button
+      label="Revisar de nuevo"
+      onPress={() =>
+        router.push(
+          { pathname: '/autoridad/incidencias/[incidenciaId]', params: { incidenciaId } },
+          { withAnchor: true },
+        )
       }
-    >
+    />
+  ) : (
+    <>
+      <Button label="Ver evidencia" variant="secondary" onPress={openEvidence} />
+      <Button
+        label="Corregir decisión"
+        variant="ghost"
+        accessibilityHint="Devuelve la incidencia a pendiente para revisarla otra vez"
+        onPress={() =>
+          router.push({
+            pathname: '/autoridad/historial/[incidenciaId]/corregir',
+            params: { incidenciaId },
+          })
+        }
+      />
+    </>
+  );
+
+  return (
+    <ScreenLayout actions={actions}>
       <SectionHeader
         context="AUTORIDAD · HISTORIAL"
         title="Estado de alerta"
@@ -68,18 +89,29 @@ export function ReviewStatusScreen() {
       />
       {event ? (
         <>
-          <StatusPill label={reviewLabels[event.reviewStatus]} tone="resolved" />
+          <StatusPill
+            label={reviewLabels[event.reviewStatus]}
+            tone={corrected ? 'pending' : 'resolved'}
+          />
           <Text accessibilityRole="header" style={styles.title}>
-            Revisión completada
+            {corrected ? 'Devuelta a revisión' : 'Revisión completada'}
           </Text>
           <Text style={styles.description}>
             {`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
           </Text>
-          <InfoList rows={steps} />
+          {corrected ? (
+            <FeedbackBanner
+              tone="info"
+              title="Pendiente de una nueva decisión"
+              description="La decisión anterior se conserva en la trazabilidad. Revisa la evidencia y decide otra vez."
+            />
+          ) : (
+            <InfoList rows={steps} />
+          )}
           {event.reviewStatus === 'confirmed' && event.businessPoint && (
             <RouteLinks destination={event.businessPoint} />
           )}
-          {event.decision && (
+          {event.decision && !corrected && (
             <ContextPanel
               tone="light"
               eyebrow={`DECISIÓN · ${event.decision.actorName.toUpperCase()}`}
@@ -89,6 +121,7 @@ export function ReviewStatusScreen() {
               description={event.decision.observation ?? 'Sin observación adicional.'}
             />
           )}
+          <ReviewTimeline activity={event.activity} />
         </>
       ) : detail.error ? (
         <Button label="Reintentar" variant="secondary" onPress={detail.reload} />

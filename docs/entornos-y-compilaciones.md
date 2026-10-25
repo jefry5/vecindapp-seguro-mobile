@@ -2,26 +2,41 @@
 
 ## Tres formas de ejecutar la app
 
-| Modo                                              | Para qué sirve                                                                                             | Cómo                                                                                        | Límite                                                                                                             |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Expo Go**                                       | Comprobaciones rápidas de JS/UI con módulos incluidos en Expo Go.                                          | `npm start` y escanear el QR, o `npm run android` con emulador.                             | Solo incluye los módulos nativos de Expo Go del SDK 58. No sirve para validar push ni librerías nativas propias.   |
-| **Compilación de desarrollo** (development build) | Probar capacidades nativas: notificaciones push, librerías con código nativo, configuración nativa propia. | `npx expo run:android` / `npx expo run:ios` en local, o EAS Build con perfil `development`. | **No configurada todavía.** Requiere `expo-dev-client`, identificadores de app y (para EAS) una cuenta y proyecto. |
-| **Compilación distribuible**                      | Entrega a testers o tiendas.                                                                               | EAS Build / builds locales firmados.                                                        | **No configurada.** Requiere identificadores definitivos, credenciales de firma y cuentas de tienda.               |
+| Modo                                              | Para qué sirve                                                                                             | Cómo                                                                                        | Límite                                                                                                           |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Expo Go**                                       | Comprobaciones rápidas de JS/UI con módulos incluidos en Expo Go.                                          | `npm start` y escanear el QR, o `npm run android` con emulador.                             | Solo incluye los módulos nativos de Expo Go del SDK 58. No sirve para validar push ni librerías nativas propias. |
+| **Compilación de desarrollo** (development build) | Probar capacidades nativas: notificaciones push, librerías con código nativo, configuración nativa propia. | `npx expo run:android` / `npx expo run:ios` en local, o EAS Build con perfil `development`. | Android configurado (`pe.vecindapp.seguro`, proyecto EAS `jefry5s-team/vecindapp-seguro`). iOS pendiente.        |
+| **Compilación distribuible**                      | Entrega a testers o tiendas.                                                                               | EAS Build / builds locales firmados.                                                        | **No configurada.** Requiere identificadores definitivos, credenciales de firma y cuentas de tienda.             |
 
 `npm run export:check` genera los bundles JS de Android e iOS en `dist/`. Una exportación correcta
 **no** es una compilación nativa ni una prueba en dispositivo.
 
 ## Notificaciones push
 
-Serán clave para el producto. Cuando se implementen:
+Integradas en Android (detalle en [integracion-backend.md](integracion-backend.md#notificaciones-push-n1)):
 
 - Deben probarse en una **compilación de desarrollo** instalada; **Expo Go no es validación
   suficiente** (en Android, Expo Go no admite push remotas desde el SDK 53).
-- Android requiere configurar Firebase Cloud Messaging (credenciales FCM).
+- Android: la clave FCM V1 está subida a EAS (credenciales de `pe.vecindapp.seguro`).
+  `google-services.json` **no se versiona**: ponlo fuera del repo e indica su ruta en
+  `GOOGLE_SERVICES_FILE` (`.env`); `app.config.ts` la pasa a la compilación.
 - iOS requiere una cuenta de Apple Developer, clave APNs y, preferentemente, un dispositivo físico.
-- Los tokens de Expo Push requieren un `projectId` de EAS.
+- El `projectId` de EAS está en `app.json` (`extra.eas.projectId`).
 - Validar con la app en primer plano, en segundo plano, cerrada y con la pantalla bloqueada
   (sin información sensible visible).
+
+### Compilar la versión de desarrollo en Windows
+
+```bash
+# JAVA_HOME = JDK de Android Studio (…\Android Studio\jbr); con el emulador abierto:
+npx expo run:android          # compila, instala y arranca Metro
+npx expo start --dev-client   # siguientes veces, si la app ya está instalada
+```
+
+Si falla con `ninja: error: mkdir(...): No such file or directory`, son rutas de más de 260
+caracteres: instala CMake 4.x en Android Studio (SDK Manager → SDK Tools → CMake) y añade a
+`android/local.properties` `cmake.dir=<SDK>/cmake/<versión>` (su `ninja` admite rutas largas).
+`android/` se regenera y no se versiona.
 
 ## Prebuild y proyectos nativos
 
@@ -58,9 +73,9 @@ compilaciones de producción; usa HTTPS fuera del desarrollo local.
 
 ## Pendientes de definición (no inventar)
 
-- Identificadores definitivos: `android.package` e `ios.bundleIdentifier`.
+- `ios.bundleIdentifier` (Android ya usa `pe.vecindapp.seguro`).
 - Esquema de enlaces profundos definitivo (`scheme` actual es provisional del generador).
-- Propietario de Expo (`owner`), proyecto EAS (`projectId`) y `eas.json`.
-- Cuentas de Apple Developer y Google Play, y credenciales de firma.
-- Configuración de push (FCM/APNs).
+- `eas.json` y perfiles de EAS Build.
+- Cuentas de Apple Developer y Google Play. El keystore de subida de Android está fuera del repo.
+- Push en iOS (APNs).
 - Iconos y splash definitivos (los actuales son provisionales; ver `assets/README.md`).

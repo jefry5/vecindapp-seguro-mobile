@@ -12,7 +12,8 @@ Estado actual (ME-65, en curso): foundations, componentes base y navegación del
 `src/features/business/`) y de la autoridad (`src/app/autoridad/`, `src/features/authority/`).
 El **acceso está integrado con el backend** (login, registros, invitación, sesión y cierre); el
 cliente HTTP común vive en `src/shared/api/` y el rol lo decide el servidor. Negocio, cámaras, alertas,
-incidencias, decisiones y avisos también usan el backend; no queda contenido simulado.
+incidencias, decisiones y avisos también usan el backend; no queda contenido simulado. Las
+notificaciones push (`src/features/notifications/`) requieren compilación de desarrollo.
 
 ## Stack
 

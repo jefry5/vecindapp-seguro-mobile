@@ -146,6 +146,31 @@ el backend real: una corrección de la autoridad hecha por API apareció sola en
 Verificado en el emulador con el backend real: punto cambiado y guardado (cuenta QA) y ruta
 abierta en Google Maps (`autoridad@`).
 
+### Notificaciones push (N1)
+
+Requiere la rama del backend `feature/ME-65-push-notifications` (suscripciones y despachador del
+outbox con Expo Push) y una compilación de desarrollo (no Expo Go).
+
+| Operación       | Método y ruta                                       | Cuándo                                         |
+| --------------- | --------------------------------------------------- | ---------------------------------------------- |
+| NTF-SUBSCRIBE   | `PUT /api/v1/me/subscriptions/{installation_id}`    | Al conceder el permiso y en cada inicio con él |
+| NTF-UNSUBSCRIBE | `DELETE /api/v1/me/subscriptions/{installation_id}` | Al cerrar sesión, antes de revocar el token    |
+
+- `NotificationsGate` (en el navegador de cada perfil) registra el token si hay permiso y, si aún
+  se puede pedir, abre una vez «Activar avisos» (`/activar-avisos`). Android informa `denied`
+  antes de preguntar: se usa `canAskAgain`, no `undetermined`.
+- Tocar el aviso abre su destino según `data.kind`: `own` → detalle de alerta, `nearby` → aviso
+  cercano, `authority` → incidencia. La lista queda debajo (`withAnchor`).
+- `installation_id` es un UUID local (SecureStore); no identifica el dispositivo.
+
+Verificado en el emulador (Android API 36, compilación de desarrollo, FCM real, 24/10/2026):
+permiso concedido → suscripción activa con `ExponentPushToken`; decisiones y correcciones de la
+autoridad por API → aviso recibido en el canal «alerts» con texto discreto («ocultar detalles»
+activo) y app en segundo plano; tocarlo abre el detalle una sola vez y «Volver» lleva a Alertas.
+**Pendiente:** abrir el destino al tocar el aviso con la app **cerrada** (en la compilación de
+desarrollo la respuesta llega vacía y se abre Inicio; comprobar en una compilación distribuible),
+iOS (APNs) y aviso con la app en primer plano.
+
 En todas: sin conexión → pantalla «Sin conexión a internet» de Figma; servidor caído, tiempo de
 espera o 5xx → «No pudimos conectarnos al servicio» con «Reintentar».
 
@@ -202,3 +227,5 @@ El backend se levanta según su README (`uv sync --locked`, `.env` con `VECINDAP
 | Alta del establecimiento y ubicación                                                 | ME-65         | Integrar CTX-CREATE/CTX-LOCATION con el mapa                                               |
 | **Clave de Google Maps para Android** (la consola no permitió crearla el 24/10/2026) | Jefferson     | Crear la clave (Maps SDK for Android), restringirla al paquete y pasarla para `app.config` |
 | Negocio sin establecimiento no ve «Cerrar sesión» (prototipo)                        | ME-65 + Figma | Decidir dónde se ofrece el cierre en primer uso                                            |
+| Abrir el aviso tocado con la app cerrada                                             | ME-65         | Probar en una compilación distribuible (EAS `preview`)                                     |
+| Rotar la clave de la cuenta de servicio de Firebase (se compartió por chat)          | Jefferson     | Crear una clave nueva, subirla a EAS (FCM V1) y borrar la anterior                         |

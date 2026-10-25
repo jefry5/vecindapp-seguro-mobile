@@ -13,6 +13,12 @@ export { fieldMessages, type FieldErrors } from './forms/access-errors';
 export { FIELD_MAX_LENGTH, validateFields } from './forms/field-validation';
 export { useAccessSubmission } from './forms/use-access-submission';
 export { RoleGate } from './session/role-gate';
-export { reloadSessionAccount, signOut, useSession } from './session/session-store';
+export {
+  registerSignOutTask,
+  reloadSessionAccount,
+  signOut,
+  useSession,
+} from './session/session-store';
+export { useSignedInHome } from './session/use-signed-in-home';
 export { useSessionRestoration } from './session/use-session-restoration';
 export { useNotificationPreferences } from './preferences/use-notification-preferences';

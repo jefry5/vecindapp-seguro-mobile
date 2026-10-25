@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "VecindApp Seguro",
-    "slug": "vecindapp-seguro-mobile",
+    "slug": "vecindapp-seguro",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -18,7 +18,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "pe.vecindapp.seguro"
     },
     "plugins": [
       "expo-router",
@@ -37,11 +38,23 @@
           "locationWhenInUsePermission": "VecindApp Seguro usa tu ubicación una sola vez para confirmar el punto de tu negocio."
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-notifications",
+        {
+          "color": "#D72E42"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "jefry5s-team",
+    "extra": {
+      "eas": {
+        "projectId": "c2e4d60e-7489-4e32-a2e1-3d56690a6079"
+      }
     }
   }
 }

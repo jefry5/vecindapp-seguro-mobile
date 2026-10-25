@@ -2,6 +2,7 @@ import { TabList, TabSlot, Tabs, TabTrigger } from 'expo-router/ui';
 
 import { RoleGate } from '@/features/auth';
 import { EventSync } from '@/features/events';
+import { NotificationsGate } from '@/features/notifications';
 import { BusinessTabButton } from '@/features/business';
 import { AppTabBar } from '@/shared/components';
 
@@ -9,6 +10,7 @@ export default function BusinessLayout() {
   return (
     <RoleGate role="negocio">
       <EventSync />
+      <NotificationsGate />
       <Tabs>
         <TabSlot />
         <TabList asChild>

@@ -108,10 +108,19 @@ export function restoreSession() {
   return restoration;
 }
 
+const signOutTasks = new Set<() => Promise<void>>();
+
+// Tareas que necesitan la sesión aún vigente (p. ej. dar de baja la suscripción push).
+export function registerSignOutTask(task: () => Promise<void>) {
+  signOutTasks.add(task);
+  return () => signOutTasks.delete(task);
+}
+
 export async function signOut() {
   if (signingOut || state.status !== 'signed-in') return;
   signingOut = true;
   try {
+    await Promise.allSettled([...signOutTasks].map((task) => task()));
     await revokeCurrentSession();
   } catch {
     // Cerrar sesión no depende de la red: el token se descarta aquí aunque el servidor no responda.

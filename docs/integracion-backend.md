@@ -222,9 +222,7 @@ El backend se levanta según su README (`uv sync --locked`, `.env` con `VECINDAP
 
 | Pendiente                                                                            | Responsable   | Siguiente paso                                                                             |
 | ------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------ |
-| Recuperación de contraseña sin endpoint                                              | ME-68         | Ver [pendientes-backend.md](pendientes-backend.md)                                         |
-| Probar contra el backend real                                                        | ME-65         | Levantar el backend local y repetir el recorrido                                           |
-| Alta del establecimiento y ubicación                                                 | ME-65         | Integrar CTX-CREATE/CTX-LOCATION con el mapa                                               |
+| Recuperación de contraseña, alta de equipos y push sin integrar en el backend        | ME-68         | Ver [pendientes-backend.md](pendientes-backend.md)                                         |
 | **Clave de Google Maps para Android** (la consola no permitió crearla el 24/10/2026) | Jefferson     | Crear la clave (Maps SDK for Android), restringirla al paquete y pasarla para `app.config` |
 | Negocio sin establecimiento no ve «Cerrar sesión» (prototipo)                        | ME-65 + Figma | Decidir dónde se ofrece el cierre en primer uso                                            |
 | Abrir el aviso tocado con la app cerrada                                             | ME-65         | Probar en una compilación distribuible (EAS `preview`)                                     |

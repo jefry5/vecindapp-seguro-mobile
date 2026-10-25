@@ -19,3 +19,32 @@ que hace hoy la app y lo mínimo que resolvería. Referencia: `contratos-api.md`
     `vecindappseguromobile://`; propuesta: `vecindappseguromobile://restablecer?token=<token>`.
     Responsable de la decisión: ME-68 con ME-65.
 - **Impacto si se retrasa:** quien olvida su contraseña no puede volver a entrar desde la app.
+
+## Cámaras
+
+### 2. Alta del equipo local (dispositivo)
+
+- **Bloqueo:** la API no da de alta equipos; solo se crean con
+  `python -m vecindapp.services.admin create-device <business_id> "<nombre>"`. Sin equipo, el
+  negocio no puede registrar cámaras (`POST /businesses/{id}/cameras` exige `device_id`).
+- **Hoy en la app:** «Dispositivo local» lista los equipos (`GET /businesses/{id}/devices`) y,
+  si no hay, muestra «Aún no hay un equipo vinculado». No inventa uno.
+- **Mínimo para desbloquear:** definir cómo se vincula un equipo nuevo (p. ej. un código de
+  vinculación que muestra el equipo y el negocio confirma en la app) y su endpoint; mientras tanto,
+  documentar quién ejecuta `create-device` al instalar un equipo.
+- **Impacto si se retrasa:** cada instalación depende de que alguien con acceso al servidor cree
+  el equipo a mano.
+
+## Notificaciones
+
+### 3. Revisar e integrar las notificaciones push (NTF-SUBSCRIBE, NTF-UNSUBSCRIBE y NTF-DELIVER)
+
+- **Estado:** implementadas desde ME-65 en la rama del backend `feature/ME-65-push-notifications`
+  (`6e6f35b`, derivada de `main`, con pruebas). Aún no están revisadas ni integradas.
+- **Hoy en la app:** registra el token al conceder el permiso y lo da de baja al cerrar sesión.
+  Verificado en Android con FCM real contra esa rama.
+- **Mínimo para desbloquear:** revisar y fusionar la rama; en cada entorno, definir
+  `VECINDAPP_PUSH_DISPATCH_INTERVAL_SECONDS` > 0 (por defecto 0 = sin envío) y, si se activa la
+  seguridad de Expo Push, `VECINDAPP_EXPO_PUSH_ACCESS_TOKEN`.
+- **Impacto si se retrasa:** con el backend de `main` la suscripción responde 404 y no llega
+  ningún aviso al celular.

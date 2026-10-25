@@ -18,6 +18,7 @@ export type EventSummary = {
 
 export type Decision = {
   outcome: 'confirmed' | 'dismissed';
+  actorId: string;
   actorName: string;
   reason: string | null;
   decidedAt: string;
@@ -65,6 +66,7 @@ type DetailDto = {
     evidence: { id: string; status: EvidenceStatus; duration_ms: number | null } | null;
     decision: {
       outcome: Decision['outcome'];
+      actor_id: string;
       actor_name: string;
       reason: string | null;
       decided_at: string;
@@ -120,6 +122,7 @@ export async function fetchEvent(eventId: string): Promise<EventDetail> {
     },
     decision: event.decision && {
       outcome: event.decision.outcome,
+      actorId: event.decision.actor_id,
       actorName: event.decision.actor_name,
       reason: event.decision.reason,
       decidedAt: event.decision.decided_at,

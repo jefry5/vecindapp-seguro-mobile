@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { palette, radius, spacing, typography } from '@/shared/theme';
@@ -10,6 +11,8 @@ type SectionHeaderProps = {
   description?: string;
   onBack?: () => void;
   backLabel?: string;
+  // Acción junto al título, p. ej. el contador de revisores de Evidencia.
+  accessory?: ReactNode;
 };
 
 const BACK_SIZE = 44;
@@ -22,6 +25,7 @@ export function SectionHeader({
   description,
   onBack,
   backLabel = 'Volver',
+  accessory,
 }: SectionHeaderProps) {
   return (
     <View style={styles.header}>
@@ -46,9 +50,12 @@ export function SectionHeader({
           {context && <Text style={styles.context}>{context}</Text>}
         </View>
       )}
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
+      <View style={styles.titleRow}>
+        <Text accessibilityRole="header" style={[styles.title, styles.titleText]}>
+          {title}
+        </Text>
+        {accessory}
+      </View>
       {description && <Text style={styles.description}>{description}</Text>}
     </View>
   );
@@ -56,6 +63,8 @@ export function SectionHeader({
 
 const styles = StyleSheet.create({
   header: { gap: spacing[8] },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing[8] },
+  titleText: { flex: 1 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[12] },
   topRowWithBack: { minHeight: BACK_SIZE },
   back: {

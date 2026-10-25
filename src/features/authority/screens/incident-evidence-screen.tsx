@@ -1,7 +1,8 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, usePathname, useRouter } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useSession } from '@/features/auth';
 import {
   decideEvent,
   dismissalReasonLabels,
@@ -17,7 +18,6 @@ import {
 import { isApiError, useIdempotencyKey } from '@/shared/api';
 import {
   Button,
-  FeedbackBanner,
   FeedbackToast,
   FilterRow,
   LoadingIndicator,
@@ -28,6 +28,7 @@ import {
 } from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
 
+import { DecisionOwner, ViewerCount, type ReviewerEntry } from '../components/shared-review';
 import { SignalsPanel } from '../components/signals-panel';
 import { SlideToConfirm } from '../components/slide-to-confirm';
 import { useReviewPresence } from '../hooks/use-review-presence';
@@ -54,27 +55,36 @@ const SAVE_FAILED: Feedback = {
   description: 'El evento sigue pendiente. Revisa tu conexión e inténtalo de nuevo.',
 };
 
-function reviewingTitle(names: string[]) {
-  const [first, ...rest] = names;
-  if (rest.length === 0) return `${first} también está revisando esta incidencia`;
-  return `${first} y ${rest.length} más también están revisando esta incidencia`;
-}
-
 export function IncidentEvidenceScreen() {
   const router = useRouter();
+  const pathname = usePathname();
+  const session = useSession();
   const { incidenciaId } = useLocalSearchParams<{ incidenciaId: string }>();
   const detail = useEventQuery(() => fetchEvent(incidenciaId), incidenciaId);
   const event = detail.data;
+  const fromHistory = pathname.startsWith('/autoridad/historial');
+  const account = session.status === 'signed-in' ? session.account : null;
+  // Presencia durante la revisión, también en solo lectura (Figma 502:6962).
+  const others = useReviewPresence(incidenciaId, !fromHistory);
+  const reviewers: ReviewerEntry[] = [
+    ...(account ? [{ name: account.name, isSelf: true }] : []),
+    ...others.map((other) => ({ name: other.name, isSelf: false })),
+  ];
+
+  const header = (
+    <SectionHeader
+      context={fromHistory ? 'AUTORIDAD · HISTORIAL' : 'AUTORIDAD · INCIDENCIAS'}
+      title="Evidencia"
+      description={REVIEW_DESCRIPTION}
+      onBack={() => router.back()}
+      accessory={!fromHistory && reviewers.length > 0 && <ViewerCount reviewers={reviewers} />}
+    />
+  );
 
   if (!event) {
     return (
       <ScreenLayout>
-        <SectionHeader
-          context="AUTORIDAD · INCIDENCIAS"
-          title="Evidencia"
-          description={REVIEW_DESCRIPTION}
-          onBack={() => router.back()}
-        />
+        {header}
         {detail.error ? (
           <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
         ) : (
@@ -84,7 +94,11 @@ export function IncidentEvidenceScreen() {
     );
   }
 
-  if (event.reviewStatus !== 'pending') {
+  if (event.reviewStatus === 'pending') {
+    return <PendingEvidence event={event} header={header} onStale={detail.reload} />;
+  }
+
+  if (fromHistory) {
     return (
       <ScreenLayout
         actions={
@@ -94,31 +108,83 @@ export function IncidentEvidenceScreen() {
           />
         }
       >
-        <SectionHeader
-          context="AUTORIDAD · HISTORIAL"
-          title="Evidencia"
-          description={REVIEW_DESCRIPTION}
-          onBack={() => router.back()}
-        />
+        {header}
         <EvidencePlayer eventId={event.id} evidence={event.evidence} />
         <SignalsPanel signals={eventTypeLabel(event.type)} />
       </ScreenLayout>
     );
   }
 
-  return <PendingEvidence event={event} onStale={detail.reload} />;
+  return (
+    <DecidedEvidence
+      event={event}
+      header={header}
+      decidedByMe={!!account && event.decision?.actorId === account.id}
+    />
+  );
 }
 
-function PendingEvidence({ event, onStale }: { event: EventDetail; onStale: () => void }) {
+type DecidedEvidenceProps = { event: EventDetail; header: ReactNode; decidedByMe: boolean };
+
+// Decisión aceptada: el video sigue visible y la incidencia queda en solo lectura.
+function DecidedEvidence({ event, header, decidedByMe }: DecidedEvidenceProps) {
   const router = useRouter();
+  const backToIncidents = (
+    <Button
+      label="Volver a incidencias"
+      variant="secondary"
+      onPress={() => router.dismissTo('/autoridad/incidencias')}
+    />
+  );
+  const openStatus = () =>
+    router.push(
+      { pathname: '/autoridad/historial/[incidenciaId]', params: { incidenciaId: event.id } },
+      { withAnchor: true },
+    );
+
+  return (
+    <ScreenLayout
+      actions={
+        decidedByMe ? (
+          <>
+            <Button
+              label={event.reviewStatus === 'confirmed' ? 'Abrir mapa y ruta' : 'Ver estado'}
+              onPress={openStatus}
+            />
+            {backToIncidents}
+            <Text style={styles.hint}>
+              Las demás autoridades verán la incidencia en solo lectura.
+            </Text>
+          </>
+        ) : (
+          <>
+            {event.decision && <DecisionOwner decision={event.decision} />}
+            {backToIncidents}
+            <Text style={styles.hint}>
+              La decisión está cerrada. Puedes seguir viendo el video.
+            </Text>
+          </>
+        )
+      }
+    >
+      {header}
+      <EvidencePlayer eventId={event.id} evidence={event.evidence} />
+      <SignalsPanel signals={eventTypeLabel(event.type)} />
+    </ScreenLayout>
+  );
+}
+
+type PendingEvidenceProps = { event: EventDetail; header: ReactNode; onStale: () => void };
+
+function PendingEvidence({ event, header, onStale }: PendingEvidenceProps) {
   const idempotencyKeyFor = useIdempotencyKey();
   const [dismissing, setDismissing] = useState(false);
   const [reason, setReason] = useState<DismissalReason>('incorrect_detection');
   const [observation, setObservation] = useState('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const reviewers = useReviewPresence(event.id);
 
+  // Tras decidir, la pantalla se recarga y muestra la decisión en solo lectura (Figma 502:7105).
   const decide = async (decision: DecisionInput) => {
     if (saving) return;
     setSaving(true);
@@ -126,10 +192,6 @@ function PendingEvidence({ event, onStale }: { event: EventDetail; onStale: () =
     try {
       await decideEvent(event, decision, idempotencyKeyFor({ id: event.id, ...decision }));
       refreshEvents();
-      router.replace(
-        { pathname: '/autoridad/historial/[incidenciaId]', params: { incidenciaId: event.id } },
-        { withAnchor: true },
-      );
     } catch (error) {
       const conflict = isApiError(error) && error.status === 409;
       setFeedback(conflict ? ALREADY_DECIDED : SAVE_FAILED);
@@ -182,19 +244,7 @@ function PendingEvidence({ event, onStale }: { event: EventDetail; onStale: () =
         </>
       }
     >
-      <SectionHeader
-        context="AUTORIDAD · INCIDENCIAS"
-        title="Evidencia"
-        description={REVIEW_DESCRIPTION}
-        onBack={() => router.back()}
-      />
-      {reviewers.length > 0 && (
-        <FeedbackBanner
-          tone="warning"
-          title={reviewingTitle(reviewers.map((reviewer) => reviewer.name))}
-          description="Coordina antes de decidir: solo vale la primera decisión registrada."
-        />
-      )}
+      {header}
       <EvidencePlayer eventId={event.id} evidence={event.evidence} />
       <SignalsPanel signals={eventTypeLabel(event.type)} />
       {dismissing && (

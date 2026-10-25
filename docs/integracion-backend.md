@@ -108,14 +108,23 @@ Tras guardar, Estado de alerta muestra «Devuelta a revisión» y «Revisar de n
 descartada con motivo; campos `outcome`/`reason` de la actividad) y corrección con autor, hora y
 motivo. 409/422 → «La incidencia cambió» y recarga.
 
-**Presencia de revisores**: mientras Evidencia está abierta y la app activa, se envía una señal
-cada 20 s (el backend la olvida a los 45 s) y se retira al salir. Es informativa: no bloquea
-decidir. Requiere la rama del backend `feature/ME-65-review-presence` (migración `0002`).
+**Presencia de revisores y decisión única** (Figma 502:6962, «Revisión simultánea y decisión
+única»): en Evidencia, el contador 👁 junto al título indica cuántas autoridades la ven (incluida la
+actual) y abre «Viendo esta evidencia» con iniciales, nombre y «Revisando ahora · Tú». La app envía
+una señal cada 20 s mientras la pantalla está enfocada (el backend la olvida a los 45 s) y la
+retira al salir; no reserva la incidencia. Si otra autoridad decide primero, el video sigue
+visible y las acciones se reemplazan por «Confirmada por …· Hace un momento · Solo lectura» y
+«Volver a incidencias». Al decidir uno mismo, la pantalla queda con «Abrir mapa y ruta» (lleva a
+Estado de alerta con la ruta) y «Volver a incidencias». Requiere la rama del backend
+`feature/ME-65-review-presence` (migración `0002`). Desviaciones menores: iniciales del avatar
+con `signalLabel11` (Figma usa 10 px, sin token), ojo con `neutral[600]` (Figma `#46536B`, sin
+token) y esquina del panel con `radius[24]` (Figma 20, sin token).
 
 Verificado en el emulador con el backend real (25/10/2026, `autoridad@` + una segunda autoridad
-por API): motivo vacío rechazado, corrección guardada y visible al instante en la trazabilidad;
-aviso «Luis Rojas también está revisando esta incidencia»; al salir, `DELETE` 204 y la otra
-autoridad deja de verla; cuando la otra autoridad decidió, la pantalla pasó sola al estado decidido.
+por API): motivo vacío rechazado y corrección visible al instante en la trazabilidad; contador 1 →
+2 y lista con ambas autoridades; al irse la otra, vuelve a 1; cuando la otra confirmó primero,
+apareció «Confirmada por Luis Rojas · Solo lectura» con el video visible; al confirmar uno mismo,
+«Abrir mapa y ruta» abrió Estado de alerta con la ruta.
 
 ### Avisos cercanos (N1)
 

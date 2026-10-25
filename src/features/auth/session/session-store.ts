@@ -72,7 +72,6 @@ async function refreshAccount(token: string) {
     const account = await fetchCurrentAccount();
     if (currentToken() !== token || state.status !== 'signed-in') return;
     if (JSON.stringify(account) === JSON.stringify(state.account)) return;
-    // Solo se actualiza la cuenta: el contenido simulado ya corresponde a esta sesión.
     const session = { account, token };
     setState({ status: 'signed-in', ...session });
     await persistWhileCurrent(session);

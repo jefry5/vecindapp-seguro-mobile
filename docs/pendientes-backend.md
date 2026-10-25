@@ -48,3 +48,18 @@ que hace hoy la app y lo mínimo que resolvería. Referencia: `contratos-api.md`
   seguridad de Expo Push, `VECINDAPP_EXPO_PUSH_ACCESS_TOKEN`.
 - **Impacto si se retrasa:** con el backend de `main` la suscripción responde 404 y no llega
   ningún aviso al celular.
+
+## Incidencias
+
+### 4. Revisar e integrar la presencia de revisores y la trazabilidad de decisiones
+
+- **Estado:** implementadas desde ME-65 en `feature/ME-65-review-presence` (`f1998dd`, derivada
+  de la rama de push, con pruebas): `PUT`/`DELETE /api/v1/events/{id}/presence` y `outcome` /
+  `reason` opcionales en la actividad de EVT-GET. Incluye la migración `0002` (`review_presences`),
+  ya aplicada en la base de prueba compartida.
+- **Hoy en la app:** Evidencia avisa «… también está revisando esta incidencia» y la trazabilidad
+  muestra si cada decisión fue confirmación o descarte. Verificado con esa rama.
+- **Mínimo para desbloquear:** revisar y fusionar después de la rama de push; ejecutar
+  `alembic upgrade head` en cada entorno.
+- **Impacto si se retrasa:** sin la rama, la presencia responde 404 (la app no muestra el aviso) y
+  la trazabilidad muestra «Decisión registrada» sin el resultado.

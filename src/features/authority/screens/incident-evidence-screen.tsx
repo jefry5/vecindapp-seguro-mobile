@@ -157,6 +157,10 @@ function DecidedEvidence({ event, header, decidedByMe }: DecidedEvidenceProps) {
       actions={
         decidedByMe ? (
           <>
+            {/* Tras confirmar se pasa al mapa; tras descartar, aquí queda constancia de la decisión. */}
+            {event.reviewStatus === 'dismissed' && event.decision && (
+              <DecisionOwner decision={event.decision} />
+            )}
             <Button
               label={event.reviewStatus === 'confirmed' ? 'Abrir mapa y ruta' : 'Ver estado'}
               onPress={openStatus}

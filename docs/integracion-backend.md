@@ -264,6 +264,14 @@ El backend se levanta según su README (`uv sync --locked`, `.env` con `VECINDAP
   - Evidencia: si la URL falla, se renueva una vez; si vuelve a fallar, «No pudimos reproducir el
     clip» con «Reintentar» (antes podía pedir accesos sin fin). No se probó una URL realmente
     vencida: las del entorno local no caducan.
+- **Recorrido completo, 26/10/2026** (emulador, backend real, rama de presencia): registro de
+  negocio nuevo con validaciones, mapa y onboarding de avisos; cámaras sin equipo; alertas,
+  historial y filtros; evidencia reproducida; datos del negocio, preferencias y cierre de sesión;
+  login erróneo y recuperación «no disponible»; vídeo del modelo → aviso push cercano →
+  «Entendido»; autoridad: cola, descarte con motivo, historial, cuenta e invitación no válida.
+  Corregido: textos fijos que simulaban estado (equipo «En línea», ubicación, «Monitoreo activo»,
+  paso de la guía, permiso de notificaciones), vacíos sin mensaje en historiales, la lista de
+  avisos cercanos que no se refrescaba (sync del backend) y la constancia del descarte propio.
 - **Pendiente:** iOS, TalkBack/VoiceOver, teclado virtual en un dispositivo físico (el emulador usa
   un teclado flotante que no tapa la pantalla) y la apertura del aviso con la app cerrada.
 

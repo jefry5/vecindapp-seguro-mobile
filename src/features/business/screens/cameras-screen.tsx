@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 
+import { useApiQuery } from '@/shared/api';
 import {
   Button,
   CameraIcon,
@@ -10,7 +11,9 @@ import {
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
+import { fetchCameras } from '../api/camera-api';
+import { QueryFeedback } from '../components/query-feedback';
+import { useCurrentBusiness } from '../session/current-business';
 import { CameraListScreen } from './camera-list-screen';
 
 const ICON_SIZE = 24;
@@ -18,11 +21,11 @@ const ICON_STROKE = 1.65;
 
 export function CamerasScreen() {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
-  const scenario = useSimulatedScenario();
+  const business = useCurrentBusiness();
+  const cameras = useApiQuery(() => fetchCameras(business?.id ?? ''), business?.id ?? null);
 
-  if (scenario === 'monitoring') {
-    return <CameraListScreen />;
+  if (cameras.data && cameras.data.length > 0) {
+    return <CameraListScreen cameras={cameras.data} />;
   }
 
   return (
@@ -34,26 +37,32 @@ export function CamerasScreen() {
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Mis cámaras"
-        description={`${businessName} · tu espacio seguro`}
+        description={`${business?.name ?? ''} · tu espacio seguro`}
       />
-      <ResultState
-        tone="neutral"
-        title="Aún no tienes cámaras registradas"
-        description="Registra tu cámara para recibir alertas y mantener tu negocio más seguro."
-        icon={
-          <CameraIcon
-            color={palette.neutral[700]}
-            accentColor={palette.neutral[500]}
-            size={ICON_SIZE}
-            strokeWidth={ICON_STROKE}
+      {cameras.data ? (
+        <>
+          <ResultState
+            tone="neutral"
+            title="Aún no tienes cámaras registradas"
+            description="Registra tu cámara para recibir alertas y mantener tu negocio más seguro."
+            icon={
+              <CameraIcon
+                color={palette.neutral[700]}
+                accentColor={palette.neutral[500]}
+                size={ICON_SIZE}
+                strokeWidth={ICON_STROKE}
+              />
+            }
           />
-        }
-      />
-      <TextLink
-        label="Ver guía de instalación"
-        weight="compactComfortable"
-        onPress={() => router.push('/camaras/como-funciona')}
-      />
+          <TextLink
+            label="Ver guía de instalación"
+            weight="compactComfortable"
+            onPress={() => router.push('/camaras/como-funciona')}
+          />
+        </>
+      ) : (
+        <QueryFeedback loading={cameras.loading} error={cameras.error} onRetry={cameras.reload} />
+      )}
     </ScreenLayout>
   );
 }

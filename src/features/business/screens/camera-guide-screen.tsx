@@ -10,7 +10,7 @@ import {
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { useSimulatedBusinessName } from '../simulation/business-session';
+import { useCurrentBusiness } from '../session/current-business';
 
 const SHIELD_HEIGHT = 22;
 const SHIELD_STROKE = 2;
@@ -23,7 +23,7 @@ const architecture = [
 
 export function CameraGuideScreen() {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
+  const businessName = useCurrentBusiness()?.name ?? null;
 
   return (
     <ScreenLayout

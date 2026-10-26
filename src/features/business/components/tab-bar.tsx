@@ -10,7 +10,7 @@ import {
   TAB_ICON_STROKE,
 } from '@/shared/components';
 
-import { useSimulatedBusinessName } from '../simulation/business-session';
+import { useCurrentBusiness } from '../session/current-business';
 import { BusinessTabIcon } from './icons';
 
 export type BusinessTab = 'inicio' | 'camaras' | 'alertas' | 'negocio';
@@ -31,7 +31,7 @@ type BusinessTabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & {
 
 export function BusinessTabButton({ tab, onPress, ...props }: BusinessTabButtonProps) {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
+  const businessName = useCurrentBusiness()?.name ?? null;
   const redirectsToRegistration = !businessName && tabsRequiringBusiness.includes(tab);
 
   return (

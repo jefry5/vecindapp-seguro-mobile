@@ -5,20 +5,43 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button, FilterChip, ScreenLayout, SectionHeader, TextField } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
-import { useSimulatedBusinessName } from '../simulation/business-session';
+import { EQUIPMENT_TYPES, type EquipmentType } from '../api/camera-api';
+import { equipmentLabels } from '../camera-labels';
+import { keepCameraDraft } from '../drafts/camera-draft';
+import { useCurrentBusiness } from '../session/current-business';
 
-const equipmentTypes = ['IP', 'DVR', 'NVR'] as const;
-type EquipmentType = (typeof equipmentTypes)[number];
+// Límites de CameraCreateIn en el backend.
+const NAME_MAX_LENGTH = 200;
+const CHANNEL_MAX_LENGTH = 50;
+const ZONE_MAX_LENGTH = 100;
 
 export function CameraDataScreen() {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
-  const [equipmentType, setEquipmentType] = useState<EquipmentType>('IP');
+  const business = useCurrentBusiness();
+  const [name, setName] = useState('');
+  const [equipmentType, setEquipmentType] = useState<EquipmentType>('ip');
+  const [channel, setChannel] = useState('');
+  const [zone, setZone] = useState('');
+  const [errors, setErrors] = useState<{ name?: string; zone?: string }>({});
+
+  const next = () => {
+    const missing = {
+      name: name.trim() ? undefined : 'Escribe el nombre de la cámara.',
+      zone: zone.trim() ? undefined : 'Escribe la zona que vigila.',
+    };
+    setErrors(missing);
+    if (missing.name || missing.zone) return;
+    keepCameraDraft({
+      name: name.trim(),
+      equipmentType,
+      channel: channel.trim() || null,
+      zone: zone.trim(),
+    });
+    router.push('/camaras/dispositivo');
+  };
 
   return (
-    <ScreenLayout
-      actions={<Button label="Siguiente" onPress={() => router.push('/camaras/dispositivo')} />}
-    >
+    <ScreenLayout actions={<Button label="Siguiente" onPress={next} />}>
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Datos de la cámara"
@@ -26,14 +49,22 @@ export function CameraDataScreen() {
         onBack={() => router.back()}
       />
       <View style={styles.form}>
-        <TextField label="Nombre de la cámara" placeholder="Entrada principal" density="compact" />
+        <TextField
+          label="Nombre de la cámara"
+          placeholder="Entrada principal"
+          density="compact"
+          value={name}
+          maxLength={NAME_MAX_LENGTH}
+          onChangeText={setName}
+          error={errors.name}
+        />
         <View accessibilityRole="radiogroup" style={styles.equipmentType}>
           <Text style={styles.equipmentLabel}>Tipo de equipo</Text>
           <View style={styles.chips}>
-            {equipmentTypes.map((type) => (
+            {EQUIPMENT_TYPES.map((type) => (
               <View key={type} style={styles.chip}>
                 <FilterChip
-                  label={type}
+                  label={equipmentLabels[type]}
                   selected={equipmentType === type}
                   onPress={() => setEquipmentType(type)}
                 />
@@ -41,9 +72,24 @@ export function CameraDataScreen() {
             ))}
           </View>
         </View>
-        <TextField label="Canal o identificador" placeholder="Canal 1" density="compact" />
-        <TextField label="Zona" placeholder="Entrada" density="compact" />
-        <TextField label="Negocio" placeholder={businessName ?? undefined} density="compact" />
+        <TextField
+          label="Canal o identificador"
+          placeholder="Canal 1"
+          density="compact"
+          value={channel}
+          maxLength={CHANNEL_MAX_LENGTH}
+          onChangeText={setChannel}
+        />
+        <TextField
+          label="Zona"
+          placeholder="Entrada"
+          density="compact"
+          value={zone}
+          maxLength={ZONE_MAX_LENGTH}
+          onChangeText={setZone}
+          error={errors.zone}
+        />
+        <TextField label="Negocio" value={business?.name ?? ''} density="compact" disabled />
       </View>
     </ScreenLayout>
   );

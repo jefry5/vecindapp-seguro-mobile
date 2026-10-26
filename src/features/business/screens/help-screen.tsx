@@ -7,10 +7,12 @@ import {
   SectionHeader,
   StartRoadmap,
 } from '@/shared/components';
-import { BUSINESS_START_TITLE, businessStartSteps } from '../start-steps';
+import { useBusinessSummary, useCurrentBusiness } from '../session/current-business';
+import { BUSINESS_START_TITLE, businessStartStep, businessStartSteps } from '../start-steps';
 
 export function HelpScreen() {
   const router = useRouter();
+  const currentStep = businessStartStep(!!useCurrentBusiness(), useBusinessSummary());
 
   return (
     <ScreenLayout
@@ -28,7 +30,11 @@ export function HelpScreen() {
         description="Sigue estos pasos para activar el monitoreo."
         onBack={() => router.back()}
       />
-      <StartRoadmap title={BUSINESS_START_TITLE} steps={businessStartSteps} currentStep={2} />
+      <StartRoadmap
+        title={BUSINESS_START_TITLE}
+        steps={businessStartSteps}
+        currentStep={currentStep}
+      />
       <ContextPanel
         tone="light"
         eyebrow="TU ESPACIO SEGURO"

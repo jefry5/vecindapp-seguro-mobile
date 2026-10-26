@@ -1,18 +1,18 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Button, ResultState, ScreenLayout, SectionHeader } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
 import { ClockIcon } from '../components/icons';
-import { useSimulatedBusinessName } from '../simulation/business-session';
-import { SIMULATED_REGISTERED_CAMERA_ID } from '../simulation/monitoring-data';
+import { useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 24;
 const ICON_STROKE = 2;
 
 export function CameraRegisteredScreen() {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
+  const business = useCurrentBusiness();
+  const { camaraId } = useLocalSearchParams<{ camaraId: string }>();
 
   return (
     <ScreenLayout
@@ -22,7 +22,7 @@ export function CameraRegisteredScreen() {
           onPress={() =>
             router.push({
               pathname: '/camaras/[camaraId]',
-              params: { camaraId: SIMULATED_REGISTERED_CAMERA_ID },
+              params: { camaraId },
             })
           }
         />
@@ -31,7 +31,7 @@ export function CameraRegisteredScreen() {
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Registro de cámara"
-        description={`${businessName} · tu espacio seguro`}
+        description={`${business?.name ?? ''} · tu espacio seguro`}
         onBack={() => router.back()}
       />
       <ResultState

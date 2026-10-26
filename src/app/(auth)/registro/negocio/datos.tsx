@@ -1,3 +1,3 @@
-import { BusinessDetailsScreen } from '@/features/auth';
+import { BusinessSetupScreen } from '@/features/business';
 
-export default BusinessDetailsScreen;
+export default BusinessSetupScreen;

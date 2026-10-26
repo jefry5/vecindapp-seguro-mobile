@@ -14,8 +14,9 @@ type AlertCardProps = {
   context?: string;
   description: string;
   status: string;
-  actionLabel: string;
-  onPress: () => void;
+  // Sin acción, la tarjeta es una vista previa estática (p. ej. el ejemplo del permiso de avisos).
+  actionLabel?: string;
+  onPress?: () => void;
 };
 
 const ICON_HOLDER_SIZE = 36;
@@ -48,11 +49,14 @@ export function AlertCard({
   onPress,
 }: AlertCardProps) {
   const colors = priorityColors[priority];
+  const interactive = !!onPress;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessible
+      accessibilityRole={interactive ? 'button' : undefined}
       accessibilityLabel={[severityLabel, title, context, description, status].join('. ')}
       accessibilityHint={actionLabel}
+      disabled={!interactive}
       onPress={onPress}
       style={styles.card}
     >
@@ -75,11 +79,13 @@ export function AlertCard({
               {description}
             </Text>
           </View>
-          <Text style={styles.chevron}>›</Text>
+          {interactive && <Text style={styles.chevron}>›</Text>}
         </View>
         <View style={styles.footer}>
           <Text style={styles.status}>{status}</Text>
-          <Text style={[styles.action, { color: colors.action }]}>{`${actionLabel}  →`}</Text>
+          {actionLabel && (
+            <Text style={[styles.action, { color: colors.action }]}>{`${actionLabel}  →`}</Text>
+          )}
         </View>
       </View>
     </Pressable>

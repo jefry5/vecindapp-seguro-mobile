@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { palette } from '@/shared/theme';
 
 import { Button } from './button';
@@ -9,7 +11,7 @@ import { SectionHeader } from './section-header';
 type SignOutConfirmationProps = {
   context: string;
   onKeepSession: () => void;
-  onSignOut: () => void;
+  onSignOut: () => Promise<void>;
 };
 
 const ICON_SIZE = 40;
@@ -20,13 +22,29 @@ export function SignOutConfirmation({
   onKeepSession,
   onSignOut,
 }: SignOutConfirmationProps) {
+  const [signingOut, setSigningOut] = useState(false);
+
+  const signOut = async () => {
+    setSigningOut(true);
+    try {
+      await onSignOut();
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   return (
     <ScreenLayout
       inset="comfortable"
       actions={
         <>
-          <Button label="Mantener mi sesión" onPress={onKeepSession} />
-          <Button label="Cerrar sesión" variant="secondary" onPress={onSignOut} />
+          <Button label="Mantener mi sesión" disabled={signingOut} onPress={onKeepSession} />
+          <Button
+            label={signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            variant="secondary"
+            disabled={signingOut}
+            onPress={signOut}
+          />
         </>
       }
     >

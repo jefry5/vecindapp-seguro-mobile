@@ -1,11 +1,14 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/features/auth';
 import { ContextPanel, ScreenLayout, SectionHeader, TextField } from '@/shared/components';
 import { palette, radius, spacing } from '@/shared/theme';
 
 export function AccountDataScreen() {
   const router = useRouter();
+  const session = useSession();
+  const account = session.status === 'signed-in' ? session.account : null;
 
   return (
     <ScreenLayout inset="comfortable">
@@ -15,16 +18,11 @@ export function AccountDataScreen() {
         description="Consulta la información de tu acceso institucional."
         onBack={() => router.back()}
       />
-      {/* SIMULACIÓN: los datos del operador llegarán del backend. */}
       <View style={styles.form}>
-        <TextField label="Perfil" value="Operador de seguridad" disabled />
-        <TextField
-          label="Correo institucional"
-          value="operador@institucion.example"
-
-          disabled
-        />
-        <TextField label="Teléfono" value="Número registrado" disabled />
+        <TextField label="Nombre" value={account?.name ?? ''} disabled />
+        <TextField label="Perfil" value={account?.scopeLabel ?? 'Operador de seguridad'} disabled />
+        <TextField label="Correo institucional" value={account?.email ?? ''} disabled />
+        <TextField label="Teléfono" value={account?.phone ?? 'Sin teléfono registrado'} disabled />
       </View>
       <ContextPanel
         tone="light"

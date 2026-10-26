@@ -1,32 +1,37 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AlertCard, ContextPanel, ScreenLayout, SectionHeader } from '@/shared/components';
+import { fetchEvents, useEventQuery } from '@/features/events';
+import { ContextPanel, ScreenLayout, SectionHeader } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
-import { severityLabels } from '../alert-labels';
-import { useSimulatedBusinessName } from '../simulation/business-session';
-import { pendingSimulatedAlerts, simulatedCameras } from '../simulation/monitoring-data';
+import { EventRow } from '../components/event-row';
+import { useBusinessSummary, useCurrentBusiness } from '../session/current-business';
+
+const fetchPendingEvents = () => fetchEvents({ reviewStatus: 'pending' });
 
 export function MonitoredHomeScreen() {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
-  const latestAlert = pendingSimulatedAlerts[0];
-  const cameraCount = simulatedCameras.length;
-  const alertCount = pendingSimulatedAlerts.length;
+  const business = useCurrentBusiness();
+  const summary = useBusinessSummary();
+  const pending = useEventQuery(fetchPendingEvents, 'home-pending');
+  const cameraCount = summary?.monitoredCameraCount ?? 0;
+  const alertCount = pending.data?.length ?? 0;
+  const latestAlert = pending.data?.[0];
+  const monitoring = cameraCount > 0;
 
   return (
     <ScreenLayout>
       <SectionHeader
         context="VECINDAPP SEGURO"
         title="Tu negocio, de un vistazo"
-        description={`${businessName} · información de ejemplo`}
+        description={`${business?.name ?? ''} · tu espacio seguro`}
       />
       <ContextPanel
         tone="dark"
-        eyebrow="MONITOREO ACTIVO"
-        title="Tu negocio está conectado"
-        description={`${cameraCount} cámaras en monitoreo. Tienes ${alertCount} alertas por consultar.`}
+        eyebrow={monitoring ? 'MONITOREO ACTIVO' : 'MONITOREO EN PAUSA'}
+        title={monitoring ? 'Tu negocio está conectado' : 'Ninguna cámara está en monitoreo'}
+        description={`${monitoring ? plural(cameraCount, 'cámara en monitoreo', 'cámaras en monitoreo') : 'Revisa el equipo local en Negocio'}. Tienes ${plural(alertCount, 'alerta', 'alertas')} por consultar.`}
       />
       <View style={styles.metrics}>
         <Metric value={cameraCount} label="Cámaras activas" />
@@ -35,14 +40,9 @@ export function MonitoredHomeScreen() {
       <Text accessibilityRole="header" style={styles.groupTitle}>
         Actividad reciente
       </Text>
-      {latestAlert && (
-        <AlertCard
-          priority={latestAlert.priority}
-          severityLabel={severityLabels[latestAlert.priority]}
-          title={latestAlert.title}
-          description={`${latestAlert.place} · ${latestAlert.time}`}
-          status="Pendiente de la autoridad"
-          actionLabel="Ver detalles"
+      {latestAlert ? (
+        <EventRow
+          event={latestAlert}
           onPress={() =>
             router.push(
               { pathname: '/alertas/[alertaId]', params: { alertaId: latestAlert.id } },
@@ -50,9 +50,15 @@ export function MonitoredHomeScreen() {
             )
           }
         />
+      ) : (
+        pending.data && <Text style={styles.empty}>Sin alertas pendientes.</Text>
       )}
     </ScreenLayout>
   );
+}
+
+function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 function Metric({ value, label }: { value: number; label: string }) {
@@ -76,4 +82,5 @@ const styles = StyleSheet.create({
   metricValue: { ...typography.metric21, color: palette.midnight[900] },
   metricLabel: { ...typography.signalBody11Comfortable, color: palette.neutral[500] },
   groupTitle: { ...typography.groupTitle18, color: palette.midnight[900] },
+  empty: { ...typography.body14, color: palette.neutral[500] },
 });

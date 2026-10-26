@@ -1,5 +1,6 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { useApiQuery } from '@/shared/api';
 import {
   Button,
   CameraIcon,
@@ -11,95 +12,92 @@ import {
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
-import { findSimulatedCamera } from '../simulation/monitoring-data';
+import { fetchCamera, fetchDevice } from '../api/camera-api';
+import { deviceStatusLabels, equipmentLabels, monitoringBadges } from '../camera-labels';
+import { QueryFeedback } from '../components/query-feedback';
+import { useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 24;
 const ICON_STROKE = 1.65;
 
+async function fetchCameraWithDevice(businessId: string, cameraId: string) {
+  const camera = await fetchCamera(businessId, cameraId);
+  const { device } = await fetchDevice(businessId, camera.deviceId);
+  return { camera, device };
+}
+
 export function CameraDetailScreen() {
   const router = useRouter();
   const { camaraId } = useLocalSearchParams<{ camaraId: string }>();
-  const businessName = useSimulatedBusinessName();
-  // En el primer uso la cámara recién registrada aún espera al dispositivo local.
-  const isPending = useSimulatedScenario() === 'first-use';
-  const camera = findSimulatedCamera(camaraId);
-
-  if (!camera) {
-    return <Redirect href="/camaras" />;
-  }
+  const business = useCurrentBusiness();
+  const detail = useApiQuery(
+    () => fetchCameraWithDevice(business?.id ?? '', camaraId),
+    business ? `${business.id}/${camaraId}` : null,
+  );
+  const monitored = detail.data?.camera.monitoringStatus === 'monitored';
 
   return (
     <ScreenLayout
       actions={
-        isPending ? (
-          // Consultar el estado de vinculación requiere el contrato de API.
-          <Button label="Actualizar estado" variant="secondary" />
-        ) : (
+        monitored ? (
           <Button
             label="Ver eventos"
             onPress={() =>
-              router.push({
-                pathname: '/camaras/[camaraId]/eventos',
-                params: { camaraId: camera.id },
-              })
+              router.push({ pathname: '/camaras/[camaraId]/eventos', params: { camaraId } })
             }
           />
+        ) : (
+          <Button label="Actualizar estado" variant="secondary" onPress={detail.reload} />
         )
       }
     >
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Detalle de cámara"
-        description={`${businessName} · tu espacio seguro`}
+        description={`${business?.name ?? ''} · tu espacio seguro`}
         onBack={() => router.back()}
       />
-      <RecordCard
-        title={camera.name}
-        description={`${businessName} · Zona: ${camera.zone}`}
-        badge={isPending ? 'Pendiente de vinculación' : 'Monitoreada'}
-        tone={isPending ? 'pending' : 'positive'}
-        icon={
-          <CameraIcon
-            color={palette.neutral[500]}
-            accentColor={palette.neutral[500]}
-            size={ICON_SIZE}
-            strokeWidth={ICON_STROKE}
-          />
-        }
-      />
-      {isPending ? (
+      {detail.data ? (
         <>
+          <RecordCard
+            title={detail.data.camera.name}
+            description={`${business?.name ?? ''} · Zona: ${detail.data.camera.zone}`}
+            {...monitoringBadges[detail.data.camera.monitoringStatus]}
+            icon={
+              <CameraIcon
+                color={palette.neutral[500]}
+                accentColor={palette.neutral[500]}
+                size={ICON_SIZE}
+                strokeWidth={ICON_STROKE}
+              />
+            }
+          />
           <InfoList
             rows={[
-              { text: `Tipo · ${camera.type}`, style: 'value' },
-              { text: `Canal · Canal ${camera.channel}`, style: 'value' },
-              { text: 'Procesamiento · Equipo local 01', style: 'value' },
+              {
+                text: `Tipo · ${equipmentLabels[detail.data.camera.equipmentType]}`,
+                style: 'value',
+              },
+              { text: `Canal · ${detail.data.camera.channel ?? 'Sin canal'}`, style: 'value' },
+              {
+                text: `${detail.data.device.name} · ${deviceStatusLabels[detail.data.device.status]}`,
+                style: detail.data.device.status === 'online' ? 'online' : 'muted',
+              },
             ]}
           />
           <ContextPanel
             tone="light"
             eyebrow="TU ESPACIO SEGURO"
-            title="Esperando confirmación"
-            description="La cámara aún no está monitoreada. Revisa el dispositivo local o vuelve a consultar."
+            title={monitored ? 'Video en red local' : 'Esperando confirmación'}
+            description={
+              monitored
+                ? 'Consulta eventos y clips de evidencia, sin video continuo en la app.'
+                : 'La cámara aún no está monitoreada. Revisa el dispositivo local o vuelve a consultar.'
+            }
           />
         </>
       ) : (
-        <>
-          <InfoList
-            rows={[
-              { text: `Tipo · ${camera.type}     Canal · ${camera.channel}`, style: 'value' },
-              { text: 'Dispositivo local · En línea', style: 'online' },
-              { text: `Última actividad · ${camera.lastActivity}`, style: 'muted' },
-            ]}
-          />
-          <ContextPanel
-            tone="light"
-            eyebrow="TU ESPACIO SEGURO"
-            title="Video en red local"
-            description="Consulta eventos y clips de evidencia, sin video continuo en la app."
-          />
-        </>
+        <QueryFeedback loading={detail.loading} error={detail.error} onRetry={detail.reload} />
       )}
     </ScreenLayout>
   );

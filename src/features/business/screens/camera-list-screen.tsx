@@ -10,12 +10,13 @@ import {
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { simulatedCameras } from '../simulation/monitoring-data';
+import type { Camera } from '../api/camera-api';
+import { equipmentLabels, monitoringBadges } from '../camera-labels';
 
 const ICON_SIZE = 24;
 const ICON_STROKE = 1.65;
 
-export function CameraListScreen() {
+export function CameraListScreen({ cameras }: { cameras: Camera[] }) {
   const router = useRouter();
 
   return (
@@ -29,13 +30,12 @@ export function CameraListScreen() {
         title="Mis cámaras"
         description="El video permanece en la red local del negocio."
       />
-      {simulatedCameras.map((camera) => (
+      {cameras.map((camera) => (
         <RecordCard
           key={camera.id}
           title={camera.name}
-          description={camera.summary}
-          badge="Monitoreada"
-          tone="positive"
+          description={`Cámara ${equipmentLabels[camera.equipmentType]} · zona ${camera.zone}`}
+          {...monitoringBadges[camera.monitoringStatus]}
           icon={
             <CameraIcon
               color={palette.neutral[500]}

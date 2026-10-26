@@ -1,8 +1,7 @@
 import { useRouter } from 'expo-router';
 
+import { signOut } from '@/features/auth';
 import { SignOutConfirmation } from '@/shared/components';
-
-import { endSimulatedSession } from '../simulation/business-session';
 
 export function SignOutScreen() {
   const router = useRouter();
@@ -11,10 +10,7 @@ export function SignOutScreen() {
     <SignOutConfirmation
       context="NEGOCIO · CUENTA"
       onKeepSession={() => router.back()}
-      onSignOut={() => {
-        endSimulatedSession();
-        router.replace('/iniciar-sesion', { withAnchor: true });
-      }}
+      onSignOut={signOut}
     />
   );
 }

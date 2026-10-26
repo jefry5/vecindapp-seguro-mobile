@@ -4,16 +4,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BrandHeader, GuidedStartCard, ScreenLayout, StartRoadmap } from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
 
-import { useSimulatedBusinessName, useSimulatedScenario } from '../simulation/business-session';
+import { useBusinessSummary, useCurrentBusiness } from '../session/current-business';
 import { MonitoredHomeScreen } from './monitored-home-screen';
-import { BUSINESS_START_TITLE, businessStartSteps } from '../start-steps';
+import { BUSINESS_START_TITLE, businessStartStep, businessStartSteps } from '../start-steps';
 
 export function HomeScreen() {
   const router = useRouter();
-  const businessName = useSimulatedBusinessName();
-  const scenario = useSimulatedScenario();
+  const businessName = useCurrentBusiness()?.name ?? null;
+  const summary = useBusinessSummary();
 
-  if (scenario === 'monitoring') {
+  if (summary?.configurationStatus === 'configured') {
     return <MonitoredHomeScreen />;
   }
 
@@ -54,7 +54,7 @@ export function HomeScreen() {
       <StartRoadmap
         title={BUSINESS_START_TITLE}
         steps={businessStartSteps}
-        currentStep={businessName ? 2 : 1}
+        currentStep={businessStartStep(!!businessName, summary)}
       />
     </ScreenLayout>
   );

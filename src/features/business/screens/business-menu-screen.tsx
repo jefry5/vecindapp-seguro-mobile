@@ -12,6 +12,10 @@ import {
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
+import { useApiQuery } from '@/shared/api';
+
+import { fetchMainDevice } from '../api/camera-api';
+import { deviceStatusLabels } from '../camera-labels';
 import { useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 24;
@@ -20,7 +24,19 @@ const STORE_STROKE = 2;
 
 export function BusinessMenuScreen() {
   const router = useRouter();
-  const businessName = useCurrentBusiness()?.name ?? null;
+  const business = useCurrentBusiness();
+  const businessName = business?.name ?? null;
+  const device = useApiQuery(() => fetchMainDevice(business?.id ?? ''), business?.id ?? null);
+  const cameraCount = device.data?.cameras.length ?? 0;
+  const deviceDescription = device.error
+    ? 'No pudimos consultar el equipo. Toca para reintentar.'
+    : device.loading
+      ? 'Consultando el equipo…'
+      : device.data
+        ? `${deviceStatusLabels[device.data.device.status]} · ${
+            cameraCount > 0 ? `${cameraCount} cámaras asociadas` : 'sin cámaras asociadas'
+          }`
+        : 'Aún no hay un equipo vinculado';
   const storeIcon = (
     <StoreIcon color={palette.midnight[900]} size={ICON_SIZE} strokeWidth={STORE_STROKE} />
   );
@@ -44,7 +60,9 @@ export function BusinessMenuScreen() {
         tone="dark"
         eyebrow="TU ESPACIO SEGURO"
         title={businessName ?? ''}
-        description={'Dirección registrada · ubicación confirmada\nCuenta activa'}
+        description={
+          business?.point ? 'Ubicación confirmada en el mapa' : 'Ubicación pendiente de confirmar'
+        }
       />
       <Text accessibilityRole="header" style={styles.groupTitle}>
         Sistema local
@@ -53,7 +71,7 @@ export function BusinessMenuScreen() {
         tone="light"
         eyebrow="TU ESPACIO SEGURO"
         title="Dispositivo de análisis"
-        description="En línea · sin cámaras asociadas La detección se ejecuta en el negocio; la app recibe alertas, metadatos y clips."
+        description={`${deviceDescription}. La detección se ejecuta en el negocio; la app recibe alertas, metadatos y clips.`}
         onPress={() => router.push('/negocio/equipo-local')}
       />
       <RecordCard

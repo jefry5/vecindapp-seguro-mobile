@@ -108,3 +108,9 @@ export async function fetchDevice(businessId: string, deviceId: string) {
     cameras: detail.cameras,
   };
 }
+
+// El diseño muestra un único equipo: el primero del negocio.
+export async function fetchMainDevice(businessId: string) {
+  const [first] = await fetchDevices(businessId);
+  return first ? fetchDevice(businessId, first.id) : null;
+}

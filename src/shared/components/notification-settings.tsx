@@ -11,8 +11,13 @@ import { RecordCard } from './record-card';
 import { ScreenLayout } from './screen-layout';
 import { SectionHeader } from './section-header';
 
+export type NotificationPermission = 'granted' | 'askable' | 'blocked';
+
 type NotificationSettingsProps = {
   context: string;
+  // null mientras se consulta el permiso del celular.
+  permission: NotificationPermission | null;
+  onRequestPermission: () => void;
   previewDescription: string;
   hideDetails: boolean;
   canSave: boolean;
@@ -27,8 +32,22 @@ type NotificationSettingsProps = {
 const ICON_SIZE = 24;
 const ICON_STROKE = 1.65;
 
+const permissionCopy: Record<NotificationPermission, { description: string; badge: string }> = {
+  granted: {
+    description: 'Activadas. Recibirás avisos aunque no tengas la app abierta.',
+    badge: 'Activadas',
+  },
+  askable: { description: 'Aún no activas los avisos en este celular.', badge: 'Activar' },
+  blocked: {
+    description: '¿Rechazaste el permiso? Actívalo en los ajustes del celular.',
+    badge: 'Abrir ajustes',
+  },
+};
+
 export function NotificationSettings({
   context,
+  permission,
+  onRequestPermission,
   previewDescription,
   hideDetails,
   canSave,
@@ -68,10 +87,15 @@ export function NotificationSettings({
       />
       <RecordCard
         title="Notificaciones del celular"
-        description="¿Rechazaste el permiso? Actívalo en los ajustes del celular."
-        badge="Abrir ajustes"
+        description={
+          permission ? permissionCopy[permission].description : 'Comprobando el permiso…'
+        }
+        badge={permission ? permissionCopy[permission].badge : '…'}
+        tone={permission === 'granted' ? 'positive' : 'neutral'}
         showChevron
-        onPress={() => void Linking.openSettings()}
+        onPress={() =>
+          permission === 'askable' ? onRequestPermission() : void Linking.openSettings()
+        }
         icon={<BellIcon color={palette.neutral[500]} size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
       />
       <ContextPanel

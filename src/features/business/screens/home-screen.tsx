@@ -6,7 +6,7 @@ import { palette, spacing, typography } from '@/shared/theme';
 
 import { useBusinessSummary, useCurrentBusiness } from '../session/current-business';
 import { MonitoredHomeScreen } from './monitored-home-screen';
-import { BUSINESS_START_TITLE, businessStartSteps } from '../start-steps';
+import { BUSINESS_START_TITLE, businessStartStep, businessStartSteps } from '../start-steps';
 
 export function HomeScreen() {
   const router = useRouter();
@@ -54,7 +54,7 @@ export function HomeScreen() {
       <StartRoadmap
         title={BUSINESS_START_TITLE}
         steps={businessStartSteps}
-        currentStep={businessName ? 2 : 1}
+        currentStep={businessStartStep(!!businessName, summary)}
       />
     </ScreenLayout>
   );

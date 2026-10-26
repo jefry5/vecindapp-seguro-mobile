@@ -14,6 +14,7 @@ import {
   FilterRow,
   LoadingIndicator,
   RecordCard,
+  ResultState,
   ScreenLayout,
   SectionHeader,
 } from '@/shared/components';
@@ -55,6 +56,16 @@ export function HistoryScreen() {
       <FilterRow options={filters} selected={filter} onSelect={setFilter} />
       {!!events.error && <Button label="Reintentar" variant="secondary" onPress={events.reload} />}
       {events.loading && !events.data && <LoadingIndicator accessibilityLabel="Cargando" />}
+      {events.data && reviewed.length === 0 && (
+        <ResultState
+          tone="neutral"
+          title="Sin revisiones todavía"
+          description="Aquí verás las incidencias confirmadas o descartadas de tu ámbito."
+          icon={
+            <BellIcon color={palette.neutral[700]} size={ICON_SIZE} strokeWidth={BELL_STROKE} />
+          }
+        />
+      )}
       {reviewed.map((event) => (
         <RecordCard
           key={event.id}

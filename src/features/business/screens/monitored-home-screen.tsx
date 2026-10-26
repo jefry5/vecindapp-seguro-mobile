@@ -18,6 +18,7 @@ export function MonitoredHomeScreen() {
   const cameraCount = summary?.monitoredCameraCount ?? 0;
   const alertCount = pending.data?.length ?? 0;
   const latestAlert = pending.data?.[0];
+  const monitoring = cameraCount > 0;
 
   return (
     <ScreenLayout>
@@ -28,9 +29,9 @@ export function MonitoredHomeScreen() {
       />
       <ContextPanel
         tone="dark"
-        eyebrow="MONITOREO ACTIVO"
-        title="Tu negocio está conectado"
-        description={`${cameraCount} cámaras en monitoreo. Tienes ${alertCount} alertas por consultar.`}
+        eyebrow={monitoring ? 'MONITOREO ACTIVO' : 'MONITOREO EN PAUSA'}
+        title={monitoring ? 'Tu negocio está conectado' : 'Ninguna cámara está en monitoreo'}
+        description={`${monitoring ? plural(cameraCount, 'cámara en monitoreo', 'cámaras en monitoreo') : 'Revisa el equipo local en Negocio'}. Tienes ${plural(alertCount, 'alerta', 'alertas')} por consultar.`}
       />
       <View style={styles.metrics}>
         <Metric value={cameraCount} label="Cámaras activas" />
@@ -54,6 +55,10 @@ export function MonitoredHomeScreen() {
       )}
     </ScreenLayout>
   );
+}
+
+function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 function Metric({ value, label }: { value: number; label: string }) {

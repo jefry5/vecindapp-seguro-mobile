@@ -34,7 +34,7 @@ export { InfoBanner } from './info-banner';
 export { InfoList, type InfoRow, type InfoRowStyle } from './info-list';
 export { LoadingIndicator } from './loading-indicator';
 export { LocationPicker, MAPS_AVAILABLE } from './location-picker';
-export { NotificationSettings } from './notification-settings';
+export { NotificationSettings, type NotificationPermission } from './notification-settings';
 export { OtpCell } from './otp-cell';
 export { ProgressBar } from './progress-bar';
 export { RecordCard, type RecordCardTone } from './record-card';

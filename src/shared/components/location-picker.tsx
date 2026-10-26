@@ -74,16 +74,18 @@ export function LocationPicker({
         </View>
       </View>
       {MAPS_AVAILABLE && (
-        <MapView
-          ref={map}
-          accessibilityLabel="Mapa del negocio. Toca para elegir el punto."
-          style={styles.map}
-          initialRegion={regionAround(point ?? DEFAULT_CENTER, point ? STREET_SPAN : CITY_SPAN)}
-          onPress={(event: MapPressEvent) => propose(event.nativeEvent.coordinate)}
-          toolbarEnabled={false}
-        >
-          {point && <Marker coordinate={point} pinColor={palette.signal[700]} />}
-        </MapView>
+        <View style={styles.map}>
+          <MapView
+            ref={map}
+            accessibilityLabel="Mapa del negocio. Toca para elegir el punto."
+            style={styles.mapView}
+            initialRegion={regionAround(point ?? DEFAULT_CENTER, point ? STREET_SPAN : CITY_SPAN)}
+            onPress={(event: MapPressEvent) => propose(event.nativeEvent.coordinate)}
+            toolbarEnabled={false}
+          >
+            {point && <Marker coordinate={point} pinColor={palette.signal[700]} />}
+          </MapView>
+        </View>
       )}
       <Text accessibilityLiveRegion="polite" style={issue ? styles.issue : styles.help}>
         {issue ?? help}
@@ -122,16 +124,18 @@ function ConfirmLocationDialog({ candidate, onConfirm, onCancel }: ConfirmLocati
             <Text style={styles.dialogDescription}>{formatPoint(candidate)}</Text>
           )}
           {candidate && MAPS_AVAILABLE && (
-            <MapView
-              accessibilityLabel="Punto propuesto del negocio"
-              style={styles.dialogMap}
-              initialRegion={regionAround(candidate, STREET_SPAN)}
-              scrollEnabled={false}
-              zoomEnabled={false}
-              toolbarEnabled={false}
-            >
-              <Marker coordinate={candidate} pinColor={palette.signal[700]} />
-            </MapView>
+            <View style={styles.dialogMap}>
+              <MapView
+                accessibilityLabel="Punto propuesto del negocio"
+                style={styles.mapView}
+                initialRegion={regionAround(candidate, STREET_SPAN)}
+                scrollEnabled={false}
+                zoomEnabled={false}
+                toolbarEnabled={false}
+              >
+                <Marker coordinate={candidate} pinColor={palette.signal[700]} />
+              </MapView>
+            </View>
           )}
           <Button label="Usar este punto" onPress={() => candidate && onConfirm(candidate)} />
           <Button label="Cancelar" variant="ghost" onPress={onCancel} />
@@ -151,7 +155,9 @@ const styles = StyleSheet.create({
   },
   action: { paddingHorizontal: spacing[20] },
   label: { ...typography.signalLabel13, color: palette.midnight[900], flexShrink: 1 },
+  // El mapa nativo no admite borderRadius: recorta el contenedor.
   map: { height: MAP_HEIGHT, borderRadius: radius[14], overflow: 'hidden' },
+  mapView: { flex: 1 },
   help: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
   issue: { ...typography.signalBody12Relaxed, color: palette.danger[600] },
   scrim: {

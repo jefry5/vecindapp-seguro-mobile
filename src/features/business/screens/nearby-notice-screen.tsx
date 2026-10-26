@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import {
   acknowledgeNotice,
+  refreshEvents,
   eventTypeLabel,
   fetchNearbyNotice,
   formatEventTime,
@@ -58,6 +59,7 @@ export function NearbyNoticeScreen() {
     setFailed(false);
     try {
       setAcknowledgedAt(await acknowledgeNotice(notice.eventId));
+      refreshEvents();
     } catch {
       setFailed(true);
     } finally {

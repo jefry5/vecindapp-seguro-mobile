@@ -8,7 +8,8 @@ import {
   type ReviewStatus,
   useEventQuery,
 } from '@/features/events';
-import { FilterRow, ScreenLayout } from '@/shared/components';
+import { BellIcon, FilterRow, ResultState, ScreenLayout } from '@/shared/components';
+import { palette } from '@/shared/theme';
 
 import { EventRow } from '../components/event-row';
 import { NearbyNoticeRow } from '../components/nearby-notice-row';
@@ -25,6 +26,20 @@ const filters = [
 ] as const satisfies readonly { value: ReviewFilter; label: string }[];
 
 const fetchOwnEvents = () => fetchEvents();
+
+const ICON_SIZE = 24;
+const BELL_STROKE = 1.65;
+
+function EmptyHistory({ description }: { description: string }) {
+  return (
+    <ResultState
+      tone="neutral"
+      title="Sin historial todavía"
+      description={description}
+      icon={<BellIcon color={palette.neutral[700]} size={ICON_SIZE} strokeWidth={BELL_STROKE} />}
+    />
+  );
+}
 
 export function AlertHistoryScreen() {
   const router = useRouter();
@@ -64,6 +79,9 @@ export function AlertHistoryScreen() {
             error={ownEvents.error}
             onRetry={ownEvents.reload}
           />
+          {ownEvents.data && reviewed.length === 0 && (
+            <EmptyHistory description="Aquí verás las alertas de tu negocio que la autoridad ya confirmó o descartó." />
+          )}
           {reviewed.map((event) => (
             <EventRow
               key={event.id}
@@ -76,18 +94,28 @@ export function AlertHistoryScreen() {
           ))}
         </>
       ) : (
-        closedNearby.map((notice) => (
-          <NearbyNoticeRow
-            key={notice.eventId}
-            notice={notice}
-            onPress={() =>
-              router.push({
-                pathname: '/alertas/cercanas/[avisoId]',
-                params: { avisoId: notice.eventId },
-              })
-            }
+        <>
+          <QueryFeedback
+            loading={nearby.loading && !nearby.data}
+            error={nearby.error}
+            onRetry={nearby.reload}
           />
-        ))
+          {nearby.data && closedNearby.length === 0 && (
+            <EmptyHistory description="Aquí verás los avisos cercanos que ya fueron verificados o vencieron." />
+          )}
+          {closedNearby.map((notice) => (
+            <NearbyNoticeRow
+              key={notice.eventId}
+              notice={notice}
+              onPress={() =>
+                router.push({
+                  pathname: '/alertas/cercanas/[avisoId]',
+                  params: { avisoId: notice.eventId },
+                })
+              }
+            />
+          ))}
+        </>
       )}
     </ScreenLayout>
   );

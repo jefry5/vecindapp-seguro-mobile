@@ -11,19 +11,13 @@ import {
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { fetchDevice, fetchDevices } from '../api/camera-api';
+import { fetchMainDevice } from '../api/camera-api';
 import { deviceStatusLabels } from '../camera-labels';
 import { QueryFeedback } from '../components/query-feedback';
 import { useCurrentBusiness } from '../session/current-business';
 
 const SHIELD_HEIGHT = 22;
 const SHIELD_STROKE = 2;
-
-// El diseño muestra un único equipo: el primero del negocio.
-async function fetchMainDevice(businessId: string) {
-  const [first] = await fetchDevices(businessId);
-  return first ? fetchDevice(businessId, first.id) : null;
-}
 
 export function LocalDeviceScreen() {
   const router = useRouter();

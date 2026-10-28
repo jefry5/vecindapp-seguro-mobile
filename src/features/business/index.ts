@@ -4,6 +4,7 @@ export { AlertHistoryScreen } from './screens/alert-history-screen';
 export { AlertsScreen } from './screens/alerts-screen';
 export { BusinessDataScreen } from './screens/business-data-screen';
 export { BusinessMenuScreen } from './screens/business-menu-screen';
+export { CameraConnectionScreen } from './screens/camera-connection-screen';
 export { CameraDataScreen } from './screens/camera-data-screen';
 export { CameraDetailScreen } from './screens/camera-detail-screen';
 export { CameraDeviceScreen } from './screens/camera-device-screen';

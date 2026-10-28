@@ -1,27 +1,28 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, FilterChip, ScreenLayout, SectionHeader, TextField } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
 import { EQUIPMENT_TYPES, type EquipmentType } from '../api/camera-api';
 import { equipmentLabels } from '../camera-labels';
-import { keepCameraDraft } from '../drafts/camera-draft';
+import { cameraDraft, keepCameraDraft } from '../drafts/camera-draft';
 import { useCurrentBusiness } from '../session/current-business';
 
 // Límites de CameraCreateIn en el backend.
 const NAME_MAX_LENGTH = 200;
-const CHANNEL_MAX_LENGTH = 50;
 const ZONE_MAX_LENGTH = 100;
 
 export function CameraDataScreen() {
   const router = useRouter();
   const business = useCurrentBusiness();
-  const [name, setName] = useState('');
-  const [equipmentType, setEquipmentType] = useState<EquipmentType>('ip');
-  const [channel, setChannel] = useState('');
-  const [zone, setZone] = useState('');
+  // Al volver desde «Conectar cámara» se conservan los datos ya escritos.
+  const [initial] = useState(cameraDraft);
+  const [name, setName] = useState(initial?.name ?? '');
+  const [equipmentType, setEquipmentType] = useState<EquipmentType>(initial?.equipmentType ?? 'ip');
+  const [zone, setZone] = useState(initial?.zone ?? '');
+  const connection = initial?.connection ?? null;
   const [errors, setErrors] = useState<{ name?: string; zone?: string }>({});
 
   const next = () => {
@@ -34,10 +35,11 @@ export function CameraDataScreen() {
     keepCameraDraft({
       name: name.trim(),
       equipmentType,
-      channel: channel.trim() || null,
+      channel: null,
       zone: zone.trim(),
+      connection,
     });
-    router.push('/camaras/dispositivo');
+    router.push('/camaras/conexion');
   };
 
   return (
@@ -45,7 +47,7 @@ export function CameraDataScreen() {
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Datos de la cámara"
-        description="Describe la cámara para reconocer los eventos que genere."
+        description="Identifica la cámara que conectarás desde esta app."
         onBack={() => router.back()}
       />
       <View style={styles.form}>
@@ -72,14 +74,19 @@ export function CameraDataScreen() {
             ))}
           </View>
         </View>
-        <TextField
-          label="Canal o identificador"
-          placeholder="Canal 1"
-          density="compact"
-          value={channel}
-          maxLength={CHANNEL_MAX_LENGTH}
-          onChangeText={setChannel}
-        />
+        <View style={styles.connection}>
+          <Text style={styles.equipmentLabel}>Conexión de cámara</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Configurar conexión de la cámara"
+            onPress={next}
+            style={styles.connectionButton}
+          >
+            <Text style={styles.connectionText}>
+              {connection ? `${connection.host}:${connection.port}` : 'Configurar conexión'} ›
+            </Text>
+          </Pressable>
+        </View>
         <TextField
           label="Zona"
           placeholder="Entrada"
@@ -106,4 +113,14 @@ const styles = StyleSheet.create({
   equipmentLabel: { ...typography.signalLabel12Comfortable, color: palette.neutral[900] },
   chips: { flexDirection: 'row', gap: spacing[8] },
   chip: { flex: 1 },
+  connection: { gap: spacing[6] },
+  connectionButton: {
+    justifyContent: 'center',
+    minHeight: 48,
+    paddingHorizontal: spacing[16],
+    borderWidth: 1,
+    borderColor: palette.neutral[200],
+    borderRadius: radius[12],
+  },
+  connectionText: { ...typography.signalBody15, color: palette.neutral[500] },
 });

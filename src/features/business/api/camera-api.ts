@@ -4,6 +4,15 @@ export const EQUIPMENT_TYPES = ['ip', 'dvr', 'nvr'] as const;
 export type EquipmentType = (typeof EQUIPMENT_TYPES)[number];
 export type MonitoringStatus = 'pending' | 'monitored' | 'offline' | 'unknown';
 export type DeviceStatus = 'online' | 'offline' | 'unknown';
+export type TransmissionStatus = 'active' | 'paused';
+
+// Dirección de red de la cámara. La contraseña nunca se envía al backend.
+export type CameraConnection = {
+  host: string;
+  port: number;
+  path: string | null;
+  username: string | null;
+};
 
 export type Camera = {
   id: string;
@@ -14,6 +23,8 @@ export type Camera = {
   zone: string;
   monitoringStatus: MonitoringStatus;
   lastActivityAt: string | null;
+  connection: CameraConnection | null;
+  transmissionStatus: TransmissionStatus;
 };
 
 export type Device = { id: string; name: string; status: DeviceStatus };
@@ -28,6 +39,7 @@ export type CameraDraft = {
   equipmentType: EquipmentType;
   channel: string | null;
   zone: string;
+  connection: CameraConnection | null;
 };
 
 type CameraDto = {
@@ -39,6 +51,8 @@ type CameraDto = {
   zone: string;
   monitoring_status: MonitoringStatus;
   last_activity_at: string | null;
+  connection: CameraConnection | null;
+  transmission_status: TransmissionStatus;
 };
 
 const PAGE_LIMIT = 100;
@@ -54,6 +68,8 @@ function toCamera(dto: CameraDto | undefined): Camera {
     zone: dto.zone,
     monitoringStatus: dto.monitoring_status,
     lastActivityAt: dto.last_activity_at,
+    connection: dto.connection,
+    transmissionStatus: dto.transmission_status,
   };
 }
 
@@ -73,10 +89,10 @@ export async function fetchCamera(businessId: string, cameraId: string) {
   return toCamera(camera);
 }
 
-// CTX-REGISTER-CAMERA
+// CTX-REGISTER-CAMERA. Sin equipo (`null`), el backend asigna la app del negocio como transmisor.
 export async function registerCamera(
   businessId: string,
-  deviceId: string,
+  deviceId: string | null,
   draft: CameraDraft,
   idempotencyKey: string,
 ) {
@@ -88,9 +104,23 @@ export async function registerCamera(
       equipment_type: draft.equipmentType,
       channel: draft.channel,
       zone: draft.zone,
+      connection: draft.connection,
     },
     idempotencyKey,
   });
+  return toCamera(camera);
+}
+
+// CTX-CAMERA-TRANSMISSION. Pausar o reanudar es idempotente en el backend.
+export async function setCameraTransmission(
+  businessId: string,
+  cameraId: string,
+  transmissionStatus: TransmissionStatus,
+) {
+  const { camera } = await apiRequest<{ camera: CameraDto }>(
+    `/businesses/${businessId}/cameras/${cameraId}/transmission`,
+    { method: 'PATCH', body: { transmission_status: transmissionStatus } },
+  );
   return toCamera(camera);
 }
 

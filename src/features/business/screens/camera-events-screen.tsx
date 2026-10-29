@@ -41,7 +41,11 @@ export function CameraEventsScreen() {
         onRetry={cameraEvents.reload}
       />
       {cameraEvents.data && events.length === 0 && (
-        <Text style={styles.empty}>No hay eventos con esta prioridad.</Text>
+        <Text style={styles.empty}>
+          {filter === 'all'
+            ? 'Aún no hay eventos de esta cámara.'
+            : 'No hay eventos con esta prioridad.'}
+        </Text>
       )}
       {events.map((event) => (
         <EventRow

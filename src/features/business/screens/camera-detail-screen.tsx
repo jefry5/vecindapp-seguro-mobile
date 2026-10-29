@@ -18,7 +18,7 @@ import { fetchCamera, fetchDevice, setCameraTransmission } from '../api/camera-a
 import { cameraBadge, deviceStatusLabels, equipmentLabels } from '../camera-labels';
 import { QueryFeedback } from '../components/query-feedback';
 import { refreshCameras } from '../session/cameras-version';
-import { useCurrentBusiness } from '../session/current-business';
+import { loadCurrentBusiness, useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 24;
 const ICON_STROKE = 1.65;
@@ -51,6 +51,8 @@ export function CameraDetailScreen() {
     try {
       await setCameraTransmission(business.id, camera.id, paused ? 'active' : 'paused');
       refreshCameras();
+      // Inicio cuenta las cámaras en monitoreo: pausar o reanudar cambia ese resumen.
+      void loadCurrentBusiness(business.id).catch(() => undefined);
       detail.reload();
     } catch {
       setChangeFailed(true);

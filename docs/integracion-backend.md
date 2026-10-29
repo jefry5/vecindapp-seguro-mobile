@@ -72,7 +72,9 @@ solo cambia la decisión en el backend; la lista y el detalle muestran «Transmi
 
 **Pendiente:** el envío real de video desde la app todavía no existe (también lo indica el
 backend). «Iniciar transmisión» registra la cámara y su conexión; la cámara queda «Esperando
-confirmación» hasta que exista el transmisor. Por definir con el equipo cómo se hará la conexión y
+confirmación» hasta que exista el transmisor. Para pruebas, el backend con
+`VECINDAPP_SIMULATE_APP_TRANSMISSION=true` las da por conectadas (monitoreadas, equipo en línea)
+mientras no estén pausadas; por defecto está apagado. Por definir con el equipo cómo se hará la conexión y
 si se mantiene la opción de asignar un equipo local existente (NVR/DVR), que este flujo retiró.
 
 Verificado en el emulador con el backend real (28/10/2026): validaciones de datos y conexión,

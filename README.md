@@ -35,7 +35,6 @@ toma decisiones por su cuenta: **el backend autoriza** y la app refleja su respu
 - [Documentación](#documentación)
 - [Forma de trabajo](#forma-de-trabajo)
 - [Versiones](#versiones)
-- [Limitaciones conocidas](#limitaciones-conocidas)
 
 ## Funcionalidades
 
@@ -244,13 +243,3 @@ El diseño de referencia está en
 
 Antes de integrar las cámaras se guardó un respaldo de `dev` en la etiqueta
 `backup/dev-2026-10-28`.
-
-## Limitaciones conocidas
-
-- **Recuperación de contraseña:** no está disponible porque el backend aún no tiene sus endpoints.
-- **Conexión real con la cámara:** está por definir. Hoy la app registra la cámara y su conexión,
-  y en pruebas el backend la da por conectada.
-- **Sin probar:** iOS, TalkBack, el teclado de un dispositivo físico y la apertura de un aviso con
-  la app cerrada.
-- **Recursos de marca:** el icono y el splash son provisionales.
-- **Licencia:** está por definir.

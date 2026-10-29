@@ -128,7 +128,7 @@ export function CameraDetailScreen() {
                 style: 'value',
               },
               {
-                text: `Transmisor · ${detail.data.device.name} · ${deviceStatusLabels[detail.data.device.status]}`,
+                text: `Conexión · ${deviceStatusLabels[detail.data.device.status]}`,
                 style: detail.data.device.status === 'online' ? 'online' : 'muted',
               },
             ]}
@@ -140,7 +140,7 @@ export function CameraDetailScreen() {
               paused
                 ? 'Pausaste el envío de video'
                 : monitored
-                  ? 'Este dispositivo transmite'
+                  ? 'Cámara conectada'
                   : 'Esperando confirmación'
             }
             description={

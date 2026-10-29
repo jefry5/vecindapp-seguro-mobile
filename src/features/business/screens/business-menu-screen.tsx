@@ -73,12 +73,12 @@ export function BusinessMenuScreen() {
         }
       />
       <Text accessibilityRole="header" style={styles.groupTitle}>
-        Sistema local
+        Cámaras conectadas
       </Text>
       <ContextPanel
         tone="light"
         eyebrow="TU ESPACIO SEGURO"
-        title="Dispositivo de análisis"
+        title="Conexión de cámaras"
         description={`${deviceDescription}. Recibes alertas, metadatos y clips de tus cámaras.`}
         onPress={() => router.push('/negocio/equipo-local')}
       />

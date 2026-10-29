@@ -31,7 +31,7 @@ export function CameraEventsScreen() {
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Eventos de la cámara"
-        description={`${cameraEvents.data?.[0]?.camera.name ?? 'Cámara'} · eventos generados por el dispositivo local.`}
+        description={`${cameraEvents.data?.[0]?.camera.name ?? 'Cámara'} · eventos detectados en su video.`}
         onBack={() => router.back()}
       />
       <FilterRow options={filters} selected={filter} onSelect={setFilter} />

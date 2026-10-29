@@ -23,9 +23,9 @@ const architecture = [
     badge: 'Tu cámara',
   },
   {
-    title: 'Este dispositivo',
-    description: 'La app se conecta a la cámara con esos datos.',
-    badge: 'Esta app',
+    title: 'Conexión',
+    description: 'La app conecta la cámara con esos datos.',
+    badge: 'Conexión',
   },
   {
     title: 'Servicio y notificaciones',

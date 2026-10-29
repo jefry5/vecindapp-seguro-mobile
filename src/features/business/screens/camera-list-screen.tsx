@@ -52,7 +52,7 @@ export function CameraListScreen({ cameras }: { cameras: Camera[] }) {
       <ContextPanel
         tone="light"
         eyebrow="TU ESPACIO SEGURO"
-        title="Procesamiento en el negocio"
+        title="Cómo funciona"
         description="La app consulta estados, eventos y clips breves. No recibe transmisión continua."
       />
     </ScreenLayout>

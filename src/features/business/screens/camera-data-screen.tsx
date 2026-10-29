@@ -15,7 +15,7 @@ const NAME_MAX_LENGTH = 200;
 const ZONE_MAX_LENGTH = 100;
 
 const equipmentHints: Record<EquipmentType, string> = {
-  ip: 'Cámara que se conecta sola a la red del local.',
+  ip: 'Cámara que se conecta directamente a internet o a tu red.',
   dvr: 'Grabador de cámaras analógicas: usarás su dirección y el canal de esta cámara.',
   nvr: 'Grabador de cámaras IP: usarás su dirección y el canal de esta cámara.',
 };

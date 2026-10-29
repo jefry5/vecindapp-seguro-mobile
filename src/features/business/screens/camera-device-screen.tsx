@@ -74,14 +74,18 @@ export function CameraDeviceScreen() {
     >
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
-        title="Transmitir desde este dispositivo"
+        title="Conectar tu cámara"
         description="La app se conectará a tu cámara con los datos que ingresaste."
         onBack={() => router.back()}
       />
       <RecordCard
-        title="Este dispositivo"
-        description="App de VecindApp Seguro"
-        badge="Transmisor"
+        title={draft.name || 'Tu cámara'}
+        description={
+          draft.connection
+            ? `${draft.connection.host}:${draft.connection.port}`
+            : 'Datos de conexión pendientes'
+        }
+        badge="Tu cámara"
         tone="selected"
         icon={
           <ShieldIcon color={palette.midnight[900]} size={ICON_SIZE} strokeWidth={ICON_STROKE} />
@@ -103,8 +107,8 @@ export function CameraDeviceScreen() {
       <ContextPanel
         tone="light"
         eyebrow="TU ESPACIO SEGURO"
-        title="Transmisión en segundo plano"
-        description="Puedes usar otras apps mientras se envía el video. Mantén la conexión y el dispositivo con energía."
+        title="Después de conectar"
+        description="Verás su estado en Mis cámaras y recibirás avisos de lo que se detecte."
       />
     </ScreenLayout>
   );

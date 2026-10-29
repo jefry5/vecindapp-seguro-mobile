@@ -7,7 +7,7 @@ export const BUSINESS_START_TITLE = 'Tu ruta de inicio';
 export const businessStartSteps = [
   { title: 'Registra tu negocio', description: 'Datos y ubicación en un solo paso.' },
   { title: 'Añade una cámara', description: 'Elige la cámara de tu negocio.' },
-  { title: 'Vincula el equipo local', description: 'Activa el análisis en tu negocio.' },
+  { title: 'Activa el monitoreo', description: 'Tu cámara conectada empieza a vigilar.' },
 ] as const satisfies readonly RoadmapStep[];
 
 // Paso actual según el estado real: 4 significa que la ruta está completa.

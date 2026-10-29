@@ -15,6 +15,8 @@ export type TextFieldDensity = 'standard' | 'compact';
 type TextFieldProps = Omit<TextInputProps, 'style' | 'editable'> & {
   label: string;
   error?: string | null;
+  // Ayuda breve bajo el campo; el error la reemplaza.
+  hint?: string;
   disabled?: boolean;
   density?: TextFieldDensity;
 };
@@ -27,6 +29,7 @@ const densityStyles = {
 export function TextField({
   label,
   error,
+  hint,
   disabled = false,
   density = 'standard',
   onFocus,
@@ -55,7 +58,7 @@ export function TextField({
       <View style={[styles.container, { height: densityStyle.height }, borderStyle]}>
         <TextInput
           accessibilityLabel={label}
-          accessibilityHint={error ?? undefined}
+          accessibilityHint={error ?? hint}
           accessibilityState={{ disabled }}
           editable={!disabled}
           placeholderTextColor={palette.neutral[500]}
@@ -71,7 +74,11 @@ export function TextField({
           {...inputProps}
         />
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <Text style={styles.error}>{error}</Text>
+      ) : hint ? (
+        <Text style={styles.hint}>{hint}</Text>
+      ) : null}
     </View>
   );
 }
@@ -91,4 +98,5 @@ const styles = StyleSheet.create({
   disabled: { backgroundColor: palette.neutral[100] },
   input: { ...typography.signalBody15, color: palette.neutral[500], padding: 0 },
   error: { ...typography.signalBody12Relaxed, color: palette.danger[600] },
+  hint: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
 });

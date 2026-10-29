@@ -7,12 +7,18 @@ import { palette, radius, sizes, spacing, typography } from '@/shared/theme';
 
 import { EQUIPMENT_TYPES, type EquipmentType } from '../api/camera-api';
 import { equipmentLabels } from '../camera-labels';
-import { cameraDraft, keepCameraDraft } from '../drafts/camera-draft';
+import { cameraDraft, keepCameraDraft, useCameraDraft } from '../drafts/camera-draft';
 import { useCurrentBusiness } from '../session/current-business';
 
 // Límites de CameraCreateIn en el backend.
 const NAME_MAX_LENGTH = 200;
 const ZONE_MAX_LENGTH = 100;
+
+const equipmentHints: Record<EquipmentType, string> = {
+  ip: 'Cámara que se conecta sola a la red del local.',
+  dvr: 'Grabador de cámaras analógicas: usarás su dirección y el canal de esta cámara.',
+  nvr: 'Grabador de cámaras IP: usarás su dirección y el canal de esta cámara.',
+};
 
 export function CameraDataScreen() {
   const router = useRouter();
@@ -22,8 +28,24 @@ export function CameraDataScreen() {
   const [name, setName] = useState(initial?.name ?? '');
   const [equipmentType, setEquipmentType] = useState<EquipmentType>(initial?.equipmentType ?? 'ip');
   const [zone, setZone] = useState(initial?.zone ?? '');
-  const connection = initial?.connection ?? null;
+  // La conexión se guarda en otro paso: se lee del borrador para verla al volver.
+  const connection = useCameraDraft()?.connection ?? null;
   const [errors, setErrors] = useState<{ name?: string; zone?: string }>({});
+
+  const keepTyped = () =>
+    keepCameraDraft({
+      name: name.trim(),
+      equipmentType,
+      channel: null,
+      zone: zone.trim(),
+      connection,
+    });
+
+  // Configurar la conexión no exige completar antes el nombre ni la zona.
+  const configureConnection = () => {
+    keepTyped();
+    router.push({ pathname: '/camaras/conexion', params: { volver: '1' } });
+  };
 
   const next = () => {
     const missing = {
@@ -32,14 +54,8 @@ export function CameraDataScreen() {
     };
     setErrors(missing);
     if (missing.name || missing.zone) return;
-    keepCameraDraft({
-      name: name.trim(),
-      equipmentType,
-      channel: null,
-      zone: zone.trim(),
-      connection,
-    });
-    router.push('/camaras/conexion');
+    keepTyped();
+    router.push(connection ? '/camaras/dispositivo' : '/camaras/conexion');
   };
 
   return (
@@ -53,7 +69,8 @@ export function CameraDataScreen() {
       <View style={styles.form}>
         <TextField
           label="Nombre de la cámara"
-          placeholder="Entrada principal"
+          placeholder="Caja"
+          hint="Cómo la reconocerás en tus alertas."
           density="compact"
           value={name}
           maxLength={NAME_MAX_LENGTH}
@@ -73,23 +90,34 @@ export function CameraDataScreen() {
               </View>
             ))}
           </View>
+          <Text style={styles.hint}>{equipmentHints[equipmentType]}</Text>
         </View>
         <View style={styles.connection}>
           <Text style={styles.equipmentLabel}>Conexión de cámara</Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Configurar conexión de la cámara"
-            onPress={next}
+            accessibilityLabel={
+              connection
+                ? `Conexión ${connection.host} puerto ${connection.port}. Editar`
+                : 'Configurar conexión de la cámara'
+            }
+            onPress={configureConnection}
             style={styles.connectionButton}
           >
             <Text style={styles.connectionText}>
               {connection ? `${connection.host}:${connection.port}` : 'Configurar conexión'} ›
             </Text>
           </Pressable>
+          <Text style={styles.hint}>
+            {connection
+              ? 'Toca para revisar o cambiar los datos de acceso.'
+              : 'Dirección, puerto, ruta y usuario de la cámara.'}
+          </Text>
         </View>
         <TextField
           label="Zona"
-          placeholder="Entrada"
+          placeholder="Mostrador"
+          hint="El área que vigila; aparece en los avisos."
           density="compact"
           value={zone}
           maxLength={ZONE_MAX_LENGTH}
@@ -123,4 +151,5 @@ const styles = StyleSheet.create({
     borderRadius: radius[12],
   },
   connectionText: { ...typography.signalBody15, color: palette.neutral[500] },
+  hint: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
 });

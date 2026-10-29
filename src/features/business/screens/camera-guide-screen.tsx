@@ -10,6 +10,7 @@ import {
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
+import { discardCameraDraft } from '../drafts/camera-draft';
 import { useCurrentBusiness } from '../session/current-business';
 
 const SHIELD_HEIGHT = 22;
@@ -39,7 +40,16 @@ export function CameraGuideScreen() {
 
   return (
     <ScreenLayout
-      actions={<Button label="Continuar" onPress={() => router.push('/camaras/datos')} />}
+      actions={
+        <Button
+          label="Continuar"
+          onPress={() => {
+            // Cada alta empieza vacía aunque se haya abandonado una anterior.
+            discardCameraDraft();
+            router.push('/camaras/datos');
+          }}
+        />
+      }
     >
       <SectionHeader
         context="NEGOCIO · CÁMARAS"

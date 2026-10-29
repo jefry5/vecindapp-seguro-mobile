@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { useSyncExternalStore } from 'react';
 
 import { registerSignOutTask } from '@/features/auth';
 
@@ -11,19 +12,36 @@ const PASSWORD_INDEX_KEY = 'vecindapp.camera-passwords';
 // Datos del alta de cámara entre pasos (datos → conexión → transmisión). Solo en memoria.
 let draft: CameraDraft | null = null;
 let password: string | null = null;
+const listeners = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 
 export function keepCameraDraft(next: CameraDraft, nextPassword: string | null = password) {
   draft = next;
   password = nextPassword;
+  notify();
 }
 
 export function cameraDraft() {
   return draft;
 }
 
+// Las pantallas del alta se actualizan cuando otro paso cambia el borrador (p. ej. la conexión).
+export function useCameraDraft() {
+  return useSyncExternalStore(subscribe, cameraDraft);
+}
+
 export function discardCameraDraft() {
   draft = null;
   password = null;
+  notify();
 }
 
 async function storedCameraIds(): Promise<string[]> {

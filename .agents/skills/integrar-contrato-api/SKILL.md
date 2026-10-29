@@ -5,8 +5,11 @@ description: Integra la app con endpoints del backend de VecindApp Seguro según
 
 # Integrar contratos de API
 
-Estado actual: **no existe cliente HTTP, servicios, adaptadores ni gestión de estado/caché**.
-La primera actividad que integre un endpoint decide y crea lo mínimo necesario.
+Estado actual (ME-65): existe el cliente HTTP común `@/shared/api` (`apiRequest`, `ApiError`,
+`useIdempotencyKey`) y la sesión de `@/features/auth`, que le aporta el token y cierra la sesión
+ante un 401. Cada módulo crea su `api/` con funciones por operación (`AUTH-LOGIN`, …) y mapea los
+DTO del contrato a su modelo. No hay caché ni librería de estado. Pendientes para backend:
+[docs/pendientes-backend.md](../../../docs/pendientes-backend.md).
 
 ## Fuentes
 

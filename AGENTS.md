@@ -7,8 +7,13 @@ breve; el detalle vive en los documentos enlazados.
 
 App móvil única de VecindApp Seguro para los roles **negocio** y **autoridad**, con navegación y
 funciones según el rol. El backend y el modelo están en un repositorio Python independiente.
-Estado actual (ME-17): solo entorno configurado y una ruta técnica; **ninguna funcionalidad
-implementada**.
+Estado actual (ME-65, en curso): foundations, componentes base y navegación del acceso
+(`src/app/(auth)/`, `src/features/auth/`), del negocio (`src/app/(business)/`,
+`src/features/business/`) y de la autoridad (`src/app/autoridad/`, `src/features/authority/`).
+El **acceso está integrado con el backend** (login, registros, invitación, sesión y cierre); el
+cliente HTTP común vive en `src/shared/api/` y el rol lo decide el servidor. Negocio, cámaras, alertas,
+incidencias, decisiones y avisos también usan el backend; no queda contenido simulado. Las
+notificaciones push (`src/features/notifications/`) requieren compilación de desarrollo.
 
 ## Stack
 
@@ -25,7 +30,7 @@ No confíes en la memoria.
 ```
 src/app/        Rutas y layouts de Expo Router (solo declaración de rutas)
 src/features/   Módulos de producto (se crean al necesitarse; ver src/features/README.md)
-src/shared/     Código usado por 2+ módulos (aún no existe; crear cuando haga falta)
+src/shared/     Código usado por 2+ módulos: theme/ (foundations) y components/ (componentes base)
 src/env.d.ts    Tipos de variables EXPO_PUBLIC_*
 assets/         Recursos estáticos (iconos/splash provisionales)
 docs/           Documentación del proyecto
@@ -52,14 +57,20 @@ npm run check             # lint + typecheck + format:check
 
 - TypeScript estricto (`strict`, `noUncheckedIndexedAccess`). Sin `any` ni `@ts-ignore` sin
   justificación escrita.
+- Código autodescriptivo: nombres claros antes que comentarios. Comenta solo lo que el código no
+  explica por sí mismo (un porqué no evidente), en una línea breve y directa.
 - Componentes funcionales y hooks. Respeta las reglas de hooks (lint las verifica). React Compiler
   está activo: no añadas `useMemo`/`useCallback` por defecto.
 - Imports internos con alias `@/` (`@/features/...`, `@/assets/...`); relativos solo dentro del
   mismo módulo. Nombres de archivo en `kebab-case`.
-- Estilos con `StyleSheet.create`. No hay sistema visual ni tokens de marca todavía: no los
-  inventes; se definirán desde Figma.
+- Estilos con `StyleSheet.create` usando los tokens de `@/shared/theme` (color, tipografía,
+  espaciado, radios, sombras, tamaños), extraídos de Figma. No uses valores visuales fijos ni
+  inventes tokens: si falta uno, se define primero en Figma. Detalle: `src/shared/theme/README.md`.
 - **Componentes compartidos**: extrae a `src/shared/` solo cuando dos o más módulos lo usan de
-  verdad. No crees componentes, hooks o servicios genéricos «por si acaso».
+  verdad. No crees componentes, hooks o servicios genéricos «por si acaso». Los componentes base
+  de Figma ya existen en `@/shared/components`: reutilízalos antes de crear otros. Excepción
+  acordada en ME-65: el cliente HTTP común (`@/shared/api`) vive en `shared/` desde el primer
+  módulo integrado, porque la sesión lo alimenta para toda la app.
 
 ## Expo Router
 
@@ -68,7 +79,13 @@ npm run check             # lint + typecheck + format:check
 - Los archivos de ruta solo importan y renderizan pantallas de `src/features/`; la lógica de negocio
   no vive en `src/app/`.
 - No inventes rutas del producto ni la navegación por roles: se definen en su actividad y diseño.
-- `src/app/index.tsx` es una ruta técnica temporal de ME-17; se reemplazará.
+- `src/app/(auth)/` declara el acceso (bienvenida, inicio de sesión, recuperación y registro).
+- `src/app/(business)/` declara las pestañas del negocio (`expo-router/ui`): Inicio, Cámaras,
+  Alertas y Negocio. Cámaras, Alertas y Negocio tienen su propia pila con `index` como ancla; al
+  navegar desde otra pestaña usa `withAnchor: true` para que la lista quede debajo.
+- `src/app/autoridad/` declara las pestañas de la autoridad en `(tabs)/` (Inicio, Incidencias,
+  Historial y Cuenta) y la guía de revisión fuera de ellas. Cómo añadir pantallas y volver atrás:
+  [docs/navegacion.md](docs/navegacion.md).
 
 ## Dependencias y configuración
 

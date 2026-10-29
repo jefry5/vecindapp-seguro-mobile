@@ -75,7 +75,7 @@ export function CameraDeviceScreen() {
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Transmitir desde este dispositivo"
-        description="Esta app recibirá el video de tu cámara y lo enviará al servicio."
+        description="La app se conectará a tu cámara con los datos que ingresaste."
         onBack={() => router.back()}
       />
       <RecordCard
@@ -88,8 +88,8 @@ export function CameraDeviceScreen() {
         }
       />
       <RecordCard
-        title="Red de la cámara"
-        description="Misma red de la cámara e internet"
+        title="Conexión a internet"
+        description="Necesaria para conectar la cámara"
         badge="Requisito"
         icon={
           <CameraIcon

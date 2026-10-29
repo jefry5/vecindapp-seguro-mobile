@@ -16,14 +16,20 @@ const SHIELD_HEIGHT = 22;
 const SHIELD_STROKE = 2;
 
 const architecture = [
-  { title: 'Cámara IP, DVR o NVR', description: 'Conectada a la misma red que este celular.' },
+  {
+    title: 'Cámara IP, DVR o NVR',
+    description: 'Necesitas su dirección, usuario y contraseña.',
+    badge: 'Tu cámara',
+  },
   {
     title: 'Este dispositivo',
-    description: 'Recibe el video de la cámara y lo envía al servicio.',
+    description: 'La app se conecta a la cámara con esos datos.',
+    badge: 'Esta app',
   },
   {
     title: 'Servicio y notificaciones',
-    description: 'Analiza el video y te avisa con clips breves.',
+    description: 'Te avisa con eventos y clips breves.',
+    badge: 'Avisos',
   },
 ] as const;
 
@@ -45,14 +51,14 @@ export function CameraGuideScreen() {
         tone="dark"
         eyebrow="TU ESPACIO SEGURO"
         title="La app registra la cámara"
-        description="Esta app transmite el video de tu cámara al servicio, que lo analiza. Recibes eventos, estados y clips de evidencia."
+        description="La app se conecta a tu cámara con sus datos de acceso. Recibes eventos, estados y clips de evidencia."
       />
       {architecture.map((item) => (
         <RecordCard
           key={item.title}
           title={item.title}
           description={item.description}
-          badge="Red local"
+          badge={item.badge}
           icon={
             <ShieldIcon
               color={palette.midnight[900]}

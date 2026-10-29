@@ -16,6 +16,7 @@ import { palette } from '@/shared/theme';
 
 import { registerCamera } from '../api/camera-api';
 import { cameraDraft, discardCameraDraft, keepCameraPassword } from '../drafts/camera-draft';
+import { refreshCameras } from '../session/cameras-version';
 import { loadCurrentBusiness, useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 22;
@@ -47,7 +48,10 @@ export function CameraDeviceScreen() {
       await keepCameraPassword(camera.id);
       discardCameraDraft();
       void loadCurrentBusiness(business.id).catch(() => undefined);
-      router.replace({ pathname: '/camaras/registrada', params: { camaraId: camera.id } });
+      refreshCameras();
+      // Los pasos del alta se cierran: volver no debe permitir registrar la misma cámara otra vez.
+      router.dismissTo('/camaras');
+      router.push({ pathname: '/camaras/registrada', params: { camaraId: camera.id } });
     } catch {
       setFailed(true);
     } finally {

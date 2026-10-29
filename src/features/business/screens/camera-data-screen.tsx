@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, FilterChip, ScreenLayout, SectionHeader, TextField } from '@/shared/components';
-import { palette, radius, spacing, typography } from '@/shared/theme';
+import { palette, radius, sizes, spacing, typography } from '@/shared/theme';
 
 import { EQUIPMENT_TYPES, type EquipmentType } from '../api/camera-api';
 import { equipmentLabels } from '../camera-labels';
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   connection: { gap: spacing[6] },
   connectionButton: {
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: sizes.minTouchTarget,
     paddingHorizontal: spacing[16],
     borderWidth: 1,
     borderColor: palette.neutral[200],

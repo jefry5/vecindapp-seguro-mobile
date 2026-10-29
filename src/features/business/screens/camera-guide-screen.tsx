@@ -16,9 +16,15 @@ const SHIELD_HEIGHT = 22;
 const SHIELD_STROKE = 2;
 
 const architecture = [
-  { title: 'Cámara IP, DVR o NVR', description: 'El video permanece en la red local.' },
-  { title: 'Dispositivo local', description: 'Recibe video, ejecuta la IA y genera eventos.' },
-  { title: 'API y notificaciones', description: 'Envían eventos y clips breves a la app.' },
+  { title: 'Cámara IP, DVR o NVR', description: 'Conectada a la misma red que este celular.' },
+  {
+    title: 'Este dispositivo',
+    description: 'Recibe el video de la cámara y lo envía al servicio.',
+  },
+  {
+    title: 'Servicio y notificaciones',
+    description: 'Analiza el video y te avisa con clips breves.',
+  },
 ] as const;
 
 export function CameraGuideScreen() {
@@ -39,7 +45,7 @@ export function CameraGuideScreen() {
         tone="dark"
         eyebrow="TU ESPACIO SEGURO"
         title="La app registra la cámara"
-        description="El video se analiza en un dispositivo local del negocio. La app recibe eventos, estados y clips de evidencia."
+        description="Esta app transmite el video de tu cámara al servicio, que lo analiza. Recibes eventos, estados y clips de evidencia."
       />
       {architecture.map((item) => (
         <RecordCard

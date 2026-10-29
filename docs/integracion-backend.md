@@ -54,19 +54,30 @@ ubicación, nombre real en Inicio y edición del nombre.
 
 ### Equipos y cámaras (B2)
 
-| Operación           | Método y ruta                                    | Pantalla                                      |
-| ------------------- | ------------------------------------------------ | --------------------------------------------- |
-| CTX-CAMERAS         | `GET /api/v1/businesses/{id}/cameras?limit=100`  | Mis cámaras (vacía o lista)                   |
-| CTX-DEVICES         | `GET /api/v1/businesses/{id}/devices`            | Asignar dispositivo local                     |
-| CTX-REGISTER-CAMERA | `POST /api/v1/businesses/{id}/cameras`           | Asignar dispositivo local (`Idempotency-Key`) |
-| CTX-CAMERA-GET      | `GET /api/v1/businesses/{id}/cameras/{cameraId}` | Detalle de cámara                             |
-| CTX-DEVICE-GET      | `GET /api/v1/businesses/{id}/devices/{deviceId}` | Detalle de cámara y Equipo local              |
+| Operación                | Método y ruta                                                   | Pantalla                                 |
+| ------------------------ | --------------------------------------------------------------- | ---------------------------------------- |
+| CTX-CAMERAS              | `GET /api/v1/businesses/{id}/cameras?limit=100`                 | Mis cámaras (vacía o lista)              |
+| CTX-REGISTER-CAMERA      | `POST /api/v1/businesses/{id}/cameras`                          | Transmitir desde este dispositivo        |
+| CTX-CAMERA-GET           | `GET /api/v1/businesses/{id}/cameras/{cameraId}`                | Detalle de cámara                        |
+| CTX-CAMERA-TRANSMISSION  | `PATCH /api/v1/businesses/{id}/cameras/{cameraId}/transmission` | Detalle: «Pausar / Reanudar transmisión» |
+| CTX-DEVICES / DEVICE-GET | `GET /api/v1/businesses/{id}/devices[/{deviceId}]`              | Mi negocio, Equipo local y Detalle       |
 
-Las consultas usan `useApiQuery` (`@/shared/api`) con carga, error y «Reintentar». La API no da de
-alta equipos (`services.admin create-device`), así que el alta de cámara de extremo a extremo
-se verificó creando un equipo con `services.admin create-device` para la cuenta QA: equipo
-real seleccionado, cámara creada y su detalle. Verificado con el backend real: lista vacía,
-paso de equipo sin equipos y Equipo local sin vincular. Los eventos de la cámara siguen simulados.
+**Cámara transmitida desde la app** (rama del backend `feature/ME-65-camera-transmitter`,
+migración `0003`): el alta pide datos → «Conectar cámara» (IP o dominio, puerto, ruta, usuario y
+contraseña) → «Transmitir desde este dispositivo». Se envía sin `device_id`, así que el backend la
+asigna al equipo «Este dispositivo (app)». La contraseña **no se envía**: queda en SecureStore del
+celular y se borra al cerrar sesión. Al terminar, los pasos del alta se cierran (volver no permite
+registrar la misma cámara dos veces) y la lista de cámaras se vuelve a consultar. Pausar o reanudar
+solo cambia la decisión en el backend; la lista y el detalle muestran «Transmisión pausada».
+
+**Pendiente:** el envío real de video desde la app todavía no existe (también lo indica el
+backend). «Iniciar transmisión» registra la cámara y su conexión; la cámara queda «Esperando
+confirmación» hasta que exista el transmisor. Por definir con el equipo cómo se hará la conexión y
+si se mantiene la opción de asignar un equipo local existente (NVR/DVR), que este flujo retiró.
+
+Verificado en el emulador con el backend real (28/10/2026): validaciones de datos y conexión,
+alta (201) con host, puerto, ruta y usuario guardados y sin contraseña en la base, volver tras el
+alta lleva a «Mis cámaras» con la cámara nueva, y pausa/reanudación reflejadas en detalle y lista.
 
 ### Eventos del negocio (E1)
 

@@ -15,8 +15,9 @@ import {
 import { palette } from '@/shared/theme';
 
 import { fetchCamera, fetchDevice, setCameraTransmission } from '../api/camera-api';
-import { deviceStatusLabels, equipmentLabels, monitoringBadges } from '../camera-labels';
+import { cameraBadge, deviceStatusLabels, equipmentLabels } from '../camera-labels';
 import { QueryFeedback } from '../components/query-feedback';
+import { refreshCameras } from '../session/cameras-version';
 import { useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 24;
@@ -49,6 +50,7 @@ export function CameraDetailScreen() {
     setChangeFailed(false);
     try {
       await setCameraTransmission(business.id, camera.id, paused ? 'active' : 'paused');
+      refreshCameras();
       detail.reload();
     } catch {
       setChangeFailed(true);
@@ -103,9 +105,7 @@ export function CameraDetailScreen() {
           <RecordCard
             title={detail.data.camera.name}
             description={`${business?.name ?? ''} · Zona: ${detail.data.camera.zone}`}
-            {...(paused
-              ? { badge: 'Transmisión pausada', tone: 'neutral' as const }
-              : monitoringBadges[detail.data.camera.monitoringStatus])}
+            {...cameraBadge(detail.data.camera)}
             icon={
               <CameraIcon
                 color={palette.neutral[500]}

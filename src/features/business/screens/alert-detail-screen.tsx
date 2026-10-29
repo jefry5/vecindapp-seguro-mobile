@@ -102,7 +102,7 @@ const decisionSteps = {
 function ReviewedAlert({ event, onOpenEvidence }: AlertViewProps) {
   const router = useRouter();
   const steps: InfoRow[] = [
-    { text: '1 · Detectada por el dispositivo local', style: 'step' },
+    { text: '1 · Detectada en el video de la cámara', style: 'step' },
     { text: '2 · Alerta enviada a la app', style: 'step' },
     { text: '3 · Evidencia revisada por la autoridad', style: 'step' },
   ];

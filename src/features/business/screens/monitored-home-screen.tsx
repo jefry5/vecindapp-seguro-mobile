@@ -31,7 +31,7 @@ export function MonitoredHomeScreen() {
         tone="dark"
         eyebrow={monitoring ? 'MONITOREO ACTIVO' : 'MONITOREO EN PAUSA'}
         title={monitoring ? 'Tu negocio está conectado' : 'Ninguna cámara está en monitoreo'}
-        description={`${monitoring ? plural(cameraCount, 'cámara en monitoreo', 'cámaras en monitoreo') : 'Revisa el equipo local en Negocio'}. Tienes ${plural(alertCount, 'alerta', 'alertas')} por consultar.`}
+        description={`${monitoring ? plural(cameraCount, 'cámara en monitoreo', 'cámaras en monitoreo') : 'Revisa el estado de tus cámaras'}. Tienes ${plural(alertCount, 'alerta', 'alertas')} por consultar.`}
       />
       <View style={styles.metrics}>
         <Metric value={cameraCount} label="Cámaras activas" />

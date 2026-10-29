@@ -30,7 +30,7 @@ export function HomeScreen() {
         </Text>
         <Text style={styles.description}>
           {businessName
-            ? 'El análisis del video ocurre en tu negocio.'
+            ? 'Conecta tus cámaras para empezar.'
             : 'Tu cuenta está lista. Avanza a tu ritmo.'}
         </Text>
       </View>
@@ -38,7 +38,7 @@ export function HomeScreen() {
         <GuidedStartCard
           eyebrow="TU NEGOCIO YA ESTÁ REGISTRADO"
           title="Activa tu espacio seguro"
-          description="Añade tu primera cámara y vincula el equipo local para empezar."
+          description="Añade tu primera cámara y conéctala para empezar."
           actionLabel="Añadir mi primera cámara"
           onAction={() => router.push('/camaras/como-funciona', { withAnchor: true })}
         />

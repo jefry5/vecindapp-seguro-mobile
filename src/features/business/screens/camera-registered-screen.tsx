@@ -37,7 +37,7 @@ export function CameraRegisteredScreen() {
       <ResultState
         tone="pending"
         title="Cámara registrada"
-        description="Vinculación pendiente. El dispositivo local debe confirmar la conexión para iniciar el monitoreo."
+        description="Esperando confirmación de la conexión con la cámara."
         icon={
           <ClockIcon
             color={palette.brand[600]}

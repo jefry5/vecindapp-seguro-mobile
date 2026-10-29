@@ -1,9 +1,10 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { useApiQuery, useIdempotencyKey } from '@/shared/api';
+import { useIdempotencyKey } from '@/shared/api';
 import {
   Button,
+  CameraIcon,
   ContextPanel,
   FeedbackToast,
   RecordCard,
@@ -13,45 +14,44 @@ import {
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-import { fetchDevices, registerCamera } from '../api/camera-api';
-import { deviceStatusLabels } from '../camera-labels';
-import { QueryFeedback } from '../components/query-feedback';
-import { cameraDraft, discardCameraDraft } from '../drafts/camera-draft';
+import { registerCamera } from '../api/camera-api';
+import { cameraDraft, discardCameraDraft, keepCameraPassword } from '../drafts/camera-draft';
+import { refreshCameras } from '../session/cameras-version';
 import { loadCurrentBusiness, useCurrentBusiness } from '../session/current-business';
 
-const SHIELD_HEIGHT = 22;
-const SHIELD_STROKE = 2;
+const ICON_SIZE = 22;
+const ICON_STROKE = 2;
 
 const REGISTER_FAILED = {
   tone: 'error' as const,
   title: 'No pudimos registrar la cámara',
-  description: 'Revisa tu conexión e inténtalo de nuevo.',
+  description: 'Revisa tu conexión e inténtalo de nuevo. Tus datos se conservan.',
 };
 
+// S05 · Transmitir desde este dispositivo: la app del negocio es el transmisor de la cámara.
 export function CameraDeviceScreen() {
   const router = useRouter();
   const business = useCurrentBusiness();
   const [draft] = useState(cameraDraft);
-  const devices = useApiQuery(() => fetchDevices(business?.id ?? ''), business?.id ?? null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const idempotencyKeyFor = useIdempotencyKey();
 
   if (!draft) return <Redirect href="/camaras/datos" />;
 
-  const deviceId = selectedId ?? devices.data?.[0]?.id ?? null;
-
-  const register = async () => {
-    if (!business || !deviceId || saving) return;
+  const start = async () => {
+    if (!business || saving) return;
     setSaving(true);
     setFailed(false);
     try {
-      const payload = { deviceId, ...draft };
-      const camera = await registerCamera(business.id, deviceId, draft, idempotencyKeyFor(payload));
+      const camera = await registerCamera(business.id, null, draft, idempotencyKeyFor(draft));
+      await keepCameraPassword(camera.id);
       discardCameraDraft();
       void loadCurrentBusiness(business.id).catch(() => undefined);
-      router.replace({ pathname: '/camaras/registrada', params: { camaraId: camera.id } });
+      refreshCameras();
+      // Los pasos del alta se cierran: volver no debe permitir registrar la misma cámara otra vez.
+      router.dismissTo('/camaras');
+      router.push({ pathname: '/camaras/registrada', params: { camaraId: camera.id } });
     } catch {
       setFailed(true);
     } finally {
@@ -65,46 +65,50 @@ export function CameraDeviceScreen() {
         <>
           {failed && <FeedbackToast {...REGISTER_FAILED} onDismiss={() => setFailed(false)} />}
           <Button
-            label={saving ? 'Registrando…' : 'Registrar cámara'}
-            disabled={!deviceId || saving}
-            onPress={register}
+            label={saving ? 'Registrando…' : 'Iniciar transmisión'}
+            disabled={!business || saving}
+            onPress={start}
           />
         </>
       }
     >
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
-        title="Asignar dispositivo local"
-        description="Selecciona el equipo del negocio que procesará esta cámara."
+        title="Conectar tu cámara"
+        description="La app se conectará a tu cámara con los datos que ingresaste."
         onBack={() => router.back()}
       />
-      <QueryFeedback loading={devices.loading} error={devices.error} onRetry={devices.reload} />
-      {devices.data?.map((device) => {
-        const selected = device.id === deviceId;
-        return (
-          <RecordCard
-            key={device.id}
-            title={device.name}
-            description={deviceStatusLabels[device.status]}
-            badge={selected ? 'Seleccionado' : 'Seleccionar'}
-            tone={selected ? 'selected' : device.status === 'online' ? 'neutral' : 'unavailable'}
-            showChevron={selected}
-            onPress={() => setSelectedId(device.id)}
-            icon={
-              <ShieldIcon
-                color={palette.midnight[900]}
-                size={SHIELD_HEIGHT}
-                strokeWidth={SHIELD_STROKE}
-              />
-            }
+      <RecordCard
+        title={draft.name || 'Tu cámara'}
+        description={
+          draft.connection
+            ? `${draft.connection.host}:${draft.connection.port}`
+            : 'Datos de conexión pendientes'
+        }
+        badge="Tu cámara"
+        tone="selected"
+        icon={
+          <ShieldIcon color={palette.midnight[900]} size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+        }
+      />
+      <RecordCard
+        title="Conexión a internet"
+        description="Necesaria para conectar la cámara"
+        badge="Requisito"
+        icon={
+          <CameraIcon
+            color={palette.midnight[900]}
+            accentColor={palette.midnight[900]}
+            size={ICON_SIZE}
+            strokeWidth={ICON_STROKE}
           />
-        );
-      })}
+        }
+      />
       <ContextPanel
         tone="light"
         eyebrow="TU ESPACIO SEGURO"
-        title="¿No aparece tu dispositivo?"
-        description="Comprueba que esté encendido y vinculado al negocio."
+        title="Después de conectar"
+        description="Verás su estado en Mis cámaras y recibirás avisos de lo que se detecte."
       />
     </ScreenLayout>
   );

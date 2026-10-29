@@ -14,8 +14,9 @@ import { palette, typography } from '@/shared/theme';
 
 import { useApiQuery } from '@/shared/api';
 
-import { fetchMainDevice } from '../api/camera-api';
+import { fetchDevicesOverview } from '../api/camera-api';
 import { deviceStatusLabels } from '../camera-labels';
+import { useCamerasVersion } from '../session/cameras-version';
 import { useCurrentBusiness } from '../session/current-business';
 
 const ICON_SIZE = 24;
@@ -26,15 +27,22 @@ export function BusinessMenuScreen() {
   const router = useRouter();
   const business = useCurrentBusiness();
   const businessName = business?.name ?? null;
-  const device = useApiQuery(() => fetchMainDevice(business?.id ?? ''), business?.id ?? null);
-  const cameraCount = device.data?.cameras.length ?? 0;
-  const deviceDescription = device.error
-    ? 'No pudimos consultar el equipo. Toca para reintentar.'
-    : device.loading
-      ? 'Consultando el equipo…'
-      : device.data
-        ? `${deviceStatusLabels[device.data.device.status]} · ${
-            cameraCount > 0 ? `${cameraCount} cámaras asociadas` : 'sin cámaras asociadas'
+  // Se vuelve a consultar al registrar o pausar cámaras.
+  const camerasVersion = useCamerasVersion();
+  const overview = useApiQuery(
+    () => fetchDevicesOverview(business?.id ?? ''),
+    business ? `${business.id}@${camerasVersion}` : null,
+  );
+  const cameraCount = overview.data?.cameraCount ?? 0;
+  const deviceDescription = overview.error
+    ? 'No pudimos consultar el equipo'
+    : overview.loading && !overview.data
+      ? 'Consultando el equipo'
+      : overview.data
+        ? `${deviceStatusLabels[overview.data.status]} · ${
+            cameraCount === 0
+              ? 'sin cámaras asociadas'
+              : `${cameraCount} ${cameraCount === 1 ? 'cámara asociada' : 'cámaras asociadas'}`
           }`
         : 'Aún no hay un equipo vinculado';
   const storeIcon = (
@@ -65,13 +73,13 @@ export function BusinessMenuScreen() {
         }
       />
       <Text accessibilityRole="header" style={styles.groupTitle}>
-        Sistema local
+        Cámaras conectadas
       </Text>
       <ContextPanel
         tone="light"
         eyebrow="TU ESPACIO SEGURO"
-        title="Dispositivo de análisis"
-        description={`${deviceDescription}. La detección se ejecuta en el negocio; la app recibe alertas, metadatos y clips.`}
+        title="Conexión de cámaras"
+        description={`${deviceDescription}. Recibes alertas, metadatos y clips de tus cámaras.`}
         onPress={() => router.push('/negocio/equipo-local')}
       />
       <RecordCard

@@ -11,7 +11,7 @@ import {
 import { palette } from '@/shared/theme';
 
 import type { Camera } from '../api/camera-api';
-import { equipmentLabels, monitoringBadges } from '../camera-labels';
+import { cameraBadge, equipmentLabels } from '../camera-labels';
 
 const ICON_SIZE = 24;
 const ICON_STROKE = 1.65;
@@ -28,14 +28,14 @@ export function CameraListScreen({ cameras }: { cameras: Camera[] }) {
       <SectionHeader
         context="NEGOCIO · CÁMARAS"
         title="Mis cámaras"
-        description="El video permanece en la red local del negocio."
+        description="Consulta el estado de las cámaras de tu negocio."
       />
       {cameras.map((camera) => (
         <RecordCard
           key={camera.id}
           title={camera.name}
           description={`Cámara ${equipmentLabels[camera.equipmentType]} · zona ${camera.zone}`}
-          {...monitoringBadges[camera.monitoringStatus]}
+          {...cameraBadge(camera)}
           icon={
             <CameraIcon
               color={palette.neutral[500]}
@@ -52,7 +52,7 @@ export function CameraListScreen({ cameras }: { cameras: Camera[] }) {
       <ContextPanel
         tone="light"
         eyebrow="TU ESPACIO SEGURO"
-        title="Procesamiento en el negocio"
+        title="Cómo funciona"
         description="La app consulta estados, eventos y clips breves. No recibe transmisión continua."
       />
     </ScreenLayout>

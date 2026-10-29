@@ -34,7 +34,7 @@ export function ReviewTimeline({ activity }: { activity: EventDetail['activity']
       </Text>
       {[...activity].reverse().map((entry, index) => {
         const label = labelFor(entry);
-        const author = entry.actorName ?? 'Dispositivo local';
+        const author = entry.actorName ?? 'Detección automática';
         const time = formatEventTime(entry.occurredAt);
         return (
           <View

@@ -33,33 +33,33 @@ export function LocalDeviceScreen() {
       inset="comfortable"
       actions={
         <Button
-          label="Ver guía del equipo"
+          label="Ver cómo se conecta una cámara"
           onPress={() => router.push('/camaras/como-funciona', { withAnchor: true })}
         />
       }
     >
       <SectionHeader
         context="NEGOCIO · CUENTA"
-        title="Equipo local"
-        description="Consulta el equipo que analiza las cámaras de tu negocio."
+        title="Conexión de cámaras"
+        description="Consulta el estado de la conexión de tus cámaras."
         onBack={() => router.back()}
       />
       <QueryFeedback loading={main.loading} error={main.error} onRetry={main.reload} />
       {main.data === null && !main.loading && !main.error && (
         <ContextPanel
           tone="light"
-          eyebrow="PROCESAMIENTO LOCAL"
-          title="Aún no hay un equipo vinculado"
-          description="El equipo local se vincula a tu negocio durante la instalación."
+          eyebrow="CONEXIÓN"
+          title="Aún no hay cámaras conectadas"
+          description="Registra una cámara con sus datos de acceso para conectarla."
         />
       )}
       {main.data && (
         <>
           <ContextPanel
             tone="dark"
-            eyebrow="PROCESAMIENTO LOCAL"
-            title={main.data.device.name}
-            description={deviceStatusLabels[main.data.device.status]}
+            eyebrow="CONEXIÓN"
+            title={deviceStatusLabels[main.data.device.status]}
+            description="Estado de la conexión de tus cámaras con el servicio."
           />
           <RecordCard
             title="Cámaras asociadas"
@@ -68,15 +68,19 @@ export function LocalDeviceScreen() {
                 ? cameras.map((camera) => camera.name).join(' · ')
                 : 'Aún no tienes cámaras asociadas'
             }
-            badge={cameras.length > 0 ? `${cameras.length} cámaras` : 'Sin cámaras'}
+            badge={
+              cameras.length === 0
+                ? 'Sin cámaras'
+                : `${cameras.length} ${cameras.length === 1 ? 'cámara' : 'cámaras'}`
+            }
             icon={shieldIcon}
           />
         </>
       )}
       <RecordCard
-        title="Cómo se procesa el video"
-        description="El análisis ocurre en este equipo. La app consulta eventos y clips."
-        badge="Red local"
+        title="Cómo funciona"
+        description="Tu cámara se conecta al servicio, que analiza el video. La app consulta eventos y clips."
+        badge="Conexión"
         icon={shieldIcon}
       />
     </ScreenLayout>

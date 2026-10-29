@@ -139,8 +139,27 @@ export async function fetchDevice(businessId: string, deviceId: string) {
   };
 }
 
-// El diseño muestra un único equipo: el primero del negocio.
+// Un estado de equipo por negocio: en línea si alguno lo está; si no, sin conexión si alguno
+// lo reporta; si no, desconocido.
+function overallStatus(devices: Device[]): DeviceStatus {
+  if (devices.some((device) => device.status === 'online')) return 'online';
+  if (devices.some((device) => device.status === 'offline')) return 'offline';
+  return 'unknown';
+}
+
+// El diseño muestra un único equipo: el que está en línea o, si ninguno, el primero.
 export async function fetchMainDevice(businessId: string) {
-  const [first] = await fetchDevices(businessId);
-  return first ? fetchDevice(businessId, first.id) : null;
+  const devices = await fetchDevices(businessId);
+  const main = devices.find((device) => device.status === 'online') ?? devices[0];
+  return main ? fetchDevice(businessId, main.id) : null;
+}
+
+// Resumen para «Mi negocio»: estado de los equipos y cámaras de todo el negocio.
+export async function fetchDevicesOverview(businessId: string) {
+  const [devices, cameras] = await Promise.all([
+    fetchDevices(businessId),
+    fetchCameras(businessId),
+  ]);
+  if (devices.length === 0) return null;
+  return { status: overallStatus(devices), cameraCount: cameras.length };
 }

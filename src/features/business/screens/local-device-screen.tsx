@@ -68,7 +68,11 @@ export function LocalDeviceScreen() {
                 ? cameras.map((camera) => camera.name).join(' · ')
                 : 'Aún no tienes cámaras asociadas'
             }
-            badge={cameras.length > 0 ? `${cameras.length} cámaras` : 'Sin cámaras'}
+            badge={
+              cameras.length === 0
+                ? 'Sin cámaras'
+                : `${cameras.length} ${cameras.length === 1 ? 'cámara' : 'cámaras'}`
+            }
             icon={shieldIcon}
           />
         </>

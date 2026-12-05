@@ -11,6 +11,7 @@ import {
 } from '@/features/events';
 import {
   AlertCard,
+  BellIcon,
   EmptyNote,
   HeroHeader,
   HeroMetric,
@@ -18,6 +19,7 @@ import {
   MenuRow,
   QueryFeedback,
   ScreenLayout,
+  ShieldAlertIcon,
   ShieldIcon,
 } from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
@@ -45,8 +47,23 @@ export function AuthorityHomeScreen() {
           subtitle="Revisa la evidencia antes de decidir."
         >
           <View style={styles.metrics}>
-            <HeroMetric value={pending.length} label="Pendientes" />
-            <HeroMetric value={urgent.length} label="Urgentes" alert={urgent.length > 0} />
+            <HeroMetric
+              value={events.data ? pending.length : null}
+              label="Pendientes"
+              icon={<BellIcon color={palette.signal[100]} size={18} strokeWidth={1.8} />}
+            />
+            <HeroMetric
+              value={events.data ? urgent.length : null}
+              label="Urgentes"
+              alert={urgent.length > 0}
+              icon={
+                <ShieldAlertIcon
+                  color={urgent.length > 0 ? palette.critical[500] : palette.signal[100]}
+                  size={18}
+                  strokeWidth={1.8}
+                />
+              }
+            />
           </View>
         </HeroHeader>
       }

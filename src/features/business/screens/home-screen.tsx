@@ -1,10 +1,24 @@
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { BrandHeader, GuidedStartCard, ScreenLayout, StartRoadmap } from '@/shared/components';
+import { useSession } from '@/features/auth';
+
+import {
+  BrandHeader,
+  GuidedStartCard,
+  HeroSkeleton,
+  QueryFeedback,
+  ScreenLayout,
+  StartRoadmap,
+} from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
 
-import { useBusinessSummary, useCurrentBusiness } from '../session/current-business';
+import {
+  loadCurrentBusiness,
+  useBusinessSummary,
+  useCurrentBusiness,
+} from '../session/current-business';
 import { MonitoredHomeScreen } from './monitored-home-screen';
 import { BUSINESS_START_TITLE, businessStartStep, businessStartSteps } from '../start-steps';
 
@@ -13,8 +27,30 @@ export function HomeScreen() {
   const businessName = useCurrentBusiness()?.name ?? null;
   const summary = useBusinessSummary();
 
+  const session = useSession();
+  const businessId =
+    session.status === 'signed-in' ? (session.account.businessIds[0] ?? null) : null;
+  // Con negocio asociado pero sin resumen todavía, los datos están llegando: no se muestra el
+  // inicio de configuración (antes aparecía un instante tras iniciar sesión).
+  const loading = !!businessId && !summary;
+  const slow = useSlowFlag(loading);
+
   if (summary?.configurationStatus === 'configured') {
     return <MonitoredHomeScreen />;
+  }
+
+  if (loading) {
+    return (
+      <ScreenLayout hero={<HeroSkeleton />}>
+        {slow && (
+          <QueryFeedback
+            loading={false}
+            error={slow}
+            onRetry={() => void loadCurrentBusiness(businessId).catch(() => undefined)}
+          />
+        )}
+      </ScreenLayout>
+    );
   }
 
   return (
@@ -58,6 +94,22 @@ export function HomeScreen() {
       />
     </ScreenLayout>
   );
+}
+
+const SLOW_LOAD_MS = 8000;
+
+// Pasado un tiempo prudente sin datos se ofrece reintentar (la carga no informa su error).
+function useSlowFlag(active: boolean) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const timeout = setTimeout(() => setSlow(true), SLOW_LOAD_MS);
+    return () => {
+      clearTimeout(timeout);
+      setSlow(false);
+    };
+  }, [active]);
+  return slow;
 }
 
 const styles = StyleSheet.create({

@@ -81,6 +81,8 @@ export const overlayColors = {
   // Superficies y bordes translúcidos sobre la banda azul marino.
   onDarkSurface: 'rgba(255, 255, 255, 0.08)',
   onDarkBorder: 'rgba(255, 255, 255, 0.14)',
+  // Fondo del icono de una cifra en alerta (critical 500 al 16 %).
+  criticalGlow: 'rgba(240, 68, 82, 0.16)',
 } as const;
 
 export type Palette = typeof palette;

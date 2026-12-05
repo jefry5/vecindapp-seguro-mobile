@@ -2,7 +2,16 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { fetchEvents, useEventQuery } from '@/features/events';
-import { HeroHeader, HeroMetric, HeroStatus, ScreenLayout, EmptyNote } from '@/shared/components';
+import {
+  BellIcon,
+  CameraIcon,
+  EmptyNote,
+  HeroHeader,
+  HeroMetric,
+  HeroStatus,
+  QueryFeedback,
+  ScreenLayout,
+} from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
 
 import { EventRow } from '../components/event-row';
@@ -32,8 +41,27 @@ export function MonitoredHomeScreen() {
             <HeroMetric
               value={cameraCount}
               label={cameraCount === 1 ? 'Cámara activa' : 'Cámaras activas'}
+              icon={
+                <CameraIcon
+                  color={palette.signal[100]}
+                  accentColor={palette.signal[500]}
+                  size={18}
+                  strokeWidth={1.8}
+                />
+              }
             />
-            <HeroMetric value={alertCount} label="Alertas por revisar" alert={alertCount > 0} />
+            <HeroMetric
+              value={pending.data ? alertCount : null}
+              label="Alertas por revisar"
+              alert={alertCount > 0}
+              icon={
+                <BellIcon
+                  color={alertCount > 0 ? palette.critical[500] : palette.signal[100]}
+                  size={18}
+                  strokeWidth={1.8}
+                />
+              }
+            />
           </View>
         </HeroHeader>
       }
@@ -41,6 +69,11 @@ export function MonitoredHomeScreen() {
       <Text accessibilityRole="header" style={styles.groupTitle}>
         Actividad reciente
       </Text>
+      <QueryFeedback
+        loading={pending.loading && !pending.data}
+        error={pending.error}
+        onRetry={pending.reload}
+      />
       {latestAlert ? (
         <EventRow
           event={latestAlert}

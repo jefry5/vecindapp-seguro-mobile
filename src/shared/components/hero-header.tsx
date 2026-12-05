@@ -1,14 +1,21 @@
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { overlayColors, palette, radius, spacing, typography } from '@/shared/theme';
 
 import { contentEntering } from './entering';
-import { ArrowLeftIcon } from './icons';
+import { ArrowLeftIcon, ShieldIcon } from './icons';
 
 type HeroHeaderProps = {
   title: string;
@@ -43,6 +50,7 @@ export function HeroHeader({
 
   return (
     <View style={[styles.band, { paddingTop: top + (onBack ? spacing[12] : spacing[20]) }]}>
+      <Watermark />
       {onBack && (
         <Pressable
           accessibilityRole="button"
@@ -72,13 +80,44 @@ export function HeroHeader({
   );
 }
 
-type HeroMetricProps = { value: number; label: string; alert?: boolean };
+// Escudo grande y tenue en la esquina: firma de marca que distingue la banda de un encabezado
+// genérico. Es decorativo: no recibe toques ni lo lee el lector de pantalla.
+function Watermark() {
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.watermark}
+    >
+      <ShieldIcon color={palette.neutral[0]} size={WATERMARK_SIZE} strokeWidth={1.2} />
+    </View>
+  );
+}
+
+const WATERMARK_SIZE = 240;
+const PULSE_MS = 1800;
+
+// `value` nulo mientras carga: se muestra «—» en vez de un 0 que todavía no es cierto.
+type HeroMetricProps = {
+  value: number | null;
+  label: string;
+  alert?: boolean;
+  icon?: ReactNode;
+};
 
 // Cifra destacada dentro de la banda, como las del Tablero web. En rojo solo si hay algo pendiente.
-export function HeroMetric({ value, label, alert = false }: HeroMetricProps) {
+export function HeroMetric({ value, label, alert = false, icon }: HeroMetricProps) {
   return (
-    <View accessible accessibilityLabel={`${value} ${label}`} style={styles.metric}>
-      <Text style={[styles.metricValue, alert && styles.metricAlert]}>{value}</Text>
+    <View
+      accessible
+      accessibilityLabel={value === null ? `${label}: cargando` : `${value} ${label}`}
+      style={styles.metric}
+    >
+      <View style={styles.metricTop}>
+        <Text style={[styles.metricValue, alert && styles.metricAlert]}>{value ?? '—'}</Text>
+        {icon && <View style={[styles.metricIcon, alert && styles.metricIconAlert]}>{icon}</View>}
+      </View>
       <Text style={styles.metricLabel}>{label}</Text>
     </View>
   );
@@ -97,8 +136,70 @@ const statusDotColors = {
 export function HeroStatus({ label, tone }: HeroStatusProps) {
   return (
     <View style={styles.status}>
-      <View style={[styles.statusDot, { backgroundColor: statusDotColors[tone] }]} />
+      <View style={styles.dotWrap}>
+        {tone === 'positive' && <LivePulse color={statusDotColors[tone]} />}
+        <View style={[styles.statusDot, { backgroundColor: statusDotColors[tone] }]} />
+      </View>
       <Text style={styles.statusLabel}>{label}</Text>
+    </View>
+  );
+}
+
+// Onda que sale del punto «en vivo» (monitoreo activo). Quieta con «reducir movimiento».
+function LivePulse({ color }: { color: string }) {
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    progress.set(
+      withRepeat(withTiming(1, { duration: PULSE_MS, easing: Easing.out(Easing.quad) }), -1),
+    );
+  }, [progress, reducedMotion]);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    opacity: 0.6 * (1 - progress.get()),
+    transform: [{ scale: 1 + progress.get() * 1.6 }],
+  }));
+
+  return <Animated.View style={[styles.pulse, { backgroundColor: color }, pulseStyle]} />;
+}
+
+// Esqueleto de la banda mientras llegan los datos: evita mostrar otra pantalla por un instante.
+export function HeroSkeleton() {
+  const { top } = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
+  const glow = useSharedValue(0);
+
+  useFocusEffect(() => {
+    setStatusBarStyle('light');
+    return () => setStatusBarStyle('dark');
+  });
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    glow.set(withRepeat(withTiming(1, { duration: 900 }), -1, true));
+  }, [glow, reducedMotion]);
+
+  const blockStyle = useAnimatedStyle(() => ({ opacity: 0.5 + glow.get() * 0.5 }));
+
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Cargando"
+      style={[styles.band, { paddingTop: top + spacing[20] }]}
+    >
+      <Watermark />
+      <Animated.View style={[styles.skeletonGroup, blockStyle]}>
+        <View style={[styles.skeletonBar, styles.skeletonShort]} />
+        <View style={[styles.skeletonBar, styles.skeletonTitle]} />
+        <View style={[styles.skeletonBar, styles.skeletonPill]} />
+        <View style={styles.skeletonMetrics}>
+          <View style={styles.skeletonMetric} />
+          <View style={styles.skeletonMetric} />
+        </View>
+      </Animated.View>
     </View>
   );
 }
@@ -112,7 +213,9 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius.xxl,
     borderCurve: 'continuous',
     backgroundColor: palette.brand[900],
+    overflow: 'hidden',
   },
+  watermark: { position: 'absolute', right: -56, top: -12, opacity: 0.05 },
   back: {
     width: 44,
     height: 44,
@@ -138,6 +241,16 @@ const styles = StyleSheet.create({
     borderColor: overlayColors.onDarkBorder,
     backgroundColor: overlayColors.onDarkSurface,
   },
+  metricTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  metricIcon: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: overlayColors.onDarkSurface,
+  },
+  metricIconAlert: { backgroundColor: overlayColors.criticalGlow },
   metricValue: { ...typography.metric28, color: palette.neutral[0] },
   metricAlert: { color: palette.critical[500] },
   metricLabel: { ...typography.signalBody13Comfortable, color: palette.neutral[300] },
@@ -151,6 +264,24 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: overlayColors.onDarkSurface,
   },
+  dotWrap: { width: 8, height: 8, alignItems: 'center', justifyContent: 'center' },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
+  pulse: { position: 'absolute', width: 8, height: 8, borderRadius: 4 },
+  skeletonGroup: { gap: spacing[12] },
+  skeletonBar: {
+    height: 14,
+    borderRadius: radius.sm,
+    backgroundColor: overlayColors.onDarkSurface,
+  },
+  skeletonShort: { width: '45%' },
+  skeletonTitle: { width: '70%', height: 26 },
+  skeletonPill: { width: 150, height: 30, borderRadius: radius.pill, marginTop: spacing[4] },
+  skeletonMetrics: { flexDirection: 'row', gap: spacing[12], marginTop: spacing[8] },
+  skeletonMetric: {
+    flex: 1,
+    height: 98,
+    borderRadius: radius.xl,
+    backgroundColor: overlayColors.onDarkSurface,
+  },
   statusLabel: { ...typography.signalLabel13, color: palette.neutral[0] },
 });

@@ -34,7 +34,7 @@ export {
   StoreIcon,
   WifiOffIcon,
 } from './icons';
-export { HeroHeader, HeroMetric, HeroStatus } from './hero-header';
+export { HeroHeader, HeroMetric, HeroSkeleton, HeroStatus } from './hero-header';
 export { InfoBanner } from './info-banner';
 export { InfoList, type InfoRow, type InfoRowStyle } from './info-list';
 export { LoadingIndicator } from './loading-indicator';

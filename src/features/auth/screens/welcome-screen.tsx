@@ -98,7 +98,6 @@ export function WelcomeScreen() {
             weight="compact"
             onPress={() => router.push('/registro/operador')}
           />
-          <Text style={styles.footnote}>El análisis de video se realiza fuera del celular.</Text>
         </Animated.View>
       </ScrollView>
     </View>
@@ -184,5 +183,4 @@ const styles = StyleSheet.create({
     backgroundColor: palette.neutral[50],
     ...shadows.overlay,
   },
-  footnote: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

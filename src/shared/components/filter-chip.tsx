@@ -1,27 +1,29 @@
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { palette, radius, sizes, spacing, typography } from '@/shared/theme';
 
-type FilterChipProps = Omit<PressableProps, 'children' | 'style'> & {
+import { PressableScale, type PressableScaleProps } from './pressable-scale';
+
+type FilterChipProps = Omit<PressableScaleProps, 'children' | 'style'> & {
   label: string;
   selected: boolean;
 };
 
-const HEIGHT = 44;
+const HEIGHT = 40;
 
 export function FilterChip({ label, selected, ...pressableProps }: FilterChipProps) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ selected }}
       hitSlop={(sizes.minTouchTarget - HEIGHT) / 2}
       style={[styles.chip, selected ? styles.selected : styles.unselected]}
       {...pressableProps}
     >
-      <Text style={[styles.label, { color: selected ? palette.neutral[0] : palette.neutral[500] }]}>
+      <Text style={[styles.label, { color: selected ? palette.neutral[0] : palette.neutral[700] }]}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -31,11 +33,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing[12],
-    padding: spacing[8],
-    borderRadius: radius[12],
+    paddingHorizontal: spacing[16],
+    borderRadius: radius.pill,
+    borderWidth: 1,
   },
-  selected: { backgroundColor: palette.brand[600] },
-  unselected: { backgroundColor: palette.neutral[0] },
+  selected: { backgroundColor: palette.brand[600], borderColor: palette.brand[600] },
+  unselected: { backgroundColor: palette.neutral[0], borderColor: palette.neutral[200] },
   label: typography.label14,
 });

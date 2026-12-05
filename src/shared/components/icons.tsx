@@ -44,6 +44,21 @@ export function ArrowLeftIcon({ color, size, strokeWidth }: IconProps) {
   );
 }
 
+export function ChevronRightIcon({ color, size, strokeWidth }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${ARROW_VIEWBOX} ${ARROW_VIEWBOX}`}>
+      <Path
+        d="M9.5 6 L15.5 12 L9.5 18"
+        fill="none"
+        stroke={color}
+        strokeWidth={(strokeWidth * ARROW_VIEWBOX) / size}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 export function CloseIcon({ color, size, strokeWidth }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox={`-1 -1 ${CLOSE_VIEWBOX} ${CLOSE_VIEWBOX}`}>
@@ -100,7 +115,7 @@ export function StoreIcon({ color, size, strokeWidth }: IconProps) {
 
 const VIEWBOX = 24;
 const TAB_VIEWBOX = 22;
-const RESULT_VIEWBOX = 40;
+const LOCK_VIEWBOX = 24;
 const WIFI_VIEWBOX = 36;
 
 const scaled = (strokeWidth: number, size: number, viewBox: number) =>
@@ -150,9 +165,10 @@ export function BellIcon({ color, size, strokeWidth }: IconProps) {
 }
 
 export function LockIcon({ color, accentColor, size, strokeWidth }: TwoToneIconProps) {
-  const stroke = scaled(strokeWidth, size, RESULT_VIEWBOX);
+  const stroke = scaled(strokeWidth, size, LOCK_VIEWBOX);
+  // Encuadre ajustado al candado: con el lienzo completo se veía diminuto dentro de su círculo.
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${RESULT_VIEWBOX} ${RESULT_VIEWBOX}`} fill="none">
+    <Svg width={size} height={size} viewBox={`8 8 ${LOCK_VIEWBOX} ${LOCK_VIEWBOX}`} fill="none">
       <Rect x={13} y={18} width={14} height={10} rx={3} stroke={color} strokeWidth={stroke} />
       <Path
         d="M16 18v-2a4 4 0 0 1 8 0v2"

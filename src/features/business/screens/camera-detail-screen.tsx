@@ -11,12 +11,12 @@ import {
   RecordCard,
   ScreenLayout,
   SectionHeader,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
 import { fetchCamera, fetchDevice, setCameraTransmission } from '../api/camera-api';
 import { cameraBadge, deviceStatusLabels, equipmentLabels } from '../camera-labels';
-import { QueryFeedback } from '../components/query-feedback';
 import { refreshCameras } from '../session/cameras-version';
 import { loadCurrentBusiness, useCurrentBusiness } from '../session/current-business';
 
@@ -135,7 +135,7 @@ export function CameraDetailScreen() {
           />
           <ContextPanel
             tone="light"
-            eyebrow="TU ESPACIO SEGURO"
+            eyebrow="ESTADO DE LA CÁMARA"
             title={
               paused
                 ? 'Pausaste el envío de video'

@@ -27,7 +27,7 @@ export function ChooseProfileScreen() {
   const signedInHome = useSignedInHome();
 
   const iconColor = (option: Profile) =>
-    profile === option ? palette.signal[700] : palette.midnight[900];
+    profile === option ? palette.brand[700] : palette.midnight[900];
 
   if (signedInHome) return <Redirect href={signedInHome} />;
 
@@ -82,5 +82,5 @@ export function ChooseProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  footnote: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
+  footnote: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

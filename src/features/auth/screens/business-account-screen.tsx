@@ -41,7 +41,7 @@ export function BusinessAccountScreen() {
     <AccessForm form={form} submitLabel="Crear cuenta" pendingLabel="Creando cuenta…">
       <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading
-        eyebrow="NEGOCIO · PASO 2"
+        eyebrow="NEGOCIO · PASO 2 DE 3"
         title="Crea tu cuenta"
         description="Completa tus datos para crear una cuenta segura."
       />
@@ -52,11 +52,13 @@ export function BusinessAccountScreen() {
         emailPlaceholder="nombre@correo.com"
       />
       <FlexibleSpace />
-      <Text style={styles.footnote}>Acepto los términos y la política de privacidad.</Text>
+      <Text style={styles.footnote}>
+        Al crear tu cuenta aceptas los términos y la política de privacidad.
+      </Text>
     </AccessForm>
   );
 }
 
 const styles = StyleSheet.create({
-  footnote: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
+  footnote: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

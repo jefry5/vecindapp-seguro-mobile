@@ -14,16 +14,18 @@ type ContextPanelProps = {
 
 const toneColors = {
   dark: {
-    background: palette.midnight[900],
+    background: palette.brand[900],
+    border: palette.brand[900],
     eyebrow: palette.signal[100],
     title: palette.neutral[0],
     description: palette.neutral[300],
   },
   light: {
     background: palette.neutral[0],
+    border: palette.neutral[200],
     eyebrow: palette.signal[700],
     title: palette.neutral[900],
-    description: palette.neutral[500],
+    description: palette.neutral[600],
   },
 } as const satisfies Record<ContextPanelTone, object>;
 
@@ -34,7 +36,7 @@ export function ContextPanel({ eyebrow, title, description, tone, onPress }: Con
       accessibilityRole={onPress ? 'button' : undefined}
       disabled={!onPress}
       onPress={onPress}
-      style={[styles.panel, { backgroundColor: colors.background }]}
+      style={[styles.panel, { backgroundColor: colors.background, borderColor: colors.border }]}
     >
       <Text style={[styles.eyebrow, { color: colors.eyebrow }]}>{eyebrow}</Text>
       <Text style={[styles.title, { color: colors.title }]}>{title}</Text>
@@ -44,8 +46,14 @@ export function ContextPanel({ eyebrow, title, description, tone, onPress }: Con
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: spacing[12], padding: spacing[20], borderRadius: radius[24] },
-  eyebrow: typography.caption12,
+  panel: {
+    gap: spacing[12],
+    padding: spacing[20],
+    borderRadius: radius.xxl,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+  },
+  eyebrow: typography.overline12,
   title: typography.heading20,
   description: typography.body14,
 });

@@ -26,7 +26,7 @@ export function AccountDataScreen() {
       </View>
       <ContextPanel
         tone="light"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="CUENTA"
         title="Acceso institucional"
         description="Para actualizar los datos de acceso, contacta al administrador de tu institución."
       />
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing[16],
     padding: spacing[16],
-    borderRadius: radius[24],
+    borderRadius: radius.xxl,
     backgroundColor: palette.neutral[0],
   },
 });

@@ -8,12 +8,12 @@ import {
   ScreenLayout,
   SectionHeader,
   ShieldIcon,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
 import { fetchMainDevice } from '../api/camera-api';
 import { deviceStatusLabels } from '../camera-labels';
-import { QueryFeedback } from '../components/query-feedback';
 import { useCurrentBusiness } from '../session/current-business';
 
 const SHIELD_HEIGHT = 22;

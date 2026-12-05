@@ -8,11 +8,11 @@ import {
   ScreenLayout,
   SectionHeader,
   TextLink,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
 import { fetchCameras } from '../api/camera-api';
-import { QueryFeedback } from '../components/query-feedback';
 import { useCamerasVersion } from '../session/cameras-version';
 import { useCurrentBusiness } from '../session/current-business';
 import { CameraListScreen } from './camera-list-screen';

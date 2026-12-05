@@ -50,7 +50,7 @@ export function EvidencePreview({ title, clipSeconds, onPress }: EvidencePreview
 const styles = StyleSheet.create({
   card: {
     overflow: 'hidden',
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
@@ -69,11 +69,11 @@ const styles = StyleSheet.create({
     bottom: spacing[12],
     paddingVertical: spacing[4],
     paddingHorizontal: spacing[8],
-    borderRadius: radius[8],
+    borderRadius: radius.sm,
     backgroundColor: palette.neutral[700],
   },
   durationLabel: { ...typography.caption12, color: palette.neutral[0] },
   metadata: { gap: spacing[4], padding: spacing[12] },
   title: { ...typography.label14, color: palette.neutral[900] },
-  caption: { ...typography.caption12, color: palette.neutral[500] },
+  caption: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

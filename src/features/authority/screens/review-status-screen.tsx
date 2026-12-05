@@ -13,11 +13,11 @@ import {
   ContextPanel,
   FeedbackBanner,
   InfoList,
-  LoadingIndicator,
   ScreenLayout,
   SectionHeader,
   StatusPill,
   type InfoRow,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
@@ -123,10 +123,13 @@ export function ReviewStatusScreen() {
           )}
           <ReviewTimeline activity={event.activity} />
         </>
-      ) : detail.error ? (
-        <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
       ) : (
-        <LoadingIndicator accessibilityLabel="Cargando estado" />
+        <QueryFeedback
+          loading={!detail.error}
+          error={detail.error}
+          onRetry={detail.reload}
+          loadingLabel="Cargando estado"
+        />
       )}
     </ScreenLayout>
   );

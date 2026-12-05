@@ -23,6 +23,8 @@ export function FilterRow<T extends string>({ options, selected, onSelect }: Fil
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing[8] },
-  option: { flex: 1 },
+  // Cada chip mide lo que su texto y crece para llenar la fila; si no caben (texto grande del
+  // sistema), pasan a la siguiente línea en vez de partir palabras.
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[8] },
+  option: { flexGrow: 1 },
 });

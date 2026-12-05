@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { palette, radius, spacing, typography } from '@/shared/theme';
+import { PressableScale } from '@/shared/components';
+import { palette, radius, shadows, spacing, typography } from '@/shared/theme';
 
 type RoleCardProps = {
   title: string;
@@ -18,7 +19,7 @@ const MIN_HEIGHT = 120;
 
 export function RoleCard({ title, description, icon, selected, onSelect }: RoleCardProps) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="radio"
       accessibilityLabel={`${title}. ${description}`}
       accessibilityState={{ checked: selected }}
@@ -35,7 +36,7 @@ export function RoleCard({ title, description, icon, selected, onSelect }: RoleC
       <View style={[styles.radio, selected ? styles.radioSelected : styles.radioIdle]}>
         {selected && <View style={styles.radioDot} />}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -46,12 +47,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing[12],
     padding: spacing[16],
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+    ...shadows.elevation01,
   },
   cardSelected: {
-    backgroundColor: palette.signal[50],
+    backgroundColor: palette.brand[50],
     borderWidth: 1.5,
-    borderColor: palette.signal[700],
+    borderColor: palette.brand[600],
   },
   cardIdle: {
     backgroundColor: palette.neutral[0],
@@ -63,13 +66,14 @@ const styles = StyleSheet.create({
     height: ICON_BOX_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius[12],
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
   },
-  iconBoxSelected: { backgroundColor: palette.signal[100] },
+  iconBoxSelected: { backgroundColor: palette.brand[100] },
   iconBoxIdle: { backgroundColor: palette.neutral[100] },
   copy: { flex: 1, gap: spacing[6] },
   title: { ...typography.signalLabel16, color: palette.midnight[900] },
-  description: { ...typography.signalBody13, color: palette.neutral[500] },
+  description: { ...typography.signalBody13, color: palette.neutral[600] },
   radio: {
     width: RADIO_SIZE,
     height: RADIO_SIZE,
@@ -78,12 +82,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: palette.neutral[0],
   },
-  radioSelected: { borderWidth: 2, borderColor: palette.signal[700] },
+  radioSelected: { borderWidth: 2, borderColor: palette.brand[600] },
   radioIdle: { borderWidth: 1.5, borderColor: palette.neutral[300] },
   radioDot: {
     width: RADIO_DOT_SIZE,
     height: RADIO_DOT_SIZE,
     borderRadius: radius.pill,
-    backgroundColor: palette.signal[700],
+    backgroundColor: palette.brand[600],
   },
 });

@@ -15,8 +15,8 @@ import {
   BackHeader,
   Button,
   FeedbackToast,
-  LoadingIndicator,
   ScreenLayout,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
@@ -39,11 +39,14 @@ export function NearbyNoticeScreen() {
     return (
       <ScreenLayout gap={16}>
         <BackHeader title="Aviso cercano" onBack={() => router.back()} />
-        {detail.error ? (
-          <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
-        ) : (
-          <LoadingIndicator accessibilityLabel="Cargando aviso" />
-        )}
+        {
+          <QueryFeedback
+            loading={!detail.error}
+            error={detail.error}
+            onRetry={detail.reload}
+            loadingLabel="Cargando aviso"
+          />
+        }
       </ScreenLayout>
     );
   }
@@ -134,7 +137,7 @@ const styles = StyleSheet.create({
   heading: { gap: spacing[16] },
   context: { ...typography.caption12, color: palette.brand[600] },
   title: { ...typography.heading24, color: palette.neutral[900] },
-  panel: { gap: spacing[8], padding: spacing[16], borderRadius: radius[16] },
+  panel: { gap: spacing[8], padding: spacing[16], borderRadius: radius.xl },
   statusPending: { backgroundColor: palette.danger[50] },
   statusClosed: { backgroundColor: palette.neutral[100] },
   statusLabel: typography.label14,

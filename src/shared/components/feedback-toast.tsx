@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import { fontWeight, palette, radius, sizes, spacing, typography } from '@/shared/theme';
+import { fontFamily, palette, radius, shadows, sizes, spacing, typography } from '@/shared/theme';
 
+import { toastEntering } from './entering';
 import { CloseIcon } from './icons';
 
 export type FeedbackToastTone = 'error' | 'warning';
@@ -33,7 +35,8 @@ export function FeedbackToast({
 }: FeedbackToastProps) {
   const { background, foreground } = toneColors[tone];
   return (
-    <View
+    <Animated.View
+      entering={toastEntering}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       style={[styles.toast, { backgroundColor: background, borderColor: foreground }]}
@@ -43,7 +46,7 @@ export function FeedbackToast({
       </View>
       <View style={styles.content}>
         <Text style={[styles.title, { color: foreground }]}>{title}</Text>
-        <Text style={[styles.description, { color: foreground }]}>{description}</Text>
+        <Text style={styles.description}>{description}</Text>
       </View>
       <Pressable
         accessibilityRole="button"
@@ -54,7 +57,7 @@ export function FeedbackToast({
       >
         <CloseIcon color={foreground} size={DISMISS_ICON_SIZE} strokeWidth={DISMISS_STROKE} />
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -64,25 +67,27 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing[12],
     padding: spacing[16],
-    borderRadius: radius[12],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
     borderWidth: 1,
+    ...shadows.raised,
   },
   icon: {
     width: ICON_SIZE,
     height: ICON_SIZE,
-    borderRadius: radius[14],
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconGlyph: {
     ...typography.body16,
     lineHeight: undefined,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.bold,
     color: palette.neutral[0],
   },
   content: { flex: 1, gap: spacing[4] },
   title: { ...typography.signalLabel15, lineHeight: typography.body14.lineHeight },
-  description: typography.body14,
+  description: { ...typography.body14, color: palette.neutral[700] },
   dismiss: {
     width: DISMISS_SIZE,
     height: DISMISS_SIZE,

@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { fontWeight, palette, radius, spacing, typography } from '@/shared/theme';
+import { fontFamily, palette, radius, shadows, spacing, typography } from '@/shared/theme';
 
-import { ShieldAlertIcon } from './icons';
+import { ChevronRightIcon, ShieldAlertIcon } from './icons';
+import { PressableScale } from './pressable-scale';
 
 export type AlertCardPriority = 'high' | 'medium';
 
@@ -19,25 +20,32 @@ type AlertCardProps = {
   onPress?: () => void;
 };
 
-const ICON_HOLDER_SIZE = 36;
-const ICON_SIZE = 24;
+const ICON_HOLDER_SIZE = 40;
+const ICON_SIZE = 22;
 const ICON_STROKE = 1.8;
+const ACCENT_WIDTH = 4;
+const DOT_SIZE = 6;
 
 const priorityColors = {
   high: {
-    header: palette.danger[600],
-    headerLabel: palette.neutral[0],
+    accent: palette.danger[600],
+    badgeBackground: palette.danger[50],
+    badgeLabel: palette.danger[600],
     iconHolder: palette.danger[50],
+    icon: palette.danger[600],
     action: palette.danger[600],
   },
   medium: {
-    header: palette.attention[500],
-    headerLabel: palette.neutral[900],
+    accent: palette.attention[500],
+    badgeBackground: palette.warning[50],
+    badgeLabel: palette.warning[600],
     iconHolder: palette.warning[50],
-    action: palette.neutral[900],
+    icon: palette.warning[600],
+    action: palette.brand[700],
   },
 } as const satisfies Record<AlertCardPriority, object>;
 
+// Franja lateral de severidad + insignia, el mismo triaje visual de la bandeja del panel web.
 export function AlertCard({
   priority,
   severityLabel,
@@ -51,72 +59,109 @@ export function AlertCard({
   const colors = priorityColors[priority];
   const interactive = !!onPress;
   return (
-    <Pressable
+    <PressableScale
       accessible
       accessibilityRole={interactive ? 'button' : undefined}
       accessibilityLabel={[severityLabel, title, context, description, status].join('. ')}
       accessibilityHint={actionLabel}
       disabled={!interactive}
       onPress={onPress}
-      style={styles.card}
+      scaleTo={interactive ? undefined : 1}
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
     >
-      <View style={[styles.header, { backgroundColor: colors.header }]}>
-        <Text style={[styles.severity, { color: colors.headerLabel }]}>{severityLabel}</Text>
-      </View>
+      <View style={[styles.accent, { backgroundColor: colors.accent }]} />
       <View style={styles.body}>
+        <View style={styles.topRow}>
+          <View style={[styles.badge, { backgroundColor: colors.badgeBackground }]}>
+            <View style={[styles.dot, { backgroundColor: colors.badgeLabel }]} />
+            <Text style={[styles.badgeLabel, { color: colors.badgeLabel }]}>{severityLabel}</Text>
+          </View>
+          <Text style={styles.status}>{status}</Text>
+        </View>
         <View style={styles.main}>
           <View style={[styles.iconHolder, { backgroundColor: colors.iconHolder }]}>
-            <ShieldAlertIcon
-              color={palette.neutral[900]}
-              size={ICON_SIZE}
-              strokeWidth={ICON_STROKE}
-            />
+            <ShieldAlertIcon color={colors.icon} size={ICON_SIZE} strokeWidth={ICON_STROKE} />
           </View>
           <View style={styles.copy}>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.description}>
-              {context && <Text style={styles.context}>{`${context}\n`}</Text>}
+              {context && (
+                <Text style={styles.context}>{`${context}
+`}</Text>
+              )}
               {description}
             </Text>
           </View>
-          {interactive && <Text style={styles.chevron}>›</Text>}
-        </View>
-        <View style={styles.footer}>
-          <Text style={styles.status}>{status}</Text>
-          {actionLabel && (
-            <Text style={[styles.action, { color: colors.action }]}>{`${actionLabel}  →`}</Text>
+          {interactive && !actionLabel && (
+            <ChevronRightIcon color={palette.neutral[400]} size={20} strokeWidth={2} />
           )}
         </View>
+        {actionLabel && (
+          <View style={styles.footer}>
+            <Text style={[styles.action, { color: colors.action }]}>{actionLabel}</Text>
+            <ChevronRightIcon color={colors.action} size={18} strokeWidth={2.2} />
+          </View>
+        )}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    flexDirection: 'row',
     overflow: 'hidden',
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
     borderWidth: 1,
     borderColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
+    ...shadows.elevation01,
   },
-  header: { paddingVertical: spacing[8], paddingHorizontal: spacing[16] },
-  severity: typography.label14,
-  body: { gap: spacing[12], padding: spacing[16] },
+  cardPressed: { backgroundColor: palette.neutral[50] },
+  accent: { width: ACCENT_WIDTH },
+  body: { flex: 1, gap: spacing[12], padding: spacing[16] },
+  // Insignia y estado comparten fila; si no caben, el estado baja entero (nunca se recorta).
+  topRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: spacing[12],
+    rowGap: spacing[6],
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[6],
+    paddingVertical: spacing[4],
+    paddingHorizontal: spacing[10],
+    borderRadius: radius.pill,
+  },
+  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
+  badgeLabel: typography.signalLabel12Comfortable,
   main: { flexDirection: 'row', alignItems: 'center', gap: spacing[12] },
   iconHolder: {
     width: ICON_HOLDER_SIZE,
     height: ICON_HOLDER_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius[12],
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
   },
   copy: { flex: 1, gap: spacing[4] },
   title: { ...typography.signalLabel16, color: palette.neutral[900] },
-  description: { ...typography.signalBody13, color: palette.neutral[500] },
-  context: { fontWeight: fontWeight.semiBold },
-  chevron: { ...typography.heading20, color: palette.neutral[400] },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  description: { ...typography.signalBody13, color: palette.neutral[600] },
+  context: { fontFamily: fontFamily.semiBold, color: palette.neutral[700] },
   status: { ...typography.caption12, color: palette.neutral[500], flexShrink: 1 },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: spacing[4],
+    paddingTop: spacing[12],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: palette.neutral[200],
+  },
   action: typography.label14,
 });

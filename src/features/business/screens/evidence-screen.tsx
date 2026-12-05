@@ -1,9 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { EvidencePlayer, eventTypeLabel, fetchEvent, useEventQuery } from '@/features/events';
-import { Button, ContextPanel, ScreenLayout, SectionHeader } from '@/shared/components';
-
-import { QueryFeedback } from '../components/query-feedback';
+import {
+  Button,
+  ContextPanel,
+  ScreenLayout,
+  SectionHeader,
+  QueryFeedback,
+} from '@/shared/components';
 
 export function EvidenceScreen() {
   const router = useRouter();
@@ -36,7 +40,7 @@ export function EvidenceScreen() {
           <EvidencePlayer eventId={event.id} evidence={event.evidence} />
           <ContextPanel
             tone="light"
-            eyebrow="TU ESPACIO SEGURO"
+            eyebrow="ANÁLISIS DEL VIDEO"
             title="Señales detectadas"
             description={`${eventTypeLabel(event.type)}. La detección puede equivocarse; la autoridad revisará la evidencia.`}
           />

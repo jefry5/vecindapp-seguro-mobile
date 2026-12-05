@@ -10,11 +10,10 @@ import {
   severityLabels,
   useEventQuery,
 } from '@/features/events';
-import { AlertCard, BellIcon, ResultState, ScreenLayout } from '@/shared/components';
+import { AlertCard, BellIcon, ResultState, ScreenLayout, QueryFeedback } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
 import { ListHeader } from '../components/list-header';
-import { QueryFeedback } from '../components/query-feedback';
 import { NearbyNoticeRow } from '../components/nearby-notice-row';
 import { SourceTabs, type AlertSource } from '../components/source-tabs';
 

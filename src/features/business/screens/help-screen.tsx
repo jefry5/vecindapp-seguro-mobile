@@ -37,7 +37,7 @@ export function HelpScreen() {
       />
       <ContextPanel
         tone="light"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="AYUDA"
         title="¿El equipo no aparece?"
         description="Comprueba que esté encendido, conectado a la red y vinculado al mismo negocio."
       />

@@ -8,13 +8,12 @@ import {
   type ReviewStatus,
   useEventQuery,
 } from '@/features/events';
-import { BellIcon, FilterRow, ResultState, ScreenLayout } from '@/shared/components';
+import { BellIcon, FilterRow, ResultState, ScreenLayout, QueryFeedback } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
 import { EventRow } from '../components/event-row';
 import { NearbyNoticeRow } from '../components/nearby-notice-row';
 import { ListHeader } from '../components/list-header';
-import { QueryFeedback } from '../components/query-feedback';
 import { SourceTabs, type AlertSource } from '../components/source-tabs';
 
 type ReviewFilter = 'all' | Exclude<ReviewStatus, 'pending'>;

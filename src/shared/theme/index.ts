@@ -3,7 +3,8 @@ import { radius } from './radius';
 import { shadows } from './shadows';
 import { sizes } from './sizes';
 import { spacing } from './spacing';
-import { fontFamily, fontWeight, typography } from './typography';
+import { easing, motion } from './motion';
+import { fontFamily, typography } from './typography';
 
 export { overlayColors, palette, signalColors } from './colors';
 export type { Palette, SignalColor } from './colors';
@@ -15,8 +16,9 @@ export { sizes } from './sizes';
 export type { SizeToken } from './sizes';
 export { spacing } from './spacing';
 export type { SpacingToken } from './spacing';
-export { fontFamily, fontWeight, typography } from './typography';
-export type { TypographyVariant } from './typography';
+export { fontFamily, typography } from './typography';
+export type { FontWeightName, TypographyVariant } from './typography';
+export { easing, motion } from './motion';
 
 export const theme = {
   palette,
@@ -24,11 +26,12 @@ export const theme = {
   overlayColors,
   typography,
   fontFamily,
-  fontWeight,
   spacing,
   radius,
   shadows,
   sizes,
+  motion,
+  easing,
 } as const;
 
 export type Theme = typeof theme;

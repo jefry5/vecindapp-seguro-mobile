@@ -59,7 +59,7 @@ export function CameraGuideScreen() {
       />
       <ContextPanel
         tone="dark"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="CÓMO FUNCIONA"
         title="La app registra la cámara"
         description="La app se conecta a tu cámara con sus datos de acceso. Recibes eventos, estados y clips de evidencia."
       />

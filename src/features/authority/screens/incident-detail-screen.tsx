@@ -6,10 +6,10 @@ import {
   Button,
   ContextPanel,
   InfoList,
-  LoadingIndicator,
   ScreenLayout,
   SectionHeader,
   StatusPill,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
@@ -67,15 +67,18 @@ export function IncidentDetailScreen() {
           />
           <ContextPanel
             tone="light"
-            eyebrow="TU ESPACIO SEGURO"
+            eyebrow="ESTADO DE LA REVISIÓN"
             title="Aún no es un incidente confirmado"
             description="Examina el clip y el contexto antes de decidir."
           />
         </>
-      ) : detail.error ? (
-        <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
       ) : (
-        <LoadingIndicator accessibilityLabel="Cargando incidencia" />
+        <QueryFeedback
+          loading={!detail.error}
+          error={detail.error}
+          onRetry={detail.reload}
+          loadingLabel="Cargando incidencia"
+        />
       )}
     </ScreenLayout>
   );

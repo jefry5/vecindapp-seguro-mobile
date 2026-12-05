@@ -10,13 +10,12 @@ import {
 } from '@/features/events';
 import {
   BellIcon,
-  Button,
   FilterRow,
-  LoadingIndicator,
   RecordCard,
   ResultState,
   ScreenLayout,
   SectionHeader,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
@@ -54,8 +53,11 @@ export function HistoryScreen() {
         backLabel="Volver a incidencias"
       />
       <FilterRow options={filters} selected={filter} onSelect={setFilter} />
-      {!!events.error && <Button label="Reintentar" variant="secondary" onPress={events.reload} />}
-      {events.loading && !events.data && <LoadingIndicator accessibilityLabel="Cargando" />}
+      <QueryFeedback
+        loading={events.loading && !events.data}
+        error={events.error}
+        onRetry={events.reload}
+      />
       {events.data && reviewed.length === 0 && (
         <ResultState
           tone="neutral"

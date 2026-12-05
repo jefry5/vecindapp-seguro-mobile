@@ -137,7 +137,7 @@ export function CameraConnectionScreen() {
       </View>
       <ContextPanel
         tone="light"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="PRIVACIDAD"
         title="Tu contraseña queda en este dispositivo"
         description="No la enviamos al servicio. Solo la usa esta app para leer el video de la cámara."
       />
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing[16],
     padding: spacing[16],
-    borderRadius: radius[24],
+    borderRadius: radius.xxl,
     backgroundColor: palette.neutral[0],
   },
 });

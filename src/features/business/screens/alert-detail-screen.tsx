@@ -20,10 +20,9 @@ import {
   SectionHeader,
   StatusPill,
   type InfoRow,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
-
-import { QueryFeedback } from '../components/query-feedback';
 
 type AlertViewProps = { event: EventDetail; onOpenEvidence: () => void };
 
@@ -86,7 +85,7 @@ function PendingAlert({ event, onOpenEvidence }: AlertViewProps) {
       />
       <ContextPanel
         tone="light"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="ESTADO DE LA REVISIÓN"
         title="Aún no es un incidente confirmado"
         description="Consulta los detalles y el clip de tu negocio. Solo la autoridad puede confirmar o descartar."
       />
@@ -131,7 +130,7 @@ function ReviewedAlert({ event, onOpenEvidence }: AlertViewProps) {
       {(reason || event.decision?.observation) && (
         <ContextPanel
           tone="light"
-          eyebrow="TU ESPACIO SEGURO"
+          eyebrow="DECISIÓN DE LA AUTORIDAD"
           title={reason ? (dismissalReasonLabels[reason] ?? 'Motivo registrado') : 'Observación'}
           description={event.decision?.observation ?? 'Sin observación adicional.'}
         />
@@ -141,6 +140,6 @@ function ReviewedAlert({ event, onOpenEvidence }: AlertViewProps) {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.signalHeading28, color: palette.midnight[900] },
-  description: { ...typography.signalBody14Comfortable, color: palette.neutral[500] },
+  title: { ...typography.signalHeading28, color: palette.neutral[900] },
+  description: { ...typography.signalBody14Comfortable, color: palette.neutral[600] },
 });

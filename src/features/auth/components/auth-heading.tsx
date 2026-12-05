@@ -23,5 +23,5 @@ export function AuthHeading({ title, description, eyebrow }: AuthHeadingProps) {
 const styles = StyleSheet.create({
   eyebrow: { ...typography.signalLabel12Relaxed, color: palette.signal[700] },
   title: { ...typography.signalHeading29, color: palette.midnight[900] },
-  description: { ...typography.signalBody15Relaxed, color: palette.neutral[500] },
+  description: { ...typography.signalBody15Relaxed, color: palette.neutral[600] },
 });

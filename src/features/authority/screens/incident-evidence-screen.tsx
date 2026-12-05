@@ -25,6 +25,7 @@ import {
   SectionHeader,
   TextField,
   type FeedbackToastTone,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
 
@@ -93,11 +94,14 @@ export function IncidentEvidenceScreen() {
     return (
       <ScreenLayout>
         {header}
-        {detail.error ? (
-          <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
-        ) : (
-          <LoadingIndicator accessibilityLabel="Cargando evidencia" />
-        )}
+        {
+          <QueryFeedback
+            loading={!detail.error}
+            error={detail.error}
+            onRetry={detail.reload}
+            loadingLabel="Cargando evidencia"
+          />
+        }
       </ScreenLayout>
     );
   }
@@ -283,7 +287,7 @@ function PendingEvidence({ event, header, onStale }: PendingEvidenceProps) {
 }
 
 const styles = StyleSheet.create({
-  hint: { ...typography.caption12, color: palette.neutral[500] },
+  hint: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
   dismissal: { gap: spacing[12] },
   dismissalTitle: { ...typography.label14, color: palette.neutral[900] },
 });

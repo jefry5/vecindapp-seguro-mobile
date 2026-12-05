@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: spacing[24],
-    borderRadius: radius[24],
+    borderRadius: radius.xxl,
     backgroundColor: palette.neutral[0],
   },
   fullscreen: {
@@ -116,7 +116,11 @@ const styles = StyleSheet.create({
   },
   copy: { alignItems: 'center', gap: spacing[12] },
   title: { ...typography.heading24, color: palette.midnight[900], textAlign: 'center' },
-  body: { ...typography.body14, color: palette.neutral[500], textAlign: 'center' },
+  body: { ...typography.body14, color: palette.neutral[600], textAlign: 'center' },
   actions: { alignSelf: 'stretch', gap: spacing[12] },
-  footnote: { ...typography.caption12, color: palette.neutral[500], textAlign: 'center' },
+  footnote: {
+    ...typography.signalBody13Comfortable,
+    color: palette.neutral[600],
+    textAlign: 'center',
+  },
 });

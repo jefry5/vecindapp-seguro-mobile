@@ -53,7 +53,8 @@ export function SignInScreen() {
       showPendingIndicator
       secondaryActions={
         <TextLink
-          label="¿Primera vez?  Crear cuenta"
+          lead="¿Primera vez?"
+          label="Crear cuenta"
           weight="medium"
           onPress={() => router.push('/registro')}
         />

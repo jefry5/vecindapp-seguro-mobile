@@ -22,6 +22,7 @@ import {
   SectionHeader,
   TextField,
   type FeedbackToastTone,
+  QueryFeedback,
 } from '@/shared/components';
 
 import { reviewLabels } from '../review-labels';
@@ -71,10 +72,13 @@ export function CorrectDecisionScreen() {
           title="No hay una decisión que corregir"
           description="La incidencia ya está pendiente de revisión."
         />
-      ) : detail.error ? (
-        <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
       ) : (
-        <LoadingIndicator accessibilityLabel="Cargando incidencia" />
+        <QueryFeedback
+          loading={!detail.error}
+          error={detail.error}
+          onRetry={detail.reload}
+          loadingLabel="Cargando incidencia"
+        />
       )}
     </ScreenLayout>
   );

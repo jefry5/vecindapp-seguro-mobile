@@ -6,6 +6,8 @@ export type TextLinkWeight = 'semiBold' | 'medium' | 'compact' | 'compactComfort
 
 type TextLinkProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
+  // Texto previo que no es parte del enlace, p. ej. «¿Primera vez?» antes de «Crear cuenta».
+  lead?: string;
   weight?: TextLinkWeight;
 };
 
@@ -18,16 +20,18 @@ const labelStyles = {
   compactComfortable: typography.signalLabel13Comfortable,
 } as const satisfies Record<TextLinkWeight, object>;
 
-export function TextLink({ label, weight = 'semiBold', ...pressableProps }: TextLinkProps) {
+export function TextLink({ label, lead, weight = 'semiBold', ...pressableProps }: TextLinkProps) {
   return (
     <Pressable
       accessibilityRole="link"
+      accessibilityLabel={lead ? `${lead} ${label}` : label}
       hitSlop={(sizes.minTouchTarget - HEIGHT) / 2}
       style={styles.link}
       {...pressableProps}
     >
       {({ pressed }) => (
         <Text style={[labelStyles[weight], pressed ? styles.labelPressed : styles.label]}>
+          {lead && <Text style={styles.lead}>{`${lead} `}</Text>}
           {label}
         </Text>
       )}
@@ -38,5 +42,6 @@ export function TextLink({ label, weight = 'semiBold', ...pressableProps }: Text
 const styles = StyleSheet.create({
   link: { minHeight: HEIGHT, justifyContent: 'center', alignSelf: 'stretch' },
   label: { color: palette.brand[600] },
-  labelPressed: { color: palette.brand[700] },
+  labelPressed: { color: palette.brand[800] },
+  lead: { fontFamily: typography.body14.fontFamily, color: palette.neutral[600] },
 });

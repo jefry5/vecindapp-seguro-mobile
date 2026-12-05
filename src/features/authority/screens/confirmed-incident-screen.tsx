@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import MapView, { Marker } from 'react-native-maps';
 
 import { useSession } from '@/features/auth';
@@ -8,9 +8,9 @@ import { fetchEvent, type EventDetail, useEventQuery } from '@/features/events';
 import {
   Button,
   CheckIcon,
-  LoadingIndicator,
   MAPS_AVAILABLE,
   ScreenLayout,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
@@ -22,7 +22,14 @@ const CHECK_ICON_SIZE = 28;
 const CHECK_STROKE = 2.4;
 const MAP_HEIGHT = 284;
 const STREET_SPAN = 0.006;
-const ENTRY_OFFSET = 16;
+// Entrada tras deslizar para confirmar (momento poco frecuente): el check aparece con un leve
+// rebote desde 0,6 (nunca desde cero) y la ruta sube con un fundido justo después.
+const checkEntering = ZoomIn.withInitialValues({ transform: [{ scale: 0.6 }] })
+  .springify()
+  .duration(400)
+  .dampingRatio(0.7)
+  .reduceMotion(ReduceMotion.System);
+const routeEntering = FadeInDown.delay(120).duration(360).reduceMotion(ReduceMotion.System);
 
 export function ConfirmedIncidentScreen() {
   const router = useRouter();
@@ -51,10 +58,13 @@ export function ConfirmedIncidentScreen() {
     >
       {event ? (
         <ConfirmedContent event={event} />
-      ) : detail.error ? (
-        <Button label="Reintentar" variant="secondary" onPress={detail.reload} />
       ) : (
-        <LoadingIndicator accessibilityLabel="Cargando incidencia" />
+        <QueryFeedback
+          loading={!detail.error}
+          error={detail.error}
+          onRetry={detail.reload}
+          loadingLabel="Cargando incidencia"
+        />
       )}
     </ScreenLayout>
   );
@@ -62,36 +72,20 @@ export function ConfirmedIncidentScreen() {
 
 function ConfirmedContent({ event }: { event: EventDetail }) {
   const session = useSession();
-  const [progress] = useState(() => new Animated.Value(0));
   const decidedByMe =
     session.status === 'signed-in' && event.decision?.actorId === session.account.id;
   const author = decidedByMe ? 'ti' : (event.decision?.actorName ?? 'una autoridad');
 
-  // Entrada tras deslizar para confirmar: el check crece y el mapa sube con un fundido.
-  useEffect(() => {
-    Animated.spring(progress, { toValue: 1, useNativeDriver: true, friction: 7 }).start();
-  }, [progress]);
-
-  const checkStyle = { transform: [{ scale: progress }] };
-  const contentStyle = {
-    opacity: progress,
-    transform: [
-      {
-        translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [ENTRY_OFFSET, 0] }),
-      },
-    ],
-  };
-
   return (
     <>
       <View accessible accessibilityRole="header" style={styles.hero}>
-        <Animated.View style={[styles.check, checkStyle]}>
+        <Animated.View entering={checkEntering} style={styles.check}>
           <CheckIcon color={palette.neutral[0]} size={CHECK_ICON_SIZE} strokeWidth={CHECK_STROKE} />
         </Animated.View>
         <Text style={styles.title}>Incidencia confirmada</Text>
         <Text style={styles.subtitle}>{`Confirmada por ${author} · Acude al lugar`}</Text>
       </View>
-      <Animated.View style={[styles.route, contentStyle]}>
+      <Animated.View entering={routeEntering} style={styles.route}>
         {event.businessPoint && MAPS_AVAILABLE && (
           <View style={styles.map}>
             <MapView
@@ -134,12 +128,16 @@ const styles = StyleSheet.create({
     backgroundColor: palette.success[600],
   },
   title: { ...typography.heading20, color: palette.neutral[900], textAlign: 'center' },
-  subtitle: { ...typography.caption12, color: palette.neutral[500], textAlign: 'center' },
+  subtitle: {
+    ...typography.signalBody13Comfortable,
+    color: palette.neutral[600],
+    textAlign: 'center',
+  },
   route: { gap: spacing[12] },
   // El mapa nativo de Android no recorta sus esquinas: lo hace el contenedor.
-  map: { height: MAP_HEIGHT, borderRadius: radius[16], overflow: 'hidden' },
+  map: { height: MAP_HEIGHT, borderRadius: radius.xl, overflow: 'hidden' },
   mapView: { flex: 1 },
   business: { ...typography.label14, color: palette.neutral[900] },
-  address: { ...typography.body14, color: palette.neutral[500] },
-  caption: { ...typography.caption12, color: palette.neutral[500] },
+  address: { ...typography.body14, color: palette.neutral[600] },
+  caption: { ...typography.caption12, color: palette.neutral[600] },
 });

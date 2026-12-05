@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette, spacing, typography } from '@/shared/theme';
 
 const BAR_HEIGHT = 72;
+const INDICATOR_WIDTH = 56;
+const INDICATOR_HEIGHT = 30;
 
 export const TAB_ICON_SIZE = 22;
 export const TAB_ICON_STROKE = 1.65;
@@ -29,7 +31,7 @@ type AppTabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & {
 };
 
 export function AppTabButton({ label, renderIcon, isFocused, ...props }: AppTabButtonProps) {
-  const color = isFocused ? palette.brand[600] : palette.neutral[500];
+  const color = isFocused ? palette.brand[700] : palette.neutral[500];
   return (
     <Pressable
       {...props}
@@ -38,7 +40,9 @@ export function AppTabButton({ label, renderIcon, isFocused, ...props }: AppTabB
       accessibilityState={{ selected: !!isFocused }}
       style={styles.tab}
     >
-      {renderIcon(color)}
+      <View collapsable={false} style={[styles.indicator, isFocused && styles.indicatorActive]}>
+        {renderIcon(color)}
+      </View>
       <Text style={[isFocused ? styles.labelActive : styles.label, { color }]}>{label}</Text>
     </Pressable>
   );
@@ -47,10 +51,21 @@ export function AppTabButton({ label, renderIcon, isFocused, ...props }: AppTabB
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
+    boxShadow: '0px -2px 12px 0px rgba(16, 24, 40, 0.05)',
   },
+  // Indicador de pestaña activa (Material 3): fijo, sin animar; se cambia de pestaña a cada rato.
+  indicator: {
+    width: INDICATOR_WIDTH,
+    height: INDICATOR_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    // Radio exacto (no `pill`): Android no repinta un radio 999 al activarse la pestaña.
+    borderRadius: INDICATOR_HEIGHT / 2,
+  },
+  indicatorActive: { backgroundColor: palette.brand[50] },
   tab: {
     flex: 1,
     height: BAR_HEIGHT - 1,
@@ -58,6 +73,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing[4],
   },
-  labelActive: typography.signalLabel11,
-  label: typography.signalBody11,
+  labelActive: typography.signalLabel12,
+  label: typography.signalBody12Comfortable,
 });

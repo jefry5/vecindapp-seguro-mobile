@@ -163,14 +163,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: palette.brand[100],
   },
-  avatarText: { ...typography.signalLabel11, color: palette.brand[700] },
+  avatarText: { ...typography.signalLabel12, color: palette.brand[700] },
   scrim: { flex: 1, backgroundColor: overlayColors.blocking },
   sheet: {
     gap: spacing[12],
     paddingTop: spacing[16],
     paddingHorizontal: spacing[24],
-    borderTopLeftRadius: radius[24],
-    borderTopRightRadius: radius[24],
+    borderTopLeftRadius: radius.xxl,
+    borderTopRightRadius: radius.xxl,
     backgroundColor: palette.neutral[0],
   },
   sheetHeading: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: palette.neutral[50],
   },
-  sheetSubtitle: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
+  sheetSubtitle: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
   reviewer: {
     minHeight: REVIEWER_ROW_HEIGHT,
     flexDirection: 'row',
@@ -199,8 +199,8 @@ const styles = StyleSheet.create({
   },
   reviewerCopy: { flex: 1, gap: spacing[2] },
   reviewerName: { ...typography.signalLabel12, color: palette.brand[900] },
-  reviewerMeta: { ...typography.signalBody11, color: palette.neutral[500] },
-  sheetNote: { ...typography.signalBody11, color: palette.neutral[500] },
+  reviewerMeta: { ...typography.signalBody12Comfortable, color: palette.neutral[600] },
+  sheetNote: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
   decision: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[12],
     borderWidth: 1,
     borderColor: palette.success[600],
-    borderRadius: radius[8],
+    borderRadius: radius.sm,
     backgroundColor: palette.success[50],
   },
 });

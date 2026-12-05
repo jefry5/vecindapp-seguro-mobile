@@ -60,13 +60,13 @@ export function BusinessMenuScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · NEGOCIO"
+        context="NEGOCIO · CUENTA"
         title="Mi negocio"
         description={`${businessName} · cuenta responsable`}
       />
       <ContextPanel
         tone="dark"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="TU NEGOCIO"
         title={businessName ?? ''}
         description={
           business?.point ? 'Ubicación confirmada en el mapa' : 'Ubicación pendiente de confirmar'
@@ -77,7 +77,7 @@ export function BusinessMenuScreen() {
       </Text>
       <ContextPanel
         tone="light"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="CÁMARAS"
         title="Conexión de cámaras"
         description={`${deviceDescription}. Recibes alertas, metadatos y clips de tus cámaras.`}
         onPress={() => router.push('/negocio/equipo-local')}

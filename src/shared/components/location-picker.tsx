@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   action: { paddingHorizontal: spacing[20] },
   label: { ...typography.signalLabel13, color: palette.midnight[900], flexShrink: 1 },
   // El mapa nativo no admite borderRadius: recorta el contenedor.
-  map: { height: MAP_HEIGHT, borderRadius: radius[14], overflow: 'hidden' },
+  map: { height: MAP_HEIGHT, borderRadius: radius.lg, overflow: 'hidden' },
   mapView: { flex: 1 },
   help: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
   issue: { ...typography.signalBody12Relaxed, color: palette.danger[600] },
@@ -169,10 +169,10 @@ const styles = StyleSheet.create({
   dialog: {
     gap: spacing[12],
     padding: spacing[16],
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
     backgroundColor: palette.neutral[0],
   },
   dialogTitle: { ...typography.label14, color: palette.midnight[900] },
   dialogDescription: { ...typography.caption12, color: palette.neutral[500] },
-  dialogMap: { height: DIALOG_MAP_HEIGHT, borderRadius: radius[12], overflow: 'hidden' },
+  dialogMap: { height: DIALOG_MAP_HEIGHT, borderRadius: radius.md, overflow: 'hidden' },
 });

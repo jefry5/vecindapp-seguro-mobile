@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CountBadge } from '@/shared/components';
-import { palette, spacing, typography } from '@/shared/theme';
+import { palette, radius, shadows, spacing, typography } from '@/shared/theme';
 
 export type AlertSource = 'negocio' | 'cerca';
 
@@ -12,7 +12,7 @@ type SourceTabsProps = {
 };
 
 const TAB_HEIGHT = 44;
-const INDICATOR_HEIGHT = 2;
+const TRACK_PADDING = 4;
 
 const sourceLabels = {
   negocio: 'Mi negocio',
@@ -47,7 +47,15 @@ export function SourceTabs({ selected, counts, onSelect }: SourceTabsProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: palette.neutral[200] },
+  // Control segmentado: la opción elegida se levanta sobre una pista gris.
+  row: {
+    flexDirection: 'row',
+    gap: TRACK_PADDING,
+    padding: TRACK_PADDING,
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+    backgroundColor: palette.neutral[100],
+  },
   tab: {
     flex: 1,
     height: TAB_HEIGHT,
@@ -55,8 +63,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing[6],
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
   },
-  tabSelected: { borderBottomWidth: INDICATOR_HEIGHT, borderBottomColor: palette.brand[600] },
-  label: { ...typography.label14, color: palette.neutral[500] },
-  labelSelected: { color: palette.brand[600] },
+  tabSelected: { backgroundColor: palette.neutral[0], ...shadows.elevation01 },
+  label: { ...typography.label14, color: palette.neutral[600] },
+  labelSelected: { color: palette.neutral[900] },
 });

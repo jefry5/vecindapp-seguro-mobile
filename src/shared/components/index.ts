@@ -11,6 +11,7 @@ export {
 export { ContextPanel, type ContextPanelTone } from './context-panel';
 export { CountBadge } from './count-badge';
 export type { CountBadgeTone } from './count-badge';
+export { contentEntering, heroEntering, toastEntering } from './entering';
 export { EvidencePreview } from './evidence-preview';
 export { FeedbackBanner, type FeedbackBannerTone } from './feedback-banner';
 export { FeedbackToast, type FeedbackToastTone } from './feedback-toast';
@@ -22,6 +23,7 @@ export {
   BellIcon,
   CameraIcon,
   CheckIcon,
+  ChevronRightIcon,
   CloseIcon,
   HomeTabIcon,
   LockIcon,
@@ -36,7 +38,9 @@ export { LoadingIndicator } from './loading-indicator';
 export { LocationPicker, MAPS_AVAILABLE } from './location-picker';
 export { NotificationSettings, type NotificationPermission } from './notification-settings';
 export { OtpCell } from './otp-cell';
+export { PressableScale, type PressableScaleProps } from './pressable-scale';
 export { ProgressBar } from './progress-bar';
+export { QueryFeedback } from './query-feedback';
 export { RecordCard, type RecordCardTone } from './record-card';
 export { ResultState, type ResultTone } from './result-state';
 export { ScreenLayout, type ScreenLayoutInset } from './screen-layout';

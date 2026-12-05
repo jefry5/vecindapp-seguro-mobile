@@ -49,7 +49,7 @@ export function OperatorAccountScreen() {
     <AccessForm form={form} submitLabel="Crear cuenta" pendingLabel="Creando cuenta…">
       <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading
-        eyebrow="OPERADOR · PASO 3"
+        eyebrow="OPERADOR · PASO 3 DE 3"
         title="Datos de tu cuenta"
         description="Completa tus datos para activar el acceso institucional."
       />

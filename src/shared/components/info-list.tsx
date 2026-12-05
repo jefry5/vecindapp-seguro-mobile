@@ -35,11 +35,14 @@ export function InfoList({ rows }: InfoListProps) {
 const styles = StyleSheet.create({
   panel: {
     gap: spacing[12],
-    padding: spacing[14],
-    borderRadius: radius[24],
+    padding: spacing[16],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
   },
-  divider: { height: 1, backgroundColor: palette.neutral[200] },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: palette.neutral[200] },
 });
 
 const rowStyles = StyleSheet.create({
@@ -47,7 +50,7 @@ const rowStyles = StyleSheet.create({
   online: { ...typography.signalBody13Comfortable, color: palette.signal[700] },
   muted: { ...typography.signalBody13Comfortable, color: palette.neutral[500] },
   heading: { ...typography.signalLabel14Comfortable, color: palette.neutral[900] },
-  meta: { ...typography.signalBody12Comfortable, color: palette.neutral[500] },
+  meta: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
   priorityHigh: { ...typography.signalBody12Comfortable, color: palette.danger[600] },
   priorityMedium: { ...typography.signalBody12Comfortable, color: palette.warning[600] },
   step: { ...typography.timelineStep13, color: palette.neutral[900] },

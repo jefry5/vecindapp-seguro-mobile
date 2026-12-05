@@ -53,5 +53,12 @@ export function ScreenLayout({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.neutral[50] },
   content: { paddingHorizontal: spacing[24] },
-  actions: { gap: spacing[12], paddingHorizontal: spacing[24] },
+  // Barra fija de acciones: el borde superior separa el contenido que se desplaza por debajo.
+  actions: {
+    gap: spacing[12],
+    paddingHorizontal: spacing[24],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: palette.neutral[200],
+    backgroundColor: palette.neutral[50],
+  },
 });

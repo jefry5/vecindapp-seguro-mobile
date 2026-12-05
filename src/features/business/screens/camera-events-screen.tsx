@@ -1,13 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
 
 import { fetchEvents, type Severity, useEventQuery } from '@/features/events';
-import { FilterRow, ScreenLayout, SectionHeader } from '@/shared/components';
-import { palette, typography } from '@/shared/theme';
+import { FilterRow, ScreenLayout, SectionHeader, QueryFeedback } from '@/shared/components';
 
+import { EmptyNote } from '../components/empty-note';
 import { EventRow } from '../components/event-row';
-import { QueryFeedback } from '../components/query-feedback';
 
 type PriorityFilter = 'all' | Severity;
 
@@ -41,11 +39,13 @@ export function CameraEventsScreen() {
         onRetry={cameraEvents.reload}
       />
       {cameraEvents.data && events.length === 0 && (
-        <Text style={styles.empty}>
-          {filter === 'all'
-            ? 'Aún no hay eventos de esta cámara.'
-            : 'No hay eventos con esta prioridad.'}
-        </Text>
+        <EmptyNote
+          message={
+            filter === 'all'
+              ? 'Aún no hay eventos de esta cámara.'
+              : 'No hay eventos con esta prioridad.'
+          }
+        />
       )}
       {events.map((event) => (
         <EventRow
@@ -62,7 +62,3 @@ export function CameraEventsScreen() {
     </ScreenLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  empty: { ...typography.body14, color: palette.neutral[500] },
-});

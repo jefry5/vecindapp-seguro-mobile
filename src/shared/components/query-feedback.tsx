@@ -1,13 +1,21 @@
-import { Button, FeedbackBanner, LoadingIndicator } from '@/shared/components';
+import { Button } from './button';
+import { FeedbackBanner } from './feedback-banner';
+import { LoadingIndicator } from './loading-indicator';
 
 type QueryFeedbackProps = {
   loading: boolean;
   error: unknown;
   onRetry: () => void;
+  loadingLabel?: string;
 };
 
 // Carga y error comunes de las pantallas que consultan al backend.
-export function QueryFeedback({ loading, error, onRetry }: QueryFeedbackProps) {
+export function QueryFeedback({
+  loading,
+  error,
+  onRetry,
+  loadingLabel = 'Cargando',
+}: QueryFeedbackProps) {
   if (error) {
     return (
       <>
@@ -20,5 +28,5 @@ export function QueryFeedback({ loading, error, onRetry }: QueryFeedbackProps) {
       </>
     );
   }
-  return loading ? <LoadingIndicator accessibilityLabel="Cargando" /> : null;
+  return loading ? <LoadingIndicator accessibilityLabel={loadingLabel} /> : null;
 }

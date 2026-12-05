@@ -49,11 +49,11 @@ const styles = StyleSheet.create({
   card: {
     gap: spacing[16],
     padding: spacing[20],
-    borderRadius: radius[24],
+    borderRadius: radius.xxl,
     backgroundColor: palette.midnight[900],
   },
   identity: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  eyebrow: { ...typography.caption12, color: palette.signal[100], flexShrink: 1 },
+  eyebrow: { ...typography.overline12, color: palette.signal[100], flexShrink: 1 },
   shield: {
     width: SHIELD_CIRCLE_SIZE,
     height: SHIELD_CIRCLE_SIZE,

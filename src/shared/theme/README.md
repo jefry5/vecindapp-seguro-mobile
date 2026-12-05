@@ -1,21 +1,22 @@
 # Foundations de diseño
 
-Tokens reutilizables de VecindApp Seguro (ME-64). Son la **única fuente de verdad** visual del
-código: pantallas y componentes no deben declarar colores, tamaños de fuente, espaciados, radios
-ni sombras con valores fijos.
+Tokens reutilizables de VecindApp Seguro. Son la **única fuente de verdad** visual del código:
+pantallas y componentes no declaran colores, tamaños de fuente, espaciados, radios ni sombras con
+valores fijos.
 
-Origen: [Figma · Proyecto-ME](https://www.figma.com/design/OMYP2CdUHAkNRiLGiaMTlV/Proyecto-ME),
-página «00 — Foundations» (variables `VecindApp / Color` y `VecindApp / Dimension`, estilos de
-texto y el estilo de efecto `Elevation/01`).
+Desde el rediseño visual (rama `feature/ui-refresh`) el sistema ya no se deriva de Figma: se
+mantiene aquí, alineado con el panel web (`vecindapp-seguro-web`, `src/styles/global.css`) y con
+las skills de Expo `expo-design-system`, `expo-native-ui` y `expo-animation`.
 
-| Archivo         | Contenido                                                     | Origen en Figma                      |
-| --------------- | ------------------------------------------------------------- | ------------------------------------ |
-| `colors.ts`     | `palette`, `signalColors` y `overlayColors` (velo de bloqueo) | `VecindApp / Color`, nodo 59:914     |
-| `typography.ts` | `typography`, `fontFamily`, `fontWeight`                      | Estilos Display, Heading, Body, ...  |
-| `spacing.ts`    | `spacing`                                                     | `VecindApp / Dimension` → `Space/*`  |
-| `radius.ts`     | `radius`                                                      | `VecindApp / Dimension` → `Radius/*` |
-| `shadows.ts`    | `shadows`                                                     | Estilo de efecto `Elevation/01`      |
-| `sizes.ts`      | `sizes` (área táctil mínima)                                  | Principios de implementación         |
+| Archivo         | Contenido                                                            |
+| --------------- | -------------------------------------------------------------------- |
+| `colors.ts`     | `palette`, `signalColors` y `overlayColors`; misma paleta que la web |
+| `typography.ts` | `typography` y `fontFamily` (Public Sans, la familia del panel web)  |
+| `spacing.ts`    | `spacing`                                                            |
+| `radius.ts`     | `radius`: `xs` 4 · `sm` 6 · `md` 8 · `lg` 10 · `xl` 12 · `xxl` 16    |
+| `shadows.ts`    | `shadows`: `elevation01` (tarjeta), `raised` (toast), `overlay`      |
+| `motion.ts`     | `motion` (duraciones, escala al pulsar) y `easing` (curvas)          |
+| `sizes.ts`      | `sizes` (área táctil mínima)                                         |
 
 ## Uso
 
@@ -26,7 +27,10 @@ import { palette, radius, shadows, spacing, typography } from '@/shared/theme';
 const styles = StyleSheet.create({
   card: {
     backgroundColor: palette.neutral[0],
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: palette.neutral[200],
     padding: spacing[16],
     ...shadows.elevation01,
   },
@@ -36,26 +40,15 @@ const styles = StyleSheet.create({
 
 ## Reglas
 
-- Las claves replican los nombres de Figma (`Space/16` → `spacing[16]`, `Heading/24` →
-  `typography.heading24`) para que la trazabilidad sea directa.
-- No añadas ni cambies valores sin que existan antes en Figma. Si el diseño cambia, actualiza
-  primero Figma y después este directorio.
+- **Fuente**: Public Sans se carga en `src/app/_layout.tsx`. Cada peso es un archivo, así que el
+  peso se elige con `fontFamily` (`fontFamily.semiBold`), nunca con `fontWeight`.
+- **Legibilidad**: el texto mínimo es 12 px y solo para etiquetas cortas; ayudas y descripciones
+  usan 13 px o más. El texto secundario usa `neutral[600]` (no `neutral[500]`) sobre fondos claros.
+- **Tarjetas**: borde `neutral[200]` + `shadows.elevation01`, esquinas `radius.xl` con
+  `borderCurve: 'continuous'`. Las sombras son `boxShadow`, nunca `elevation`.
+- **Estado activo**: azul de marca (`brand[600]`/`brand[50]`); la severidad usa danger/attention
+  con franja lateral e insignia, como la bandeja de la web.
+- **Movimiento**: usa `motion`/`easing` y las entradas de `@/shared/components/entering`. Todo
+  respeta «reducir movimiento». No se animan los cambios de pestaña.
 - El color nunca es el único canal de información: acompaña cada estado con texto.
 - Respeta `sizes.minTouchTarget` (48) en elementos interactivos y no bloquees el escalado de texto.
-
-## Fuente
-
-Figma usa **Inter**, que no está incluida en la app. `fontFamily.base` usa la fuente del sistema,
-la alternativa disponible más cercana: SF Pro en iOS y Roboto en Android. Tamaños, pesos e
-interlineados se mantienen exactos a Figma.
-
-## Pendiente
-
-- De los estilos `Signal/*` de Figma solo se incorporan los que usan los componentes base y las
-  pantallas implementadas. El resto y los `Web / *` quedan fuera hasta que se necesiten.
-- `brandWordmark18` (marca de la bienvenida), `groupTitle18` (títulos de grupo del menú Negocio),
-  `timelineStep13` (pasos de la trazabilidad de una alerta) y `metric21` (cifras del resumen de
-  Inicio) son valores de Figma sin estilo de texto; diseño debería crear los estilos.
-- Algunos componentes de Figma usan colores sin variable. Si están a ΔE ≤ 7 de un token existente
-  se usa ese token; si no, se añadió como paso nuevo de su familia (brand 200/300/800, neutral 600
-  y 100/200/500/800 en success, warning y danger). Diseño debería crear esas variables en Figma.

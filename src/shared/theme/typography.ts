@@ -1,285 +1,78 @@
-import { Platform, type TextStyle } from 'react-native';
+import type { TextStyle } from 'react-native';
 
-// Figma usa Inter; al no estar incluida en la app se usa la fuente del sistema (SF Pro / Roboto).
+// Public Sans, la misma familia del panel web. Cada peso es un archivo propio cargado con
+// expo-font en el layout raíz; por eso el peso se elige con `fontFamily` y no con `fontWeight`
+// (Android sintetizaría negritas sobre el archivo regular).
 export const fontFamily = {
-  base: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }),
+  regular: 'PublicSans_400Regular',
+  medium: 'PublicSans_500Medium',
+  semiBold: 'PublicSans_600SemiBold',
+  bold: 'PublicSans_700Bold',
 } as const;
 
-export const fontWeight = {
-  regular: '400',
-  medium: '500',
-  semiBold: '600',
-  bold: '700',
-} as const satisfies Record<string, NonNullable<TextStyle['fontWeight']>>;
+export type FontWeightName = keyof typeof fontFamily;
 
-type TypographyToken = Required<
-  Pick<TextStyle, 'fontFamily' | 'fontWeight' | 'fontSize' | 'letterSpacing'>
-> &
-  Pick<TextStyle, 'lineHeight'>;
+type TypographyToken = Required<Pick<TextStyle, 'fontFamily' | 'fontSize' | 'letterSpacing'>> &
+  Pick<TextStyle, 'lineHeight' | 'fontVariant' | 'textTransform'>;
+
+function text(
+  weight: FontWeightName,
+  fontSize: number,
+  lineHeight?: number,
+  letterSpacing = 0,
+): TypographyToken {
+  return {
+    fontFamily: fontFamily[weight],
+    fontSize,
+    letterSpacing,
+    ...(lineHeight === undefined ? {} : { lineHeight: Math.round(lineHeight) }),
+  };
+}
+
+// Los títulos grandes se aprietan levemente: a ese tamaño el espaciado por defecto se ve suelto.
+const TIGHT = -0.3;
 
 export const typography = {
-  display32: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.bold,
-    fontSize: 32,
-    lineHeight: 40,
-    letterSpacing: 0,
-  },
-  heading24: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.bold,
-    fontSize: 24,
-    lineHeight: 32,
-    letterSpacing: 0,
-  },
-  heading20: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 20,
-    lineHeight: 28,
-    letterSpacing: 0,
-  },
-  body16: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 16,
-    lineHeight: 24,
-    letterSpacing: 0,
-  },
-  body14: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    letterSpacing: 0,
-  },
-  label14: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 14,
-    lineHeight: 20,
-    letterSpacing: 0,
-  },
-  caption12: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 0,
-  },
-  // Estilos «Signal/*» de Figma usados por los componentes; sin lineHeight equivale a «Auto».
-  signalLabel15: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 15,
-    lineHeight: 19,
-    letterSpacing: 0,
-  },
-  signalBody15: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 15,
-    lineHeight: 22,
-    letterSpacing: 0,
-  },
-  signalLabel14: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 14,
-    letterSpacing: 0,
-  },
-  signalLabel13: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 13,
-    lineHeight: 17,
-    letterSpacing: 0,
-  },
-  signalLabel13Relaxed: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 13,
-    lineHeight: 13 * 1.45,
-    letterSpacing: 0,
-  },
-  signalLabel12: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 12,
-    letterSpacing: 0,
-  },
-  signalBody11: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 11,
-    letterSpacing: 0,
-  },
-  // Estilos «Signal/*» de las pantallas de acceso.
-  signalHeading29: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.bold,
-    fontSize: 29,
-    lineHeight: 29 * 1.18,
-    letterSpacing: 0,
-  },
-  signalLabel16: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 16,
-    lineHeight: 22,
-    letterSpacing: 0,
-  },
-  signalBody16Relaxed: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 16,
-    lineHeight: 16 * 1.45,
-    letterSpacing: 0,
-  },
-  signalBody15Relaxed: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 15,
-    lineHeight: 15 * 1.45,
-    letterSpacing: 0,
-  },
-  signalLabel14Relaxed: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 14,
-    lineHeight: 14 * 1.45,
-    letterSpacing: 0,
-  },
-  signalLabel14RelaxedMedium: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.medium,
-    fontSize: 14,
-    lineHeight: 14 * 1.45,
-    letterSpacing: 0,
-  },
-  signalBody13: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    letterSpacing: 0,
-  },
-  signalLabel12Relaxed: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 12,
-    lineHeight: 12 * 1.45,
-    letterSpacing: 0,
-  },
-  signalBody12Relaxed: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 12,
-    lineHeight: 12 * 1.45,
-    letterSpacing: 0,
-  },
-  // Estilos «Signal/*» de la app del negocio.
-  signalLabel13Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 13,
-    lineHeight: 13 * 1.4,
-    letterSpacing: 0,
-  },
-  signalLabel12Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 12,
-    lineHeight: 12 * 1.4,
-    letterSpacing: 0,
-  },
-  signalLabel11: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 11,
-    letterSpacing: 0,
-  },
-  signalHeading28: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.bold,
-    fontSize: 28,
-    lineHeight: 28 * 1.18,
-    letterSpacing: 0,
-  },
-  signalLabel14Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 14,
-    lineHeight: 14 * 1.4,
-    letterSpacing: 0,
-  },
-  signalBody14Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 14,
-    lineHeight: 14 * 1.4,
-    letterSpacing: 0,
-  },
-  signalBody13Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 13,
-    lineHeight: 13 * 1.4,
-    letterSpacing: 0,
-  },
-  signalBody12Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 12,
-    lineHeight: 12 * 1.4,
-    letterSpacing: 0,
-  },
-  signalLabel11Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 11,
-    lineHeight: 11 * 1.4,
-    letterSpacing: 0,
-  },
-  signalBody11Comfortable: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.regular,
-    fontSize: 11,
-    lineHeight: 11 * 1.4,
-    letterSpacing: 0,
-  },
-  // Pasos de la trazabilidad de una alerta: valor de Figma sin estilo de texto.
-  timelineStep13: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.medium,
-    fontSize: 13,
-    lineHeight: 13 * 1.4,
-    letterSpacing: 0,
-  },
-  // Cifras del resumen de Inicio: valor de Figma sin estilo de texto.
-  metric21: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.bold,
-    fontSize: 21,
-    lineHeight: 21 * 1.4,
-    letterSpacing: 0,
-  },
-  // Título de grupo «Sistema local» del menú Negocio: valor de Figma sin estilo de texto.
-  groupTitle18: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.semiBold,
-    fontSize: 18,
-    lineHeight: 18 * 1.4,
-    letterSpacing: 0,
-  },
-  // Marca «VecindApp Seguro» de la bienvenida: valor de Figma sin estilo de texto.
-  brandWordmark18: {
-    fontFamily: fontFamily.base,
-    fontWeight: fontWeight.bold,
-    fontSize: 18,
-    lineHeight: 18 * 1.45,
-    letterSpacing: 0,
-  },
+  display32: text('bold', 32, 40, -0.5),
+  heading24: text('bold', 24, 32, TIGHT),
+  heading20: text('semiBold', 20, 28, -0.2),
+  body16: text('regular', 16, 24),
+  body14: text('regular', 14, 20),
+  label14: text('semiBold', 14, 20),
+  caption12: text('medium', 12, 16),
+  // Títulos de sección en mayúsculas, como los encabezados de panel de la web.
+  overline12: { ...text('semiBold', 12, 16, 0.6), textTransform: 'uppercase' },
+
+  signalLabel15: text('semiBold', 15, 20),
+  signalBody15: text('regular', 15, 22),
+  signalLabel14: text('semiBold', 14),
+  signalLabel13: text('semiBold', 13, 18),
+  signalLabel13Relaxed: text('semiBold', 13, 13 * 1.45),
+  signalLabel12: text('semiBold', 12),
+
+  signalHeading29: text('bold', 29, 29 * 1.18, -0.4),
+  signalLabel16: text('semiBold', 16, 22),
+  signalBody16Relaxed: text('regular', 16, 16 * 1.45),
+  signalBody15Relaxed: text('regular', 15, 15 * 1.45),
+  signalLabel14Relaxed: text('semiBold', 14, 14 * 1.45),
+  signalLabel14RelaxedMedium: text('medium', 14, 14 * 1.45),
+  signalBody13: text('regular', 13, 19),
+  signalLabel12Relaxed: text('semiBold', 12, 12 * 1.45),
+  signalBody12Relaxed: text('regular', 12, 12 * 1.45),
+
+  signalLabel13Comfortable: text('semiBold', 13, 13 * 1.4),
+  signalLabel12Comfortable: text('semiBold', 12, 12 * 1.4),
+  signalHeading28: text('bold', 28, 28 * 1.18, -0.4),
+  signalLabel14Comfortable: text('semiBold', 14, 14 * 1.4),
+  signalBody14Comfortable: text('regular', 14, 14 * 1.4),
+  signalBody13Comfortable: text('regular', 13, 13 * 1.4),
+  signalBody12Comfortable: text('regular', 12, 12 * 1.4),
+
+  timelineStep13: text('medium', 13, 13 * 1.4),
+  // Indicadores destacados (Inicio): grandes y tabulares, como las cifras del Tablero web.
+  metric28: { ...text('bold', 28, 34, -0.5), fontVariant: ['tabular-nums'] },
+  groupTitle18: text('semiBold', 18, 18 * 1.4, -0.2),
+  brandWordmark18: text('bold', 18, 18 * 1.45, -0.2),
 } as const satisfies Record<string, TypographyToken>;
 
 export type TypographyVariant = keyof typeof typography;

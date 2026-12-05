@@ -106,7 +106,7 @@ export function CameraDeviceScreen() {
       />
       <ContextPanel
         tone="light"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="SIGUIENTE PASO"
         title="Después de conectar"
         description="Verás su estado en Mis cámaras y recibirás avisos de lo que se detecte."
       />

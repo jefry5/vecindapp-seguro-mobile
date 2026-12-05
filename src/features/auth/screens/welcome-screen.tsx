@@ -1,7 +1,8 @@
 import { Redirect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import { Button, SignalStatus, TextLink } from '@/shared/components';
+import { Button, heroEntering, SignalStatus, TextLink } from '@/shared/components';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
 import { AuthLayout, FlexibleSpace } from '../components/auth-layout';
@@ -46,15 +47,17 @@ export function WelcomeScreen() {
         <Text style={styles.wordmark}>VecindApp Seguro</Text>
       </View>
       <FlexibleSpace />
-      <View style={styles.emblem}>
+      <Animated.View entering={heroEntering(0)} style={styles.emblem}>
         <EmblemIcon color={palette.signal[700]} size={EMBLEM_ICON_SIZE} />
-      </View>
-      <Text accessibilityRole="header" style={styles.title}>
-        Seguridad que permanece atenta.
-      </Text>
-      <Text style={styles.description}>
-        Protección para negocios y alertas claras para quienes atienden incidencias.
-      </Text>
+      </Animated.View>
+      <Animated.View entering={heroEntering(1)} style={styles.copy}>
+        <Text accessibilityRole="header" style={styles.title}>
+          Seguridad que permanece atenta.
+        </Text>
+        <Text style={styles.description}>
+          Protección para negocios y alertas claras para quienes atienden incidencias.
+        </Text>
+      </Animated.View>
       <FlexibleSpace />
       <SignalStatus label="Protección discreta y continua" level="normal" />
     </AuthLayout>
@@ -68,8 +71,9 @@ const styles = StyleSheet.create({
     height: BRAND_MARK_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius[12],
-    backgroundColor: palette.midnight[900],
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    backgroundColor: palette.brand[900],
   },
   wordmark: { ...typography.brandWordmark18, color: palette.midnight[900] },
   emblem: {
@@ -77,10 +81,12 @@ const styles = StyleSheet.create({
     height: EMBLEM_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius[24],
+    borderRadius: radius.xxl,
+    borderCurve: 'continuous',
     backgroundColor: palette.signal[50],
   },
+  copy: { gap: spacing[16] },
   title: { ...typography.display32, color: palette.midnight[900] },
-  description: { ...typography.signalBody16Relaxed, color: palette.neutral[500] },
-  footnote: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
+  description: { ...typography.signalBody16Relaxed, color: palette.neutral[600] },
+  footnote: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

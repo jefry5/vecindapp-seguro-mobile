@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fontWeight, palette, radius, spacing, typography } from '@/shared/theme';
+import { fontFamily, palette, radius, spacing, typography } from '@/shared/theme';
 
 export type FeedbackBannerTone = 'info' | 'error' | 'warning' | 'success';
 
@@ -73,7 +73,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing[10],
     padding: spacing[14],
-    borderRadius: radius[14],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
     borderWidth: 1,
   },
   icon: {
@@ -81,10 +82,10 @@ const styles = StyleSheet.create({
     height: ICON_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius[14],
+    borderRadius: radius.pill,
   },
-  glyph: { ...typography.signalLabel13, lineHeight: undefined, fontWeight: fontWeight.bold },
+  glyph: { ...typography.signalLabel13, lineHeight: undefined, fontFamily: fontFamily.bold },
   content: { flex: 1, gap: CONTENT_GAP },
-  title: typography.signalLabel12,
-  description: { ...typography.signalBody11, color: palette.neutral[600] },
+  title: typography.signalLabel14Comfortable,
+  description: { ...typography.signalBody13Comfortable, color: palette.neutral[700] },
 });

@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   video: {
     width: '100%',
     aspectRatio: VIDEO_RATIO,
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
     backgroundColor: palette.midnight[900],
   },
   message: { gap: spacing[12] },

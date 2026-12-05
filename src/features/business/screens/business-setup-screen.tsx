@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing[16],
     padding: spacing[16],
-    borderRadius: radius[24],
+    borderRadius: radius.xxl,
     backgroundColor: palette.neutral[0],
   },
 });

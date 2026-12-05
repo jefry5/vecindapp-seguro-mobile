@@ -49,7 +49,7 @@ export function OperatorInvitationScreen() {
     >
       <BackHeader title="VecindApp Seguro" onBack={() => router.back()} />
       <AuthHeading
-        eyebrow="OPERADOR · PASO 2"
+        eyebrow="OPERADOR · PASO 2 DE 3"
         title="Código de invitación"
         description="Ingresa el código entregado por tu institución."
       />

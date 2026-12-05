@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing[16],
     padding: spacing[16],
-    borderRadius: radius[24],
+    borderRadius: radius.xxl,
     backgroundColor: palette.neutral[0],
   },
   equipmentType: { gap: spacing[8], padding: spacing[10] },
@@ -148,8 +148,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[16],
     borderWidth: 1,
     borderColor: palette.neutral[200],
-    borderRadius: radius[12],
+    borderRadius: radius.md,
   },
   connectionText: { ...typography.signalBody15, color: palette.neutral[500] },
-  hint: { ...typography.signalBody12Relaxed, color: palette.neutral[500] },
+  hint: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

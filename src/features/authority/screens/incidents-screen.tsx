@@ -13,14 +13,13 @@ import {
 import {
   AlertCard,
   BellIcon,
-  Button,
   ContextPanel,
   FilterRow,
-  LoadingIndicator,
   RecordCard,
   ResultState,
   ScreenLayout,
   SectionHeader,
+  QueryFeedback,
 } from '@/shared/components';
 import { palette, typography } from '@/shared/theme';
 
@@ -86,8 +85,11 @@ export function IncidentsScreen() {
           selected === 'history' ? router.navigate('/autoridad/historial') : setFilter(selected)
         }
       />
-      {!!events.error && <Button label="Reintentar" variant="secondary" onPress={events.reload} />}
-      {events.loading && !events.data && <LoadingIndicator accessibilityLabel="Cargando" />}
+      <QueryFeedback
+        loading={events.loading && !events.data}
+        error={events.error}
+        onRetry={events.reload}
+      />
       {pending.map((event) => (
         <AlertCard
           key={event.id}
@@ -126,7 +128,7 @@ export function IncidentsScreen() {
       ) : (
         <ContextPanel
           tone="light"
-          eyebrow="TU ESPACIO SEGURO"
+          eyebrow="CÓMO REVISAR"
           title="Revisión responsable"
           description="La IA señala un posible evento. Revisa la evidencia antes de registrar una decisión."
         />
@@ -136,5 +138,5 @@ export function IncidentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  footnote: { ...typography.caption12, color: palette.neutral[500] },
+  footnote: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

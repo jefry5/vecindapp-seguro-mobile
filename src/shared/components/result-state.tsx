@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { palette, radius, spacing, typography } from '@/shared/theme';
+
+import { heroEntering } from './entering';
 
 export type ResultTone = 'success' | 'neutral' | 'pending';
 
@@ -23,13 +26,18 @@ const toneBackgrounds = {
 export function ResultState({ title, description, tone, icon }: ResultStateProps) {
   return (
     <View style={styles.result}>
-      <View style={[styles.iconCircle, { backgroundColor: toneBackgrounds[tone] }]}>{icon}</View>
-      <View style={styles.copy}>
+      <Animated.View
+        entering={heroEntering(0)}
+        style={[styles.iconCircle, { backgroundColor: toneBackgrounds[tone] }]}
+      >
+        {icon}
+      </Animated.View>
+      <Animated.View entering={heroEntering(1)} style={styles.copy}>
         <Text accessibilityRole="header" style={styles.title}>
           {title}
         </Text>
         <Text style={styles.description}>{description}</Text>
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -44,6 +52,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   copy: { gap: spacing[12] },
-  title: { ...typography.heading24, color: palette.midnight[900] },
-  description: { ...typography.body14, color: palette.neutral[500] },
+  title: { ...typography.heading24, color: palette.neutral[900] },
+  description: { ...typography.body16, color: palette.neutral[600] },
 });

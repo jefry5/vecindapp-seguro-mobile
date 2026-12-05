@@ -57,15 +57,20 @@ const styles = StyleSheet.create({
   panel: {
     gap: spacing[12],
     padding: spacing[16],
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
     borderWidth: 1,
     borderColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
   },
   heading: { ...typography.label14, color: palette.midnight[900] },
   entry: { gap: spacing[4] },
-  divided: { paddingTop: spacing[12], borderTopWidth: 1, borderTopColor: palette.neutral[200] },
+  divided: {
+    paddingTop: spacing[12],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: palette.neutral[200],
+  },
   label: { ...typography.label14, color: palette.neutral[900] },
-  meta: { ...typography.caption12, color: palette.neutral[500] },
+  meta: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
   observation: { ...typography.body14, color: palette.neutral[700] },
 });

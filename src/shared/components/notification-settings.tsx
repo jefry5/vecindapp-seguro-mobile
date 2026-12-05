@@ -111,7 +111,7 @@ export function NotificationSettings({
       />
       <ContextPanel
         tone="light"
-        eyebrow="TU ESPACIO SEGURO"
+        eyebrow="PRIVACIDAD"
         title="Vista previa del aviso"
         description={previewDescription}
       />

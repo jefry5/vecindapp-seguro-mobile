@@ -22,7 +22,11 @@ export function ListHeader({ title, actionLabel, onAction, filledAction }: ListH
         accessibilityRole="button"
         hitSlop={(sizes.minTouchTarget - ACTION_HEIGHT) / 2}
         onPress={onAction}
-        style={[styles.action, filledAction && styles.actionFilled]}
+        style={({ pressed }) => [
+          styles.action,
+          filledAction && styles.actionFilled,
+          pressed && styles.actionPressed,
+        ]}
       >
         <Text style={styles.actionLabel}>{actionLabel}</Text>
       </Pressable>
@@ -36,9 +40,14 @@ const styles = StyleSheet.create({
   action: {
     minHeight: ACTION_HEIGHT,
     justifyContent: 'center',
-    padding: spacing[8],
-    borderRadius: radius[8],
+    paddingHorizontal: spacing[12],
+    borderRadius: radius.pill,
   },
-  actionFilled: { backgroundColor: palette.neutral[0] },
-  actionLabel: { ...typography.signalLabel13Comfortable, color: palette.neutral[500] },
+  actionFilled: {
+    borderWidth: 1,
+    borderColor: palette.neutral[200],
+    backgroundColor: palette.neutral[0],
+  },
+  actionPressed: { backgroundColor: palette.brand[50] },
+  actionLabel: { ...typography.label14, color: palette.brand[700] },
 });

@@ -36,11 +36,11 @@ export function SectionHeader({
               accessibilityRole="button"
               accessibilityLabel={backLabel}
               onPress={onBack}
-              style={styles.back}
+              style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
             >
-              <View style={styles.backIcon}>
+              <View>
                 <ArrowLeftIcon
-                  color={palette.brand[600]}
+                  color={palette.neutral[900]}
                   size={BACK_ICON_SIZE}
                   strokeWidth={BACK_ICON_STROKE}
                 />
@@ -72,11 +72,13 @@ const styles = StyleSheet.create({
     height: BACK_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius[12],
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
   },
-  backIcon: { borderRadius: radius[12], backgroundColor: palette.brand[50] },
-  context: { ...typography.caption12, color: palette.signal[700], flexShrink: 1 },
+  backPressed: { backgroundColor: palette.neutral[100] },
+  context: { ...typography.overline12, color: palette.signal[700], flexShrink: 1 },
   title: { ...typography.heading24, color: palette.neutral[900] },
   description: { ...typography.body14, color: palette.neutral[500] },
 });

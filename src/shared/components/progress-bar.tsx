@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   container: { gap: spacing[8] },
   header: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[8] },
   label: { ...typography.signalLabel12, color: palette.neutral[700], flexShrink: 1 },
-  step: { ...typography.caption12, color: palette.neutral[500] },
+  step: { ...typography.caption12, color: palette.neutral[600] },
   track: {
     height: TRACK_HEIGHT,
     borderRadius: TRACK_HEIGHT / 2,

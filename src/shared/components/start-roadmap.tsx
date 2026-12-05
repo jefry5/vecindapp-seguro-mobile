@@ -64,10 +64,13 @@ const styles = StyleSheet.create({
   card: {
     gap: spacing[16],
     padding: spacing[16],
-    borderRadius: radius[16],
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
   },
-  heading: { ...typography.label14, color: palette.midnight[900] },
+  heading: { ...typography.overline12, color: palette.neutral[600] },
   step: { flexDirection: 'row', alignItems: 'center', gap: spacing[12] },
   indicator: {
     width: INDICATOR_SIZE,
@@ -79,5 +82,5 @@ const styles = StyleSheet.create({
   indicatorLabel: typography.label14,
   copy: { flex: 1, gap: spacing[4] },
   title: { ...typography.label14, color: palette.midnight[900] },
-  description: { ...typography.caption12, color: palette.neutral[500] },
+  description: { ...typography.signalBody13Comfortable, color: palette.neutral[600] },
 });

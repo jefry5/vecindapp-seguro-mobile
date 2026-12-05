@@ -30,11 +30,12 @@ const styles = StyleSheet.create({
     height: HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius[12],
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: palette.neutral[200],
     backgroundColor: palette.neutral[0],
   },
-  focused: { borderWidth: 2, borderColor: palette.brand[600] },
+  // Anillo exterior: el dígito no se desplaza al enfocar la celda.
+  focused: { borderColor: palette.brand[600], boxShadow: `0px 0px 0px 3px ${palette.brand[100]}` },
   value: { ...typography.heading20, color: palette.midnight[900] },
 });

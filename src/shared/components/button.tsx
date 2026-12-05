@@ -1,10 +1,12 @@
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
+import { PressableScale, type PressableScaleProps } from './pressable-scale';
+
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
-type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
+type ButtonProps = Omit<PressableScaleProps, 'children' | 'style'> & {
   label: string;
   variant?: ButtonVariant;
 };
@@ -31,21 +33,21 @@ const variantColors = {
       label: palette.brand[700],
     },
     pressed: {
-      background: palette.neutral[0],
-      border: palette.neutral[200],
+      background: palette.brand[50],
+      border: palette.brand[100],
       label: palette.brand[700],
     },
   },
   ghost: {
     default: {
-      background: palette.neutral[50],
-      border: palette.neutral[50],
+      background: palette.neutral[100],
+      border: palette.neutral[100],
       label: palette.neutral[700],
     },
     pressed: {
-      background: palette.neutral[50],
-      border: palette.neutral[50],
-      label: palette.neutral[700],
+      background: palette.neutral[100],
+      border: palette.neutral[100],
+      label: palette.neutral[900],
     },
   },
 } as const;
@@ -61,20 +63,21 @@ export function Button({ label, variant = 'primary', disabled, ...pressableProps
     disabled ? disabledColors : variantColors[variant][pressed ? 'pressed' : 'default'];
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       style={({ pressed }) => [
         styles.container,
         { backgroundColor: colorsFor(pressed).background, borderColor: colorsFor(pressed).border },
+        variant === 'primary' && !disabled && styles.primaryShadow,
       ]}
       {...pressableProps}
     >
       {({ pressed }) => (
         <Text style={[styles.label, { color: colorsFor(pressed).label }]}>{label}</Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -86,8 +89,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing[8],
     paddingHorizontal: spacing[20],
-    borderRadius: radius[14],
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
     borderWidth: 1,
   },
-  label: typography.signalLabel14,
+  primaryShadow: { boxShadow: '0px 1px 2px 0px rgba(37, 69, 181, 0.24)' },
+  label: { ...typography.signalLabel15, textAlign: 'center' },
 });

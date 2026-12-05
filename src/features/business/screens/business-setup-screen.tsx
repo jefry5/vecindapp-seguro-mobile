@@ -91,7 +91,6 @@ export function BusinessSetupScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CONFIGURACIÓN"
         title="Registra tu negocio"
         description="Completa los datos y confirma el punto en el mapa."
         onBack={() => router.back()}

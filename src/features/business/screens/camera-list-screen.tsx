@@ -26,7 +26,6 @@ export function CameraListScreen({ cameras }: { cameras: Camera[] }) {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Mis cámaras"
         description="Consulta el estado de las cámaras de tu negocio."
       />

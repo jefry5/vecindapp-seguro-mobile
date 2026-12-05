@@ -52,7 +52,6 @@ export function CameraGuideScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Antes de registrar"
         description={`${businessName} · tu espacio seguro`}
         onBack={() => router.back()}

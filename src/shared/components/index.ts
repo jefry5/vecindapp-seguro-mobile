@@ -1,4 +1,5 @@
 export { AlertCard, type AlertCardPriority } from './alert-card';
+export { Avatar, initials } from './avatar';
 export { BackHeader } from './back-header';
 export { BrandHeader } from './brand-header';
 export { Button, type ButtonVariant } from './button';
@@ -11,6 +12,7 @@ export {
 export { ContextPanel, type ContextPanelTone } from './context-panel';
 export { CountBadge } from './count-badge';
 export type { CountBadgeTone } from './count-badge';
+export { EmptyNote } from './empty-note';
 export { contentEntering, heroEntering, toastEntering } from './entering';
 export { EvidencePreview } from './evidence-preview';
 export { FeedbackBanner, type FeedbackBannerTone } from './feedback-banner';
@@ -32,10 +34,12 @@ export {
   StoreIcon,
   WifiOffIcon,
 } from './icons';
+export { HeroHeader, HeroMetric, HeroStatus } from './hero-header';
 export { InfoBanner } from './info-banner';
 export { InfoList, type InfoRow, type InfoRowStyle } from './info-list';
 export { LoadingIndicator } from './loading-indicator';
 export { LocationPicker, MAPS_AVAILABLE } from './location-picker';
+export { MenuGroup, MenuRow } from './menu-group';
 export { NotificationSettings, type NotificationPermission } from './notification-settings';
 export { OtpCell } from './otp-cell';
 export { PressableScale, type PressableScaleProps } from './pressable-scale';
@@ -47,8 +51,8 @@ export { ScreenLayout, type ScreenLayoutInset } from './screen-layout';
 export { SectionHeader } from './section-header';
 export { SignOutConfirmation } from './sign-out-confirmation';
 export { SignalStatus, type SignalLevel } from './signal-status';
+export { StepProgress } from './step-progress';
 export { StartRoadmap, type RoadmapStep } from './start-roadmap';
-export { StatusPill, type StatusPillTone } from './status-pill';
 export { SuccessToast } from './success-toast';
 export { AppTabBar, AppTabButton, TAB_ICON_SIZE, TAB_ICON_STROKE } from './tab-bar';
 export { TextLink, type TextLinkWeight } from './text-link';

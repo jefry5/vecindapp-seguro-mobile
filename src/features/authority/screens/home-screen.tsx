@@ -1,37 +1,95 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { BrandHeader, GuidedStartCard, ScreenLayout, StartRoadmap } from '@/shared/components';
+import { useSession } from '@/features/auth';
+import {
+  eventTypeLabel,
+  fetchEvents,
+  formatEventTime,
+  severityLabels,
+  useEventQuery,
+} from '@/features/events';
+import {
+  AlertCard,
+  EmptyNote,
+  HeroHeader,
+  HeroMetric,
+  MenuGroup,
+  MenuRow,
+  QueryFeedback,
+  ScreenLayout,
+  ShieldIcon,
+} from '@/shared/components';
 import { palette, spacing, typography } from '@/shared/theme';
 
-import { REVIEW_STEPS_TITLE, reviewSteps } from '../review-steps';
+import { reviewActionLabels } from '../review-labels';
 
+const fetchScopeEvents = () => fetchEvents();
+
+// Resumen de llegada, como el Tablero del panel web: pendientes del ámbito y la más urgente.
 export function AuthorityHomeScreen() {
   const router = useRouter();
+  const session = useSession();
+  const events = useEventQuery(fetchScopeEvents, 'authority-home-events');
+  const pending = events.data?.filter((event) => event.reviewStatus === 'pending') ?? [];
+  const urgent = pending.filter((event) => event.severity === 'high');
+  const mostUrgent = urgent[0] ?? pending[0];
+  const firstName = session.status === 'signed-in' ? session.account.name.split(' ')[0] : null;
 
   return (
-    <ScreenLayout>
-      <BrandHeader subtitle="Autoridad · revisión de incidencias" />
-      <View style={styles.welcome}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Tu labor importa
-        </Text>
-        <Text style={styles.description}>Revisa la evidencia antes de decidir.</Text>
-      </View>
-      <GuidedStartCard
-        eyebrow="BIENVENIDO, OPERADOR"
-        title="Cada revisión puede marcar la diferencia"
-        description="Conoce cómo revisar una incidencia antes de registrar una decisión."
-        actionLabel="Ver cómo revisar"
-        onAction={() => router.push('/autoridad/guia')}
+    <ScreenLayout
+      hero={
+        <HeroHeader
+          eyebrow={firstName ? `Hola, ${firstName}` : 'Bienvenido'}
+          title="Tu labor importa"
+          subtitle="Revisa la evidencia antes de decidir."
+        >
+          <View style={styles.metrics}>
+            <HeroMetric value={pending.length} label="Pendientes" />
+            <HeroMetric value={urgent.length} label="Urgentes" alert={urgent.length > 0} />
+          </View>
+        </HeroHeader>
+      }
+    >
+      <Text accessibilityRole="header" style={styles.groupTitle}>
+        Más urgente
+      </Text>
+      <QueryFeedback
+        loading={events.loading && !events.data}
+        error={events.error}
+        onRetry={events.reload}
       />
-      <StartRoadmap title={REVIEW_STEPS_TITLE} steps={reviewSteps} currentStep={1} />
+      {mostUrgent ? (
+        <AlertCard
+          priority={mostUrgent.severity === 'high' ? 'high' : 'medium'}
+          severityLabel={severityLabels[mostUrgent.severity]}
+          title={eventTypeLabel(mostUrgent.type)}
+          description={`${mostUrgent.business.name} · ${formatEventTime(mostUrgent.occurredAt)}`}
+          status="Revisión pendiente"
+          actionLabel={reviewActionLabels[mostUrgent.severity]}
+          onPress={() =>
+            router.push({
+              pathname: '/autoridad/incidencias/[incidenciaId]',
+              params: { incidenciaId: mostUrgent.id },
+            })
+          }
+        />
+      ) : (
+        events.data && <EmptyNote message="No tienes incidencias pendientes. Todo en calma." />
+      )}
+      <MenuGroup title="Antes de decidir">
+        <MenuRow
+          title="Cómo revisar una incidencia"
+          description="Abre, revisa la evidencia y registra tu evaluación"
+          icon={<ShieldIcon color={palette.brand[700]} size={22} strokeWidth={1.8} />}
+          onPress={() => router.push('/autoridad/guia')}
+        />
+      </MenuGroup>
     </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  welcome: { gap: spacing[8] },
-  title: { ...typography.heading24, color: palette.midnight[900] },
-  description: { ...typography.body14, color: palette.neutral[500] },
+  metrics: { flexDirection: 'row', gap: spacing[12] },
+  groupTitle: { ...typography.overline12, color: palette.neutral[600] },
 });

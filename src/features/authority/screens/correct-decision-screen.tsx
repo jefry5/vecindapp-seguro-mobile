@@ -61,11 +61,7 @@ export function CorrectDecisionScreen() {
         ) : undefined
       }
     >
-      <SectionHeader
-        context="AUTORIDAD · HISTORIAL"
-        title="Corregir decisión"
-        onBack={() => router.back()}
-      />
+      <SectionHeader title="Corregir decisión" onBack={() => router.back()} />
       {event ? (
         <FeedbackBanner
           tone="info"
@@ -138,7 +134,6 @@ function CorrectionForm({ event, decision, onStale }: CorrectionFormProps) {
       }
     >
       <SectionHeader
-        context="AUTORIDAD · HISTORIAL"
         title="Corregir decisión"
         description="La incidencia vuelve a pendiente para revisarla otra vez."
         onBack={() => router.back()}

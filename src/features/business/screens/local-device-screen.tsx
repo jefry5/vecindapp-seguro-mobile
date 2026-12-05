@@ -39,7 +39,6 @@ export function LocalDeviceScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CUENTA"
         title="Conexión de cámaras"
         description="Consulta el estado de la conexión de tus cámaras."
         onBack={() => router.back()}

@@ -11,7 +11,6 @@ export function AuthorityNotificationsScreen() {
 
   return (
     <NotificationSettings
-      context="AUTORIDAD · CUENTA"
       permission={permission}
       onRequestPermission={() => void request()}
       previewDescription={

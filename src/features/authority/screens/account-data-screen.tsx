@@ -13,7 +13,6 @@ export function AccountDataScreen() {
   return (
     <ScreenLayout inset="comfortable">
       <SectionHeader
-        context="AUTORIDAD · CUENTA"
         title="Datos de mi cuenta"
         description="Consulta la información de tu acceso institucional."
         onBack={() => router.back()}

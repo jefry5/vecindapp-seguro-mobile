@@ -61,7 +61,6 @@ export function CameraDataScreen() {
   return (
     <ScreenLayout actions={<Button label="Siguiente" onPress={next} />}>
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Datos de la cámara"
         description="Identifica la cámara que conectarás desde esta app."
         onBack={() => router.back()}

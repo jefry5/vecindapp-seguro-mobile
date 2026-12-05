@@ -6,11 +6,15 @@ import {
   useFonts,
 } from '@expo-google-fonts/public-sans';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useSessionRestoration } from '@/features/auth';
+
+// Barra de estado oscura por defecto (tema claro); las pantallas con banda azul marino la
+// cambian a clara mientras están enfocadas (HeroHeader, bienvenida).
+setStatusBarStyle('dark');
 
 export default function RootLayout() {
   useSessionRestoration();
@@ -27,7 +31,6 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <Stack screenOptions={{ headerShown: false }} />
-      <StatusBar style="auto" />
     </GestureHandlerRootView>
   );
 }

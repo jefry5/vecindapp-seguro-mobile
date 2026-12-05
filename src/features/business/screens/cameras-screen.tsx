@@ -40,7 +40,6 @@ export function CamerasScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Mis cámaras"
         description={`${business?.name ?? ''} · tu espacio seguro`}
       />

@@ -1,30 +1,38 @@
 import { useRouter } from 'expo-router';
 
+import { useSession } from '@/features/auth';
 import {
+  Avatar,
   BellIcon,
   Button,
-  ContextPanel,
-  RecordCard,
+  HeroHeader,
+  MenuGroup,
+  MenuRow,
   ScreenLayout,
-  SectionHeader,
   ShieldIcon,
 } from '@/shared/components';
 import { palette } from '@/shared/theme';
 
-const ICON_SIZE = 24;
-const BELL_STROKE = 1.65;
-const SHIELD_HEIGHT = 22;
-const SHIELD_STROKE = 2;
+const ICON_SIZE = 22;
+const ICON_STROKE = 1.8;
 
 export function AccountScreen() {
   const router = useRouter();
-  const shieldIcon = (
-    <ShieldIcon color={palette.midnight[900]} size={SHIELD_HEIGHT} strokeWidth={SHIELD_STROKE} />
-  );
+  const session = useSession();
+  const name = session.status === 'signed-in' ? session.account.name : 'Operador';
+  const iconProps = { color: palette.brand[700], size: ICON_SIZE, strokeWidth: ICON_STROKE };
 
   return (
     <ScreenLayout
       inset="comfortable"
+      hero={
+        <HeroHeader
+          eyebrow="ACCESO AUTORIZADO"
+          title={name}
+          subtitle="Operador de seguridad · revisa las incidencias asignadas por tu institución."
+          accessory={<Avatar name={name} size="lg" />}
+        />
+      }
       actions={
         <Button
           label="Cerrar sesión"
@@ -33,38 +41,28 @@ export function AccountScreen() {
         />
       }
     >
-      <SectionHeader
-        context="AUTORIDAD · CUENTA"
-        title="Mi cuenta"
-        description="Tu acceso institucional y tus preferencias."
-      />
-      <ContextPanel
-        tone="dark"
-        eyebrow="ACCESO AUTORIZADO"
-        title="Operador de seguridad"
-        description="Tu cuenta permite revisar las incidencias asignadas por tu institución."
-      />
-      <RecordCard
-        title="Datos de mi cuenta"
-        description="Correo y teléfono registrados"
-        badge="Consultar"
-        icon={shieldIcon}
-        onPress={() => router.push('/autoridad/cuenta/datos')}
-      />
-      <RecordCard
-        title="Notificaciones"
-        description="Permiso del celular y privacidad de los avisos"
-        badge="Configurar"
-        icon={<BellIcon color={palette.neutral[500]} size={ICON_SIZE} strokeWidth={BELL_STROKE} />}
-        onPress={() => router.push('/autoridad/cuenta/notificaciones')}
-      />
-      <RecordCard
-        title="Ayuda para revisar"
-        description="Guía de evidencia y evaluación"
-        badge="Abrir guía"
-        icon={shieldIcon}
-        onPress={() => router.push('/autoridad/guia')}
-      />
+      <MenuGroup title="Tu cuenta">
+        <MenuRow
+          title="Datos de mi cuenta"
+          description="Correo y teléfono registrados"
+          icon={<ShieldIcon {...iconProps} />}
+          onPress={() => router.push('/autoridad/cuenta/datos')}
+        />
+        <MenuRow
+          title="Notificaciones"
+          description="Permiso del celular y privacidad"
+          icon={<BellIcon {...iconProps} />}
+          onPress={() => router.push('/autoridad/cuenta/notificaciones')}
+        />
+      </MenuGroup>
+      <MenuGroup title="Ayuda">
+        <MenuRow
+          title="Cómo revisar una incidencia"
+          description="Guía de evidencia y evaluación"
+          icon={<ShieldIcon {...iconProps} />}
+          onPress={() => router.push('/autoridad/guia')}
+        />
+      </MenuGroup>
     </ScreenLayout>
   );
 }

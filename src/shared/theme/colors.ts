@@ -76,6 +76,11 @@ export const signalColors = {
 // Figma «Network / Blocking overlay»: Brand/900 al 55 % sobre la pantalla bloqueada.
 export const overlayColors = {
   blocking: 'rgba(11, 21, 38, 0.55)',
+  // Halo turquesa (signal 500 al 14 %) para iconos sobre la banda azul marino.
+  signalGlow: 'rgba(32, 199, 183, 0.14)',
+  // Superficies y bordes translúcidos sobre la banda azul marino.
+  onDarkSurface: 'rgba(255, 255, 255, 0.08)',
+  onDarkBorder: 'rgba(255, 255, 255, 0.14)',
 } as const;
 
 export type Palette = typeof palette;

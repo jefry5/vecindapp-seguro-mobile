@@ -31,7 +31,6 @@ export function ReviewGuideScreen() {
       }
     >
       <SectionHeader
-        context="AUTORIDAD · GUÍA"
         title="Antes de decidir, revisa el contexto"
         description="Tu evaluación ayuda a distinguir una posible incidencia de una falsa alarma."
         onBack={() => router.back()}

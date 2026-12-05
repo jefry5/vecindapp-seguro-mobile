@@ -73,7 +73,6 @@ export function CameraDeviceScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Conectar tu cámara"
         description="La app se conectará a tu cámara con los datos que ingresaste."
         onBack={() => router.back()}

@@ -92,7 +92,6 @@ function BusinessDataForm({ business }: { business: Business }) {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CUENTA"
         title="Datos de mi negocio"
         description="Actualiza tus datos y confirma la ubicación en el mapa."
         onBack={() => router.back()}

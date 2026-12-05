@@ -14,7 +14,7 @@ import { SectionHeader } from './section-header';
 export type NotificationPermission = 'granted' | 'askable' | 'blocked';
 
 type NotificationSettingsProps = {
-  context: string;
+  context?: string;
   // null mientras se consulta el permiso del celular.
   permission: NotificationPermission | null;
   onRequestPermission: () => void;

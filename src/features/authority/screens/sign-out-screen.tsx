@@ -6,11 +6,5 @@ import { SignOutConfirmation } from '@/shared/components';
 export function AuthoritySignOutScreen() {
   const router = useRouter();
 
-  return (
-    <SignOutConfirmation
-      context="AUTORIDAD · CUENTA"
-      onKeepSession={() => router.back()}
-      onSignOut={signOut}
-    />
-  );
+  return <SignOutConfirmation onKeepSession={() => router.back()} onSignOut={signOut} />;
 }

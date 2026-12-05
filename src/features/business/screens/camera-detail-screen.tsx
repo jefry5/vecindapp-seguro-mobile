@@ -97,7 +97,6 @@ export function CameraDetailScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Detalle de cámara"
         description={`${business?.name ?? ''} · tu espacio seguro`}
         onBack={() => router.back()}

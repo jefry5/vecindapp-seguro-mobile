@@ -89,11 +89,12 @@ export function RecordCard({
             {context && <Text style={styles.context}>{`${context}\n`}</Text>}
             {description}
           </Text>
+          {/* Insignia junto al texto, no en una fila propia: la tarjeta queda más compacta. */}
+          <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+            <Text style={[styles.badgeLabel, { color: colors.badgeLabel }]}>{badge}</Text>
+          </View>
         </View>
         {showChevron && <ChevronRightIcon color={palette.neutral[400]} size={20} strokeWidth={2} />}
-      </View>
-      <View style={[styles.badge, { backgroundColor: colors.badge }]}>
-        <Text style={[styles.badgeLabel, { color: colors.badgeLabel }]}>{badge}</Text>
       </View>
     </PressableScale>
   );
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderCurve: 'continuous',
   },
-  copy: { flex: 1, gap: spacing[4] },
+  copy: { flex: 1, gap: spacing[6] },
   title: { ...typography.signalLabel15, color: palette.neutral[900] },
   description: { ...typography.signalBody13, color: palette.neutral[600] },
   context: { fontFamily: fontFamily.semiBold, color: palette.neutral[700] },

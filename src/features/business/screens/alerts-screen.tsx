@@ -26,7 +26,6 @@ export function AlertsScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · ALERTAS"
         title="Alertas"
         description="Tu cuenta está lista. Configura tu negocio para empezar."
       />

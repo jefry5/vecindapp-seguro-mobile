@@ -46,7 +46,6 @@ export function HistoryScreen() {
   return (
     <ScreenLayout gap={16}>
       <SectionHeader
-        context="AUTORIDAD · HISTORIAL"
         title="Historial"
         description="Consulta tus evaluaciones y el seguimiento."
         onBack={() => router.navigate('/autoridad/incidencias')}

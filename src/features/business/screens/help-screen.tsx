@@ -25,7 +25,6 @@ export function HelpScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CUENTA"
         title="Ayuda y configuración"
         description="Sigue estos pasos para activar el monitoreo."
         onBack={() => router.back()}

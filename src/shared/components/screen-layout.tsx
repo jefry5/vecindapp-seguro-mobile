@@ -9,6 +9,8 @@ export type ScreenLayoutInset = 'compact' | 'comfortable';
 type ScreenLayoutProps = {
   children: ReactNode;
   actions?: ReactNode;
+  // Banda a todo el ancho sobre el contenido (HeroHeader); se extiende bajo la barra de estado.
+  hero?: ReactNode;
   inset?: ScreenLayoutInset;
   // Algunas pantallas de Figma combinan contenido compacto con acciones holgadas.
   actionsInset?: ScreenLayoutInset;
@@ -24,21 +26,21 @@ const insets = {
 export function ScreenLayout({
   children,
   actions,
+  hero,
   inset = 'compact',
   actionsInset = inset,
   gap = 20,
 }: ScreenLayoutProps) {
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
+    <SafeAreaView edges={hero ? [] : ['top']} style={styles.screen}>
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-        <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            { paddingVertical: insets[inset].content, gap: spacing[gap] },
-          ]}
-          keyboardShouldPersistTaps="handled"
-        >
-          {children}
+        <ScrollView keyboardShouldPersistTaps="handled">
+          {hero}
+          <View
+            style={[styles.content, { paddingVertical: insets[inset].content, gap: spacing[gap] }]}
+          >
+            {children}
+          </View>
         </ScrollView>
         {actions && (
           <View style={[styles.actions, { paddingVertical: insets[actionsInset].actions }]}>

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon } from '@/shared/components';
+import { CheckIcon } from './icons';
 import { palette, radius, spacing, typography } from '@/shared/theme';
 
 const ICON_BOX_SIZE = 32;

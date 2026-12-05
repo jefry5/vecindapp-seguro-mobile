@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Decision } from '@/features/events';
-import { CloseIcon } from '@/shared/components';
+import { Avatar, CloseIcon } from '@/shared/components';
 import { overlayColors, palette, radius, sizes, spacing, typography } from '@/shared/theme';
 
 import { EyeIcon } from './icons';
@@ -14,7 +14,6 @@ const COUNT_WIDTH = 64;
 const COUNT_HEIGHT = 36;
 const EYE_SIZE = 18;
 const EYE_STROKE = 1.35;
-const AVATAR_SIZE = 26;
 const CLOSE_SIZE = 36;
 const CLOSE_ICON_SIZE = 16;
 const CLOSE_STROKE = 1.6;
@@ -22,23 +21,6 @@ const REVIEWER_ROW_HEIGHT = 52;
 const JUST_NOW_MS = 60_000;
 
 export type ReviewerEntry = { name: string; isSelf: boolean };
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join('');
-}
-
-function Avatar({ name }: { name: string }) {
-  return (
-    <View style={styles.avatar}>
-      <Text style={styles.avatarText}>{initials(name)}</Text>
-    </View>
-  );
-}
 
 // Contador de quienes ven la evidencia (incluida la autoridad actual); abre la lista.
 export function ViewerCount({ reviewers }: { reviewers: ReviewerEntry[] }) {
@@ -155,15 +137,6 @@ const styles = StyleSheet.create({
     backgroundColor: palette.neutral[0],
   },
   countText: { ...typography.signalLabel13, color: palette.neutral[700] },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: palette.brand[100],
-  },
-  avatarText: { ...typography.signalLabel12, color: palette.brand[700] },
   scrim: { flex: 1, backgroundColor: overlayColors.blocking },
   sheet: {
     gap: spacing[12],

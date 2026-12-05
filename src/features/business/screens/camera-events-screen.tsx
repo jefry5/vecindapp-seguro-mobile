@@ -2,9 +2,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { fetchEvents, type Severity, useEventQuery } from '@/features/events';
-import { FilterRow, ScreenLayout, SectionHeader, QueryFeedback } from '@/shared/components';
+import {
+  FilterRow,
+  ScreenLayout,
+  SectionHeader,
+  QueryFeedback,
+  EmptyNote,
+} from '@/shared/components';
 
-import { EmptyNote } from '../components/empty-note';
 import { EventRow } from '../components/event-row';
 
 type PriorityFilter = 'all' | Severity;
@@ -27,7 +32,6 @@ export function CameraEventsScreen() {
   return (
     <ScreenLayout>
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Eventos de la cámara"
         description={`${cameraEvents.data?.[0]?.camera.name ?? 'Cámara'} · eventos detectados en su video.`}
         onBack={() => router.back()}

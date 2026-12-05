@@ -54,11 +54,7 @@ export function IncidentsScreen() {
   if (events.data && pending.length === 0 && !latestReviewed) {
     return (
       <ScreenLayout>
-        <SectionHeader
-          context="AUTORIDAD · INCIDENCIAS"
-          title="Incidencias"
-          description={REVIEW_DESCRIPTION}
-        />
+        <SectionHeader title="Incidencias" description={REVIEW_DESCRIPTION} />
         <ResultState
           tone="neutral"
           title="No tienes incidencias pendientes"
@@ -74,7 +70,6 @@ export function IncidentsScreen() {
   return (
     <ScreenLayout gap={16}>
       <SectionHeader
-        context="AUTORIDAD · INCIDENCIAS"
         title="Incidencias"
         description="Eventos asignados que necesitan tu revisión."
       />

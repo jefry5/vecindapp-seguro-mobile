@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   dismissalReasonLabels,
@@ -15,14 +15,14 @@ import {
 import {
   Button,
   ContextPanel,
-  InfoList,
+  HeroHeader,
+  HeroStatus,
+  QueryFeedback,
   ScreenLayout,
   SectionHeader,
-  StatusPill,
-  type InfoRow,
-  QueryFeedback,
+  StepProgress,
 } from '@/shared/components';
-import { palette, typography } from '@/shared/theme';
+import { spacing } from '@/shared/theme';
 
 type AlertViewProps = { event: EventDetail; onOpenEvidence: () => void };
 
@@ -38,7 +38,6 @@ export function AlertDetailScreen() {
     return (
       <ScreenLayout>
         <SectionHeader
-          context="NEGOCIO · ALERTAS"
           title="Detalle de alerta"
           description="Tu espacio seguro"
           onBack={() => router.back()}
@@ -59,74 +58,69 @@ function PendingAlert({ event, onOpenEvidence }: AlertViewProps) {
   const router = useRouter();
 
   return (
-    <ScreenLayout actions={<Button label="Ver evidencia" onPress={onOpenEvidence} />}>
-      <SectionHeader
-        context="NEGOCIO · ALERTAS"
-        title="Detalle de alerta"
-        description={`${event.business.name} · tu espacio seguro`}
-        onBack={() => router.back()}
-      />
-      <StatusPill label={reviewStatusLabels.pending} tone="pending" />
-      <Text accessibilityRole="header" style={styles.title}>
-        {eventTypeLabel(event.type)}
-      </Text>
-      <Text style={styles.description}>
-        Se detectaron señales de riesgo. La autoridad verificará la incidencia.
-      </Text>
-      <InfoList
-        rows={[
-          { text: `${event.business.name} · ${event.camera.name}`, style: 'heading' },
-          { text: formatEventTime(event.occurredAt), style: 'meta' },
-          {
-            text: `Prioridad ${priorityNames[event.severity]} · ${reviewStatusLabels.pending}`,
-            style: event.severity === 'high' ? 'priorityHigh' : 'priorityMedium',
-          },
-        ]}
-      />
+    <ScreenLayout
+      hero={
+        <HeroHeader
+          onBack={() => router.back()}
+          eyebrow="Detalle de alerta"
+          title={eventTypeLabel(event.type)}
+          subtitle={`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
+        >
+          <View style={styles.statusRow}>
+            <HeroStatus
+              tone={event.severity === 'high' ? 'critical' : 'attention'}
+              label={`Prioridad ${priorityNames[event.severity]}`}
+            />
+            <HeroStatus tone="attention" label={reviewStatusLabels.pending} />
+          </View>
+        </HeroHeader>
+      }
+      actions={<Button label="Ver evidencia" onPress={onOpenEvidence} />}
+    >
+      <StepProgress steps={['Detectada', 'Con la autoridad', 'Decisión']} current={1} />
       <ContextPanel
         tone="light"
         eyebrow="ESTADO DE LA REVISIÓN"
         title="Aún no es un incidente confirmado"
-        description="Consulta los detalles y el clip de tu negocio. Solo la autoridad puede confirmar o descartar."
+        description="Puedes ver el clip de tu negocio. Solo la autoridad confirma o descarta."
       />
     </ScreenLayout>
   );
 }
 
-const decisionSteps = {
-  confirmed: '4 · Confirmada por la autoridad',
-  dismissed: '4 · Descartada por la autoridad',
+const decisionLabels = {
+  confirmed: 'Confirmada',
+  dismissed: 'Descartada',
 } as const;
 
 function ReviewedAlert({ event, onOpenEvidence }: AlertViewProps) {
   const router = useRouter();
-  const steps: InfoRow[] = [
-    { text: '1 · Detectada en el video de la cámara', style: 'step' },
-    { text: '2 · Alerta enviada a la app', style: 'step' },
-    { text: '3 · Evidencia revisada por la autoridad', style: 'step' },
-  ];
-  if (event.decision)
-    steps.push({ text: decisionSteps[event.decision.outcome], style: 'stepDone' });
   const reason = event.decision?.reason as DismissalReason | null | undefined;
+  const outcome = event.decision?.outcome;
 
   return (
     <ScreenLayout
+      hero={
+        <HeroHeader
+          onBack={() => router.back()}
+          eyebrow="Verificación de la autoridad"
+          title={eventTypeLabel(event.type)}
+          subtitle={`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
+        >
+          <View style={styles.statusRow}>
+            <HeroStatus
+              tone={event.reviewStatus === 'confirmed' ? 'critical' : 'positive'}
+              label={reviewStatusLabels[event.reviewStatus]}
+            />
+          </View>
+        </HeroHeader>
+      }
       actions={<Button label="Ver evidencia" variant="secondary" onPress={onOpenEvidence} />}
     >
-      <SectionHeader
-        context="NEGOCIO · ALERTAS"
-        title="Estado de alerta"
-        description={`${event.business.name} · tu espacio seguro`}
-        onBack={() => router.back()}
+      <StepProgress
+        steps={['Detectada', 'Revisada', outcome ? decisionLabels[outcome] : 'Decisión']}
+        current={outcome ? 3 : 2}
       />
-      <StatusPill label={reviewStatusLabels[event.reviewStatus]} tone="resolved" />
-      <Text accessibilityRole="header" style={styles.title}>
-        Verificación de la autoridad
-      </Text>
-      <Text style={styles.description}>
-        {`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
-      </Text>
-      <InfoList rows={steps} />
       {(reason || event.decision?.observation) && (
         <ContextPanel
           tone="light"
@@ -140,6 +134,5 @@ function ReviewedAlert({ event, onOpenEvidence }: AlertViewProps) {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.signalHeading28, color: palette.neutral[900] },
-  description: { ...typography.signalBody14Comfortable, color: palette.neutral[600] },
+  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[8] },
 });

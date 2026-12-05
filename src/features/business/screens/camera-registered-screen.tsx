@@ -29,7 +29,6 @@ export function CameraRegisteredScreen() {
       }
     >
       <SectionHeader
-        context="NEGOCIO · CÁMARAS"
         title="Registro de cámara"
         description={`${business?.name ?? ''} · tu espacio seguro`}
         onBack={() => router.back()}

@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   dismissalReasonLabels,
+  eventTypeLabel,
   fetchEvent,
   formatEventTime,
   type DismissalReason,
@@ -12,22 +13,22 @@ import {
   Button,
   ContextPanel,
   FeedbackBanner,
-  InfoList,
+  HeroHeader,
+  HeroStatus,
   ScreenLayout,
   SectionHeader,
-  StatusPill,
-  type InfoRow,
+  StepProgress,
   QueryFeedback,
 } from '@/shared/components';
-import { palette, typography } from '@/shared/theme';
+import { spacing } from '@/shared/theme';
 
 import { ReviewTimeline } from '../components/review-timeline';
 import { RouteLinks } from '../components/route-links';
-import { REVIEW_DESCRIPTION, reviewLabels } from '../review-labels';
+import { reviewLabels } from '../review-labels';
 
-const decisionSteps = {
-  confirmed: '4 · Incidencia confirmada',
-  dismissed: '4 · Alerta descartada',
+const outcomeLabels = {
+  confirmed: 'Confirmada',
+  dismissed: 'Descartada',
 } as const;
 
 export function ReviewStatusScreen() {
@@ -37,13 +38,6 @@ export function ReviewStatusScreen() {
   const event = detail.data;
   const corrected = event?.reviewStatus === 'pending';
 
-  const steps: InfoRow[] = [
-    { text: '1 · Detectada en el video de la cámara', style: 'step' },
-    { text: '2 · Alerta enviada a la app', style: 'step' },
-    { text: '3 · Evidencia revisada por una persona', style: 'step' },
-  ];
-  if (event?.decision && !corrected)
-    steps.push({ text: decisionSteps[event.decision.outcome], style: 'stepDone' });
   const reason = event?.decision?.reason as DismissalReason | null | undefined;
 
   const openEvidence = () =>
@@ -79,63 +73,74 @@ export function ReviewStatusScreen() {
     </>
   );
 
-  return (
-    <ScreenLayout actions={actions}>
-      <SectionHeader
-        context="AUTORIDAD · HISTORIAL"
-        title="Estado de alerta"
-        description={REVIEW_DESCRIPTION}
-        onBack={() => router.back()}
-      />
-      {event ? (
-        <>
-          <StatusPill
-            label={reviewLabels[event.reviewStatus]}
-            tone={corrected ? 'pending' : 'resolved'}
-          />
-          <Text accessibilityRole="header" style={styles.title}>
-            {corrected ? 'Devuelta a revisión' : 'Revisión completada'}
-          </Text>
-          <Text style={styles.description}>
-            {`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
-          </Text>
-          {corrected ? (
-            <FeedbackBanner
-              tone="info"
-              title="Pendiente de una nueva decisión"
-              description="La decisión anterior se conserva en la trazabilidad. Revisa la evidencia y decide otra vez."
-            />
-          ) : (
-            <InfoList rows={steps} />
-          )}
-          {event.reviewStatus === 'confirmed' && event.businessPoint && (
-            <RouteLinks destination={event.businessPoint} />
-          )}
-          {event.decision && !corrected && (
-            <ContextPanel
-              tone="light"
-              eyebrow={`DECISIÓN · ${event.decision.actorName.toUpperCase()}`}
-              title={
-                reason ? (dismissalReasonLabels[reason] ?? 'Motivo registrado') : 'Observación'
-              }
-              description={event.decision.observation ?? 'Sin observación adicional.'}
-            />
-          )}
-          <ReviewTimeline activity={event.activity} />
-        </>
-      ) : (
+  if (!event) {
+    return (
+      <ScreenLayout>
+        <SectionHeader title="Estado de alerta" onBack={() => router.back()} />
         <QueryFeedback
           loading={!detail.error}
           error={detail.error}
           onRetry={detail.reload}
           loadingLabel="Cargando estado"
         />
+      </ScreenLayout>
+    );
+  }
+
+  const outcome = corrected ? undefined : event.decision?.outcome;
+
+  return (
+    <ScreenLayout
+      actions={actions}
+      hero={
+        <HeroHeader
+          onBack={() => router.back()}
+          eyebrow={corrected ? 'Devuelta a revisión' : 'Revisión completada'}
+          title={eventTypeLabel(event.type)}
+          subtitle={`${event.camera.name} · ${formatEventTime(event.occurredAt)}`}
+        >
+          <View style={styles.statusRow}>
+            <HeroStatus
+              tone={
+                corrected
+                  ? 'attention'
+                  : event.reviewStatus === 'confirmed'
+                    ? 'critical'
+                    : 'positive'
+              }
+              label={reviewLabels[event.reviewStatus]}
+            />
+          </View>
+        </HeroHeader>
+      }
+    >
+      <StepProgress
+        steps={['Detectada', 'Revisada', outcome ? outcomeLabels[outcome] : 'Decisión']}
+        current={outcome ? 3 : 1}
+      />
+      {corrected && (
+        <FeedbackBanner
+          tone="info"
+          title="Pendiente de una nueva decisión"
+          description="La decisión anterior se conserva en la trazabilidad. Revisa la evidencia y decide otra vez."
+        />
       )}
+      {event.reviewStatus === 'confirmed' && event.businessPoint && (
+        <RouteLinks destination={event.businessPoint} />
+      )}
+      {event.decision && !corrected && (reason || event.decision.observation) && (
+        <ContextPanel
+          tone="light"
+          eyebrow={`DECISIÓN · ${event.decision.actorName.toUpperCase()}`}
+          title={reason ? (dismissalReasonLabels[reason] ?? 'Motivo registrado') : 'Observación'}
+          description={event.decision.observation ?? 'Sin observación adicional.'}
+        />
+      )}
+      <ReviewTimeline activity={event.activity} />
     </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.signalHeading28, color: palette.midnight[900] },
-  description: { ...typography.signalBody14Comfortable, color: palette.neutral[500] },
+  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[8] },
 });

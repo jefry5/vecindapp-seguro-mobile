@@ -9,7 +9,7 @@ import { ScreenLayout } from './screen-layout';
 import { SectionHeader } from './section-header';
 
 type SignOutConfirmationProps = {
-  context: string;
+  context?: string;
   onKeepSession: () => void;
   onSignOut: () => Promise<void>;
 };

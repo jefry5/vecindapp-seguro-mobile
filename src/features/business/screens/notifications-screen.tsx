@@ -11,7 +11,6 @@ export function NotificationsScreen() {
 
   return (
     <NotificationSettings
-      context="NEGOCIO · CUENTA"
       permission={permission}
       onRequestPermission={() => void request()}
       previewDescription={

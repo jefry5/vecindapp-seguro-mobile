@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import { palette } from '@/shared/theme';
 
@@ -12,22 +22,9 @@ const DOT_SIZE = 6;
 const DOT_GAP = 5;
 const STEP_MS = 300;
 
+// Tres puntos que se encienden en secuencia. Corre en el hilo de interfaz: sigue fluido aunque
+// la app esté ocupada cargando, que es justo cuando se muestra.
 export function LoadingIndicator({ accessibilityLabel = 'Cargando' }: LoadingIndicatorProps) {
-  const [activeDot, setActiveDot] = useState(1);
-
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined;
-    let unmounted = false;
-    AccessibilityInfo.isReduceMotionEnabled().then((reduceMotion) => {
-      if (reduceMotion || unmounted) return;
-      interval = setInterval(() => setActiveDot((dot) => (dot + 1) % DOT_COUNT), STEP_MS);
-    });
-    return () => {
-      unmounted = true;
-      clearInterval(interval);
-    };
-  }, []);
-
   return (
     <View
       accessible
@@ -36,19 +33,48 @@ export function LoadingIndicator({ accessibilityLabel = 'Cargando' }: LoadingInd
       style={styles.row}
     >
       {Array.from({ length: DOT_COUNT }, (_, dot) => (
-        <View
-          key={dot}
-          style={[
-            styles.dot,
-            { backgroundColor: dot === activeDot ? palette.brand[600] : palette.brand[300] },
-          ]}
-        />
+        <Dot key={dot} index={dot} />
       ))}
     </View>
   );
 }
 
+function Dot({ index }: { index: number }) {
+  const reducedMotion = useReducedMotion();
+  const lit = useSharedValue(index === 1 ? 1 : 0);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    lit.set(
+      withDelay(
+        index * STEP_MS,
+        withRepeat(
+          withSequence(
+            withTiming(1, { duration: STEP_MS }),
+            withTiming(0, { duration: STEP_MS * (DOT_COUNT - 1) }),
+          ),
+          -1,
+        ),
+      ),
+    );
+  }, [index, lit, reducedMotion]);
+
+  return <Animated.View style={[styles.dot, useDotStyle(lit)]} />;
+}
+
+function useDotStyle(lit: SharedValue<number>) {
+  return useAnimatedStyle(() => ({
+    opacity: 0.35 + lit.get() * 0.65,
+    transform: [{ scale: 0.85 + lit.get() * 0.15 }],
+  }));
+}
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: DOT_GAP },
-  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
+  dot: {
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
+    backgroundColor: palette.brand[600],
+  },
 });

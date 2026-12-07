@@ -1,7 +1,10 @@
+import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { palette, sizes, spacing, typography } from '@/shared/theme';
 
+import { markEntering } from './entering';
 import { CheckIcon } from './icons';
 
 type CheckboxProps = Omit<PressableProps, 'children' | 'style' | 'onPress'> & {
@@ -23,12 +26,20 @@ export function Checkbox({ label, checked, onChange, disabled, ...pressableProps
       accessibilityState={{ checked, disabled: !!disabled }}
       disabled={disabled}
       hitSlop={(sizes.minTouchTarget - ROW_HEIGHT) / 2}
-      onPress={() => onChange(!checked)}
+      onPress={() => {
+        // Respuesta táctil sutil al cambiar (iOS; en Android suele no sentirse).
+        if (process.env.EXPO_OS === 'ios') void Haptics.selectionAsync();
+        onChange(!checked);
+      }}
       style={styles.row}
       {...pressableProps}
     >
       <View style={[styles.box, checked ? styles.boxChecked : styles.boxUnchecked]}>
-        {checked && <CheckIcon color={palette.neutral[0]} size={CHECK_SIZE} strokeWidth={2} />}
+        {checked && (
+          <Animated.View entering={markEntering}>
+            <CheckIcon color={palette.neutral[0]} size={CHECK_SIZE} strokeWidth={2} />
+          </Animated.View>
+        )}
       </View>
       <Text style={styles.label}>{label}</Text>
     </Pressable>

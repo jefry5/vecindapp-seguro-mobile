@@ -35,6 +35,7 @@ export function MonitoredHomeScreen() {
         <HeroHeader eyebrow="Tu negocio, de un vistazo" title={business?.name ?? 'Tu negocio'}>
           <HeroStatus
             tone={monitoring ? 'positive' : 'attention'}
+            live={monitoring}
             label={monitoring ? 'Monitoreo activo' : 'Ninguna cámara en monitoreo'}
           />
           <View style={styles.metrics}>

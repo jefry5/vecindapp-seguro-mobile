@@ -115,7 +115,13 @@ export function HeroMetric({ value, label, alert = false, icon }: HeroMetricProp
       style={styles.metric}
     >
       <View style={styles.metricTop}>
-        <Text style={[styles.metricValue, alert && styles.metricAlert]}>{value ?? '—'}</Text>
+        {/* La cifra real entra con un fundido al reemplazar el «—» de carga. */}
+        <Animated.View
+          key={value === null ? 'loading' : 'value'}
+          entering={value === null ? undefined : contentEntering}
+        >
+          <Text style={[styles.metricValue, alert && styles.metricAlert]}>{value ?? '—'}</Text>
+        </Animated.View>
         {icon && <View style={[styles.metricIcon, alert && styles.metricIconAlert]}>{icon}</View>}
       </View>
       <Text style={styles.metricLabel}>{label}</Text>
@@ -124,7 +130,8 @@ export function HeroMetric({ value, label, alert = false, icon }: HeroMetricProp
 }
 
 type HeroStatusTone = 'positive' | 'attention' | 'critical';
-type HeroStatusProps = { label: string; tone: HeroStatusTone };
+// `live`: el punto late; solo para algo que ocurre ahora mismo (monitoreo en curso).
+type HeroStatusProps = { label: string; tone: HeroStatusTone; live?: boolean };
 
 const statusDotColors = {
   positive: palette.signal[500],
@@ -133,11 +140,11 @@ const statusDotColors = {
 } as const satisfies Record<HeroStatusTone, string>;
 
 // Estado breve con punto de color (p. ej. «Monitoreo activo»).
-export function HeroStatus({ label, tone }: HeroStatusProps) {
+export function HeroStatus({ label, tone, live = false }: HeroStatusProps) {
   return (
     <View style={styles.status}>
       <View style={styles.dotWrap}>
-        {tone === 'positive' && <LivePulse color={statusDotColors[tone]} />}
+        {live && <LivePulse color={statusDotColors[tone]} />}
         <View style={[styles.statusDot, { backgroundColor: statusDotColors[tone] }]} />
       </View>
       <Text style={styles.statusLabel}>{label}</Text>

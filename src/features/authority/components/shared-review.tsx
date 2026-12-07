@@ -1,6 +1,19 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from 'react-native-gesture-handler';
+import Animated, {
+  ReduceMotion,
+  SlideInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Decision } from '@/features/events';
 import { Avatar, CloseIcon } from '@/shared/components';
@@ -50,51 +63,51 @@ function ReviewersSheet({ visible, reviewers, onClose }: ReviewersSheetProps) {
   const count = reviewers.length;
   const insets = useSafeAreaInsets();
   return (
-    <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Cerrar lista" style={styles.scrim} onPress={onClose} />
-      <View
-        accessibilityViewIsModal
-        style={[styles.sheet, { paddingBottom: spacing[24] + insets.bottom }]}
-      >
-        <View style={styles.sheetHeading}>
-          <Text accessibilityRole="header" style={styles.sheetTitle}>
-            Viendo esta evidencia
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar lista"
-            hitSlop={(sizes.minTouchTarget - CLOSE_SIZE) / 2}
-            onPress={onClose}
-            style={styles.close}
-          >
-            <CloseIcon
-              color={palette.neutral[700]}
-              size={CLOSE_ICON_SIZE}
-              strokeWidth={CLOSE_STROKE}
-            />
-          </Pressable>
-        </View>
-        <Text style={styles.sheetSubtitle}>
-          {count === 1 ? 'Solo tú por ahora' : `${count} personas · incluyéndote`}
-        </Text>
-        {reviewers.map((reviewer) => (
-          <View
-            key={`${reviewer.name}-${reviewer.isSelf}`}
-            accessible
-            accessibilityLabel={`${reviewer.name}, revisando ahora${reviewer.isSelf ? ', tú' : ''}`}
-            style={styles.reviewer}
-          >
-            <Avatar name={reviewer.name} />
-            <View style={styles.reviewerCopy}>
-              <Text style={styles.reviewerName}>{reviewer.name}</Text>
-              <Text style={styles.reviewerMeta}>
-                {reviewer.isSelf ? 'Revisando ahora · Tú' : 'Revisando ahora'}
-              </Text>
-            </View>
+    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+      {/* Los gestos dentro de un Modal de Android necesitan su propia raíz. */}
+      <GestureHandlerRootView style={styles.modalRoot}>
+        <Pressable accessibilityLabel="Cerrar lista" style={styles.scrim} onPress={onClose} />
+        <DraggableSheet onClose={onClose} bottomInset={insets.bottom}>
+          <View style={styles.sheetHeading}>
+            <Text accessibilityRole="header" style={styles.sheetTitle}>
+              Viendo esta evidencia
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar lista"
+              hitSlop={(sizes.minTouchTarget - CLOSE_SIZE) / 2}
+              onPress={onClose}
+              style={styles.close}
+            >
+              <CloseIcon
+                color={palette.neutral[700]}
+                size={CLOSE_ICON_SIZE}
+                strokeWidth={CLOSE_STROKE}
+              />
+            </Pressable>
           </View>
-        ))}
-        <Text style={styles.sheetNote}>La lista se actualiza mientras revisas.</Text>
-      </View>
+          <Text style={styles.sheetSubtitle}>
+            {count === 1 ? 'Solo tú por ahora' : `${count} personas · incluyéndote`}
+          </Text>
+          {reviewers.map((reviewer) => (
+            <View
+              key={`${reviewer.name}-${reviewer.isSelf}`}
+              accessible
+              accessibilityLabel={`${reviewer.name}, revisando ahora${reviewer.isSelf ? ', tú' : ''}`}
+              style={styles.reviewer}
+            >
+              <Avatar name={reviewer.name} />
+              <View style={styles.reviewerCopy}>
+                <Text style={styles.reviewerName}>{reviewer.name}</Text>
+                <Text style={styles.reviewerMeta}>
+                  {reviewer.isSelf ? 'Revisando ahora · Tú' : 'Revisando ahora'}
+                </Text>
+              </View>
+            </View>
+          ))}
+          <Text style={styles.sheetNote}>La lista se actualiza mientras revisas.</Text>
+        </DraggableSheet>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -123,6 +136,53 @@ export function DecisionOwner({ decision }: { decision: Decision }) {
   );
 }
 
+// Cierre por arrastre: basta un lanzamiento rápido o bajar la hoja una distancia corta.
+const DISMISS_DISTANCE = 96;
+const DISMISS_VELOCITY = 800;
+const SHEET_SPRING = { duration: 300, dampingRatio: 0.8, reduceMotion: ReduceMotion.System };
+const sheetEntering = SlideInDown.springify()
+  .duration(300)
+  .dampingRatio(0.9)
+  .reduceMotion(ReduceMotion.System);
+
+type DraggableSheetProps = { onClose: () => void; bottomInset: number; children: ReactNode };
+
+function DraggableSheet({ onClose, bottomInset, children }: DraggableSheetProps) {
+  const translateY = useSharedValue(0);
+
+  const pan = usePanGesture({
+    activeOffsetY: [-8, 8],
+    onUpdate: (event) => {
+      // Hacia arriba ofrece resistencia (la hoja ya está abierta del todo).
+      const dy = event.translationY;
+      translateY.set(dy > 0 ? dy : dy * 0.15);
+    },
+    onDeactivate: (event) => {
+      const dismissed = translateY.get() > DISMISS_DISTANCE || event.velocityY > DISMISS_VELOCITY;
+      if (dismissed && !event.canceled) {
+        scheduleOnRN(onClose);
+        return;
+      }
+      translateY.set(withSpring(0, { ...SHEET_SPRING, velocity: event.velocityY }));
+    },
+  });
+
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.get() }] }));
+
+  return (
+    <GestureDetector gesture={pan}>
+      <Animated.View
+        entering={sheetEntering}
+        accessibilityViewIsModal
+        style={[styles.sheet, { paddingBottom: spacing[24] + bottomInset }, sheetStyle]}
+      >
+        <View style={styles.grabber} />
+        {children}
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
 const styles = StyleSheet.create({
   count: {
     width: COUNT_WIDTH,
@@ -137,7 +197,16 @@ const styles = StyleSheet.create({
     backgroundColor: palette.neutral[0],
   },
   countText: { ...typography.signalLabel13, color: palette.neutral[700] },
+  modalRoot: { flex: 1 },
   scrim: { flex: 1, backgroundColor: overlayColors.blocking },
+  grabber: {
+    alignSelf: 'center',
+    width: 36,
+    height: 4,
+    marginBottom: spacing[4],
+    borderRadius: radius.pill,
+    backgroundColor: palette.neutral[300],
+  },
   sheet: {
     gap: spacing[12],
     paddingTop: spacing[16],

@@ -1,7 +1,14 @@
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { CountBadge } from '@/shared/components';
-import { palette, radius, shadows, spacing, typography } from '@/shared/theme';
+import { easing, motion, palette, radius, shadows, spacing, typography } from '@/shared/theme';
 
 export type AlertSource = 'negocio' | 'cerca';
 
@@ -22,8 +29,37 @@ const sourceLabels = {
 const sources: readonly AlertSource[] = ['negocio', 'cerca'];
 
 export function SourceTabs({ selected, counts, onSelect }: SourceTabsProps) {
+  const selectedIndex = sources.indexOf(selected);
+  const tabWidth = useSharedValue(0);
+  const position = useSharedValue(selectedIndex);
+
+  // La pastilla blanca se desliza a la opción elegida (150 ms): se ve de dónde a dónde cambió.
+  useEffect(() => {
+    position.set(
+      withTiming(selectedIndex, {
+        duration: motion.fast - 30,
+        easing: easing.out,
+        reduceMotion: ReduceMotion.System,
+      }),
+    );
+  }, [position, selectedIndex]);
+
+  const pillStyle = useAnimatedStyle(() => ({
+    width: tabWidth.get(),
+    transform: [{ translateX: position.get() * (tabWidth.get() + TRACK_PADDING) }],
+  }));
+
   return (
-    <View accessibilityRole="tablist" style={styles.row}>
+    <View
+      accessibilityRole="tablist"
+      style={styles.row}
+      onLayout={(event) =>
+        tabWidth.set(
+          (event.nativeEvent.layout.width - TRACK_PADDING * (sources.length + 1)) / sources.length,
+        )
+      }
+    >
+      <Animated.View style={[styles.pill, pillStyle]} />
       {sources.map((source) => {
         const isSelected = source === selected;
         return (
@@ -33,9 +69,9 @@ export function SourceTabs({ selected, counts, onSelect }: SourceTabsProps) {
             accessibilityLabel={`${sourceLabels[source]}, ${counts[source]} activas`}
             accessibilityState={{ selected: isSelected }}
             onPress={() => onSelect(source)}
-            style={[styles.tab, isSelected && styles.tabSelected]}
+            style={styles.tab}
           >
-            <Text style={[styles.label, isSelected && styles.labelSelected]}>
+            <Text numberOfLines={1} style={[styles.label, isSelected && styles.labelSelected]}>
               {sourceLabels[source]}
             </Text>
             <CountBadge count={counts[source]} tone={isSelected ? 'active' : 'neutral'} />
@@ -66,7 +102,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderCurve: 'continuous',
   },
-  tabSelected: { backgroundColor: palette.neutral[0], ...shadows.elevation01 },
-  label: { ...typography.label14, color: palette.neutral[600] },
+  // Elemento absoluto y sin hijos: animar su ancho no recalcula el resto de la fila.
+  pill: {
+    position: 'absolute',
+    top: TRACK_PADDING,
+    left: TRACK_PADDING,
+    height: TAB_HEIGHT,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+    backgroundColor: palette.neutral[0],
+    ...shadows.elevation01,
+  },
+  // Una sola línea: si el texto saltara de línea, la altura fija de la pestaña lo recortaría.
+  label: { ...typography.label14, color: palette.neutral[600], flexShrink: 1 },
   labelSelected: { color: palette.neutral[900] },
 });

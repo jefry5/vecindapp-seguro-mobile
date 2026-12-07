@@ -7,8 +7,11 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { palette, radius, spacing, typography } from '@/shared/theme';
+
+import { messageEntering } from './entering';
 
 export type TextFieldDensity = 'standard' | 'compact';
 
@@ -86,7 +89,9 @@ export function TextField({
         />
       </View>
       {error ? (
-        <Text style={styles.error}>{error}</Text>
+        <Animated.View entering={messageEntering}>
+          <Text style={styles.error}>{error}</Text>
+        </Animated.View>
       ) : hint ? (
         <Text style={styles.hint}>{hint}</Text>
       ) : null}

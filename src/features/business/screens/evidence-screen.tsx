@@ -30,7 +30,6 @@ export function EvidenceScreen() {
       }
     >
       <SectionHeader
-        context={archived ? 'NEGOCIO · HISTORIAL' : 'NEGOCIO · ALERTAS'}
         title="Evidencia"
         description={`Clip breve asociado al evento · ${event?.camera.name ?? ''}`}
         onBack={() => router.back()}

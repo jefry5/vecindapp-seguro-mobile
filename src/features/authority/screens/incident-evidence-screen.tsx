@@ -82,7 +82,6 @@ export function IncidentEvidenceScreen() {
 
   const header = (
     <SectionHeader
-      context={fromHistory ? 'AUTORIDAD · HISTORIAL' : 'AUTORIDAD · INCIDENCIAS'}
       title="Evidencia"
       description={REVIEW_DESCRIPTION}
       onBack={() => router.back()}

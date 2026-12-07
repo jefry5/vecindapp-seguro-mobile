@@ -1,6 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { fontFamily, palette, radius, spacing, typography } from '@/shared/theme';
+
+import { messageEntering } from './entering';
 
 export type FeedbackBannerTone = 'info' | 'error' | 'warning' | 'success';
 
@@ -51,7 +54,8 @@ const tones = {
 export function FeedbackBanner({ title, description, tone }: FeedbackBannerProps) {
   const colors = tones[tone];
   return (
-    <View
+    <Animated.View
+      entering={messageEntering}
       accessible
       accessibilityRole={tone === 'error' || tone === 'warning' ? 'alert' : undefined}
       accessibilityLabel={`${title}. ${description}`}
@@ -64,7 +68,7 @@ export function FeedbackBanner({ title, description, tone }: FeedbackBannerProps
         <Text style={[styles.title, { color: colors.title }]}>{title}</Text>
         <Text style={styles.description}>{description}</Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

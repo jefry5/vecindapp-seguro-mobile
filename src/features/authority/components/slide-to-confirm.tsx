@@ -21,14 +21,13 @@ const ARROW_STROKE = 2.4;
 const CONFIRM_THRESHOLD = 0.85;
 // En reposo el relleno queda oculto bajo el tirador: solo aparece al avanzar.
 const FILL_REST_SHIFT = HANDLE_SIZE + spacing[8] * 2;
-// Un lanzamiento rápido confirma aunque no llegue al umbral de distancia.
-const CONFIRM_VELOCITY = 1200;
 const SNAP_BACK = { duration: 400, dampingRatio: 0.8, reduceMotion: ReduceMotion.System };
 
 type SlideToConfirmProps = { label: string; disabled?: boolean; onConfirm: () => void };
 
 function confirmWithHaptic(onConfirm: () => void) {
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  // Acusa el gesto, no el resultado: el éxito lo dice la respuesta del servidor.
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   onConfirm();
 }
 
@@ -46,8 +45,8 @@ export function SlideToConfirm({ label, disabled = false, onConfirm }: SlideToCo
       offset.set(Math.min(Math.max(event.translationX, 0), maxOffset.get()));
     },
     onDeactivate: (event) => {
-      const confirmed =
-        offset.get() / maxOffset.get() >= CONFIRM_THRESHOLD || event.velocityX >= CONFIRM_VELOCITY;
+      // Solo cuenta la distancia: un lanzamiento corto o un gesto cancelado nunca confirman.
+      const confirmed = !event.canceled && offset.get() / maxOffset.get() >= CONFIRM_THRESHOLD;
       offset.set(withSpring(0, { ...SNAP_BACK, velocity: event.velocityX }));
       if (confirmed) scheduleOnRN(confirmWithHaptic, onConfirm);
     },
